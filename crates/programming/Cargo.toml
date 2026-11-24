@@ -1,0 +1,11 @@
+[package]
+name = "powerchost-programming"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std"] }
+powerchost-domain = { path = "../domain" }
+rust_decimal = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

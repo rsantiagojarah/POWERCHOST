@@ -1,0 +1,15 @@
+{
+  "name": "powerchost",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["ui"],
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "build:app": "tauri build --no-bundle",
+    "check:lines": "node scripts/check-lines.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

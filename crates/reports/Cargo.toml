@@ -1,0 +1,13 @@
+[package]
+name = "powerchost-reports"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+powerchost-calendar = { path = "../calendar" }
+powerchost-domain = { path = "../domain" }
+rust_xlsxwriter = "0.104"
+tempfile = "3"
+
+[dev-dependencies]
+zip = { version = "9", default-features = false, features = ["deflate"] }

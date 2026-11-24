@@ -1,0 +1,22 @@
+[package]
+name = "powerchost"
+version.workspace = true
+edition.workspace = true
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+powerchost-calendar = { path = "../crates/calendar" }
+powerchost-domain = { path = "../crates/domain" }
+powerchost-formula = { path = "../crates/formula" }
+powerchost-programming = { path = "../crates/programming" }
+powerchost-storage = { path = "../crates/storage" }
+powerchost-reports = { path = "../crates/reports" }
+serde = { version = "1", features = ["derive"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+uuid = { version = "1", features = ["v4"] }

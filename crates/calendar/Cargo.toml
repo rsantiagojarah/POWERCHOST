@@ -1,0 +1,11 @@
+[package]
+name = "powerchost-calendar"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+powerchost-domain = { path = "../domain" }
+powerchost-programming = { path = "../programming" }
+rust_decimal = "1"
+serde = { version = "1", features = ["derive"] }

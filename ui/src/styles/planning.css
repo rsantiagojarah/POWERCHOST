@@ -1,0 +1,45 @@
+.planning-page {
+  display: grid;
+  gap: 8px;
+  grid-template-rows: minmax(185px, 2fr) minmax(185px, 3fr);
+  min-height: 390px;
+  height: 100%;
+}
+.schedule-table { min-height: 75px; }
+.calendar-options label { white-space: nowrap; }
+.calendar-options .number-input { width: 65px; }
+.calendar-options input:not(.number-input) { width: 205px; }
+.calendar-preview thead th { padding-block: 4px; line-height: 1.3; }
+.calendar-preview tfoot, .formula-results tfoot { background: #213945; }
+.formula-scroll { overflow: auto; min-height: 0; }
+.formula-editor { padding: 9px; display: grid; gap: 10px; }
+.formula-fields { display: flex; gap: 10px; flex-wrap: wrap; }
+.formula-fields label { display: grid; gap: 3px; min-width: 170px; color: var(--muted); }
+.formula-fields input { color: #e3eaf0; }
+.formula-subs {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+  border: 1px solid var(--border);
+  margin: 0;
+  padding: 4px 8px 7px;
+}
+.formula-subs legend { color: var(--muted); }
+.formula-subs label { display: inline-flex; align-items: center; gap: 3px; }
+.formula-subs input { min-height: 0; }
+.formula-lists, .formula-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.formula-lists > section, .formula-results > section { border: 1px solid var(--border); min-width: 0; }
+.formula-results { padding: 0 9px 9px; }
+.formula-results > section:last-child { grid-column: 1 / -1; }
+.formula-results h3, .subsection-title { background: var(--surface-raised); }
+.formula-results h3, .subsection-title { margin: 0; padding: 5px 8px; }
+.subsection-title { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.subsection-title h3, .formula-results h3 { margin: 0; font-size: 13px; font-weight: 650; }
+.formula-lists .table-scroll { max-height: 180px; }
+.formula-results .table-scroll { max-height: 180px; }
+.pagination { justify-content: flex-end; }
+@media (max-width: 950px) {
+  .formula-lists, .formula-results { grid-template-columns: 1fr; }
+  .main-tabs { overflow: auto; }
+}

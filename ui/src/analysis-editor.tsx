@@ -1,0 +1,197 @@
+import { useState } from 'react';
+import { analysisCode, analysisGroup, type AnalysisCatalog, type AnalysisData } from './analysis-catalog';
+import { AnalysisPicker, type AnalysisSelection } from './analysis-picker';
+import type { AnalysisPickerFilters } from './analysis-picker-filters';
+import { ApuComponentTable, ApuCostSummary } from './apu-component-table';
+import { ApuResourcePicker } from './apu-resource-picker';
+import type { OpenDialog } from './dialog';
+import { InlineDecimal } from './inline-decimal';
+import { amount, newId, type Analysis, type AnalysisTotals, type Budget, type BudgetIssue, type BudgetNode,
+  type Component, type EditBudget, type Resource } from './model';
+import { analysisUnitKey } from './node-actions';
+import { setResourcePrice } from './resource-fields';
+import { duplicateAnalysis } from './structure';
+import type { RecalculationSnapshot } from './workspace';
+import './styles/apu.css';
+
+const modes = { quantity: 'Cantidad fija', crew: 'Cuadrilla', percent_labor: '% mano de obra' };
+
+interface AnalysisEditorProps {
+  budget: Budget;
+  catalog: AnalysisCatalog;
+  subId: string;
+  node: BudgetNode;
+  resources: Resource[];
+  usageSnapshot?: RecalculationSnapshot;
+  totals?: AnalysisTotals;
+  analysisTotals?: AnalysisTotals[];
+  issues?: BudgetIssue[];
+  filters: AnalysisPickerFilters;
+  edit: EditBudget;
+  open: OpenDialog;
+  onEditData: (id: string, data: AnalysisData) => void;
+}
+
+export function AnalysisEditor({ budget, catalog, subId, node, resources, usageSnapshot, totals, analysisTotals, issues, filters,
+  edit, open, onEditData }: AnalysisEditorProps) {
+  const [pickerAnalysisId, setPickerAnalysisId] = useState<string>();
+  const [linkPickerOpen, setLinkPickerOpen] = useState(false);
+  const analysis = budget.analyses.find((item) => item.id === node.analysis_id);
+  const editable = budget.status === 'draft';
+  const unitPending = Boolean(analysis && analysisUnitKey(analysis.unit) !== analysisUnitKey(node.unit));
+  const references = analysis ? budget.sub_budgets.reduce((count, sub) =>
+    count + sub.nodes.filter((entry) => entry.analysis_id === analysis.id).length, 0) : 0;
+  const analysisIssues = issues?.filter((issue) => issue.analysis_id === analysis?.id && issue.kind !== 'quantity');
+
+  function link(choice: AnalysisSelection | null) {
+    edit((current) => {
+      if (current.status !== 'draft') return;
+      const target = current.sub_budgets.find((entry) => entry.id === subId)?.nodes.find((entry) => entry.id === node.id);
+      if (target?.kind !== 'item') return;
+      if (!choice) {
+        target.analysis_id = null;
+        return;
+      }
+      const existing = current.analyses.find((entry) => entry.id === choice.analysis.id);
+      if (choice.isNew ? existing : !existing) return;
+      const source = existing ?? choice.analysis;
+      if (analysisUnitKey(source.unit) !== analysisUnitKey(target.unit)) return;
+      if (choice.isNew) current.analyses.push(source);
+      target.analysis_id = source.id;
+    });
+  }
+
+  function editAnalysis(change: (current: Analysis) => void, resource?: Resource) {
+    if (!analysis) return;
+    edit((current) => {
+      const target = current.analyses.find((item) => item.id === analysis.id);
+      if (target) change(target);
+    }, resource);
+  }
+
+  function analysisEditor(action: 'create' | 'duplicate' | 'edit') {
+    const existing = action !== 'create' ? analysis : undefined;
+    if (action !== 'create' && !existing) return;
+    if (action === 'duplicate' && unitPending) return;
+    const title = action === 'duplicate' ? 'Duplicar análisis' : action === 'edit' ? 'Editar análisis' : 'Nuevo análisis';
+    open({
+      title,
+      description: action === 'edit' && references > 1 ? `Este análisis está vinculado a ${references} partidas.` : node.unit,
+      fields: [
+        { name: 'name', label: 'Nombre del análisis', value: action === 'duplicate' ? `${existing?.name} (copia)` : existing?.name ?? node.name },
+        { name: 'productivity', label: 'Rendimiento por jornada', value: existing?.productivity ?? '1', decimals: 6 },
+      ],
+      apply({ name, productivity }) {
+        if (!/[1-9]/.test(productivity)) return 'El rendimiento debe ser mayor que cero.';
+        if (action === 'edit' && existing) {
+          editAnalysis((target) => Object.assign(target, { name, productivity }));
+        } else {
+          const created = existing ? { ...duplicateAnalysis(existing, name), productivity } :
+            { id: newId(), name, unit: node.unit, productivity, components: [] };
+          link({ analysis: created, isNew: true });
+        }
+      },
+    });
+  }
+
+  function insertResource(resource: Resource, register?: boolean) {
+    const component: Component = {
+      id: newId(), resource_id: resource.id, mode: resource.kind === 'material' ? 'quantity' : 'crew', factor: '',
+    };
+    editAnalysis((target) => target.components.push(component), register ? resource : undefined);
+  }
+
+  function componentEditor(current: Component) {
+    open({
+      title: 'Editar aporte',
+      fields: [
+        { name: 'resource_id', label: 'Insumo', value: current.resource_id, options: resources.map((resource) => ({
+          value: resource.id, label: `${resource.code} · ${resource.name} (${resource.unit})`,
+        })) },
+        { name: 'mode', label: 'Forma de aporte', value: current.mode, options: Object.entries(modes)
+          .map(([value, label]) => ({ value, label })) },
+        { name: 'factor', label: 'Cantidad, cuadrilla o porcentaje', value: current.factor, decimals: 6, required: false },
+      ],
+      apply({ resource_id, mode, factor }) {
+        editAnalysis((target) => {
+          const existing = target.components.find((item) => item.id === current.id);
+          if (existing) Object.assign(existing, { resource_id, mode, factor });
+        });
+      },
+    });
+  }
+
+  function removeComponent(component: Component) {
+    open({
+      title: 'Quitar aporte', action: 'Quitar', danger: true,
+      description: 'El aporte se quitará del análisis en todas las partidas que lo utilicen en esta revisión.',
+      apply: () => editAnalysis((target) => {
+        target.components = target.components.filter((item) => item.id !== component.id);
+      }),
+    });
+  }
+
+  function setFactor(component: Component, factor: string) {
+    editAnalysis((target) => {
+      const existing = target.components.find((item) => item.id === component.id);
+      if (existing) existing.factor = factor;
+    });
+  }
+
+  const closePicker = () => setPickerAnalysisId(undefined);
+  return (
+    <div className="detail-content apu-editor">
+      <div className="view-tools apu-actions">
+        {analysis && <button className="primary" disabled={!editable} onClick={() => setPickerAnalysisId(analysis.id)}>Insertar insumo</button>}
+        <button disabled={!editable} onClick={() => analysisEditor('create')}>Nuevo APU</button>
+        <button disabled={!editable} onClick={() => setLinkPickerOpen(true)}>Vincular APU</button>
+        {analysis && <>
+          <button disabled={!editable || unitPending}
+            title={unitPending ? 'Usa Recalcular todo para actualizar la unidad de la partida.' : undefined}
+            onClick={() => analysisEditor('duplicate')}>Duplicar APU</button>
+          <button disabled={!editable} onClick={() => analysisEditor('edit')}>Editar APU</button>
+        </>}
+      </div>
+      {!analysis ? <p className="empty compact">Crea un análisis o vincula uno existente para calcular el precio unitario.</p> : (
+        <>
+          <div className="analysis-title apu-heading">
+            <div className="apu-details">
+              <span className="code apu-identity" title={analysisGroup(catalog.project)}>{analysisCode(analysis)}</span>
+              <strong title={analysis.name}>{analysis.name} · {analysis.unit}</strong>
+              {references > 1 && <span className="apu-shared">Compartido por {references} partidas</span>}
+            </div>
+            <span className="apu-metric">Rendimiento
+              <InlineDecimal label="Rendimiento" value={analysis.productivity} positive editOnClick format={(value) => amount(value, 4)}
+                onCommit={editable ? (value) => editAnalysis((target) => { target.productivity = value; }) : undefined} />
+            </span>
+            <span className="apu-metric">Jornada <strong className="numeric">{amount(budget.workday_hours, 0)} h</strong></span>
+          </div>
+          <div className="apu-work-area">
+            <ApuComponentTable analysis={analysis} budget={budget} resources={resources} totals={totals} issues={analysisIssues}
+              onFactor={editable ? setFactor : undefined} onEdit={editable ? componentEditor : undefined}
+              onRemove={editable ? removeComponent : undefined}
+              onPrice={editable ? (resource, value) => edit((current) => setResourcePrice(current, resource.id, value)) : undefined} />
+            <ApuCostSummary analysis={analysis} currency={budget.currency} resources={resources} totals={totals} issues={analysisIssues} />
+          </div>
+          {editable && pickerAnalysisId === analysis.id && (
+            <ApuResourcePicker budget={budget} subId={subId} resources={resources} analysisName={analysis.name} usageSnapshot={usageSnapshot}
+              open={open} insert={insertResource} close={closePicker}>
+              <div className="apu-work-area">
+                <ApuComponentTable analysis={analysis} budget={budget} resources={resources} totals={totals} issues={analysisIssues} scrollToLatest />
+                <ApuCostSummary analysis={analysis} currency={budget.currency} resources={resources} totals={totals} issues={analysisIssues} />
+              </div>
+            </ApuResourcePicker>
+          )}
+        </>
+      )}
+      {editable && linkPickerOpen && (
+        <AnalysisPicker budget={budget} catalog={catalog} resources={resources} totals={analysisTotals} issues={issues} filters={filters}
+          mode="link" unit={node.unit} selectedId={node.analysis_id} open={open} onEditData={onEditData}
+          onClose={() => setLinkPickerOpen(false)} onAccept={(choice) => {
+            link(choice);
+            setLinkPickerOpen(false);
+          }} />
+      )}
+    </div>
+  );
+}

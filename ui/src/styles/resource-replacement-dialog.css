@@ -1,0 +1,16 @@
+.resource-replacement {
+  width: min(720px, 94vw);
+  max-height: 92dvh;
+}
+
+.resource-replacement-options { max-height: min(220px, 32dvh); }
+.resource-replacement-options th, .resource-replacement-options td { padding-block: 2px; }
+
+.resource-replacement-factor {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.resource-replacement-factor p { padding-block: 7px; }

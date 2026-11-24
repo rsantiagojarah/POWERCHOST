@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "Ventana local y selector de destino para reportes",
+  "windows": ["main"],
+  "permissions": ["core:default", "dialog:allow-save"]
+}

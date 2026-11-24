@@ -1,0 +1,16 @@
+# Documentación de PowerChost
+
+- [Distribución de la interfaz de PowerChost](ftd/distribucion-interfaz.md)
+- [Funcionamiento observado de PowerCost](powercost-observaciones.md)
+- [Prueba de ingreso de insumos y edición del APU en PowerCost](powercost-flujo-apu.md)
+- [Prueba de cambio de unidad en un APU vinculado](ftd/unidad-apu-vinculado-powercost.md)
+- [Prueba de códigos y grupos de análisis en PowerCost](powercost-codigos-grupos.md)
+- [Listado, reemplazo e importación de insumos en PowerCost](powercost-flujo-insumos.md)
+- [Especificación del reemplazo individual de insumos](sdd/specs/reemplazo-individual-insumos.md)
+- [Plan de reemplazo individual de insumos](sdd/plans/reemplazo-individual-insumos.md)
+- [Especificación de códigos y grupos de análisis](sdd/specs/codigos-y-grupos-apu.md)
+- [Plan de implementación de códigos y grupos](sdd/plans/codigos-y-grupos-apu.md)
+- [Edición del presupuesto y del APU en PowerChost](sdd/edicion-apu.md)
+- [Especificación de paridad funcional con PowerCost 4.00](sdd/specs/paridad-funcional-powercost.md)
+- [Arquitectura y plan de implementación](plan-implementacion.md)
+- [Reglas de cálculo y contrato de la primera entrega](sdd/primera-entrega.md)

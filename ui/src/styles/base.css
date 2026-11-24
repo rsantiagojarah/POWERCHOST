@@ -1,0 +1,70 @@
+:root {
+  color-scheme: dark;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 13px;
+  color: #e3eaf0;
+  background: #11151b;
+  --surface: #191e26;
+  --surface-raised: #1d232c;
+  --border: #303a46;
+  --border-soft: #282f3a;
+  --muted: #a1afbd;
+  --accent: #25b9c4;
+  --selected: #2c4051;
+  --error: #f6a197;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { min-width: 540px; min-height: 100%; margin: 0; }
+body { overflow: hidden; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 18px; letter-spacing: -.025em; }
+h2 { font-size: 14px; font-weight: 650; }
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+  background: #1d2430;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  min-height: 28px;
+}
+button { cursor: pointer; white-space: nowrap; padding: 3px 9px; }
+input, select { padding: 4px 7px; }
+button:enabled:hover { border-color: #536a7e; background: #293544; }
+button:disabled { cursor: default; opacity: .48; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input:focus-visible, select:focus-visible { outline-offset: 0; }
+.primary { background: #145962; border-color: #2e7882; color: #f3feff; }
+.primary:enabled:hover { background: #1b6a74; border-color: var(--accent); }
+.danger { background: #5c282b; border-color: #905156; }
+.danger:enabled:hover { background: #753639; border-color: var(--error); }
+.error-text { color: var(--error); }
+.text-button { padding-inline: 0; text-align: start; background: transparent; border-color: transparent; }
+.numeric, .code, .status-cost, .detail-total strong { font-family: Consolas, 'Cascadia Mono', monospace; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.modal {
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid #4d6477;
+  border-radius: 5px;
+  padding: 0;
+  width: min(460px, 92vw);
+  box-shadow: 0 20px 80px #0008;
+}
+.modal::backdrop { background: #080b10ae; }
+.modal .panel-title { padding: 10px 14px; }
+.dialog-body { display: grid; gap: 12px; padding: 16px; }
+.form-fields { display: grid; gap: 10px; }
+.form-control { display: grid; gap: 4px; }
+.form-fields label { color: var(--muted); }
+.form-fields input, .form-fields select { min-height: 32px; color: #e3eaf0; width: 100%; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--border); }

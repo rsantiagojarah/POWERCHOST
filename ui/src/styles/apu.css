@@ -1,0 +1,153 @@
+.apu-editor .apu-actions {
+  gap: 4px;
+  padding: 3px 7px;
+}
+
+.apu-actions button {
+  min-height: 24px;
+}
+
+.apu-editor .apu-heading {
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.apu-details {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.apu-details > strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.apu-shared,
+.apu-identity,
+.apu-metric {
+  white-space: nowrap;
+}
+
+.apu-metric {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.apu-metric .inline-decimal,
+.apu-metric .inline-decimal-editor {
+  flex: 0 0 auto;
+  width: 7.5ch;
+  text-align: right;
+}
+
+.apu-work-area {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(135px, 154px);
+}
+
+.apu-table-scroll {
+  background: #171b22;
+}
+
+.apu-table-scroll th,
+.apu-table-scroll td {
+  height: 26px;
+  padding: 2px 7px;
+}
+
+.apu-table-scroll td > button {
+  min-height: 22px;
+}
+
+.apu-costs {
+  overflow: auto;
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  padding: 6px 8px;
+}
+
+.apu-costs h3,
+.apu-costs dl,
+.apu-costs dd {
+  margin: 0;
+}
+
+.apu-costs h3 {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.apu-costs dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  padding-block: 2px;
+}
+
+.apu-cost-total {
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.apu-pending {
+  color: var(--error);
+}
+
+.modal.apu-picker {
+  width: min(920px, calc(100vw - 28px));
+  height: min(610px, calc(100dvh - 28px));
+  max-width: none;
+  max-height: none;
+}
+
+.apu-picker[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(60px, 3fr) minmax(92px, 2fr) auto;
+}
+
+.apu-picker .apu-picker-filters {
+  align-items: end;
+}
+
+.apu-picker-filters label {
+  display: grid;
+  gap: 3px;
+  flex: 1 1 112px;
+}
+
+.apu-picker-filters label:nth-child(2) {
+  flex-basis: 190px;
+}
+
+.apu-picker-filters label > input[type='search'],
+.apu-picker-filters label > select {
+  width: 100%;
+  min-width: 0;
+}
+
+.apu-picker-catalog tbody tr {
+  cursor: pointer;
+}
+
+.apu-picker-catalog td > button {
+  min-height: 22px;
+}
+
+.apu-picker-preview {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}

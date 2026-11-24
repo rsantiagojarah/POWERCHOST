@@ -1,0 +1,28 @@
+.analysis-picker-group {
+  white-space: nowrap;
+}
+
+.analysis-picker-group small {
+  display: block;
+  color: var(--muted);
+}
+
+.analysis-own-code {
+  margin-inline-end: 6px;
+}
+
+.analysis-picker-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.analysis-picker-repeat {
+  align-items: center;
+  display: flex;
+  gap: 5px;
+  margin-right: auto;
+}
+
+.analysis-picker .dialog-actions {
+  flex-wrap: wrap;
+}
