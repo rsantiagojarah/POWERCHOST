@@ -1,11 +1,15 @@
+mod receipt;
+
 use std::collections::HashSet;
 
-use powerchost_domain::{validate_workspace, Analysis, Budget, BudgetStatus, Project, Workspace};
-use rusqlite::{params, Connection, TransactionBehavior};
+use powerchost_domain::{
+    validate_workspace, Analysis, Budget, BudgetStatus, Project, ProjectCatalogs, Workspace,
+};
+use rusqlite::{Connection, TransactionBehavior};
 
 use crate::{
-    advance_revision, catalog, check_revision, database_error, load_snapshot, write, Store,
-    StoredWorkspace,
+    advance_revision, catalog, check_revision, database_error, load_snapshot, project_data, write,
+    Store, StoredWorkspace,
 };
 
 impl Store {
@@ -15,6 +19,17 @@ impl Store {
         project: &Project,
         budget_id: &str,
         analysis: &Analysis,
+    ) -> Result<StoredWorkspace, String> {
+        self.register_analysis_with_catalogs(expected_revision, project, budget_id, analysis, None)
+    }
+
+    pub fn register_analysis_with_catalogs(
+        &mut self,
+        expected_revision: u64,
+        project: &Project,
+        budget_id: &str,
+        analysis: &Analysis,
+        catalogs: Option<&ProjectCatalogs>,
     ) -> Result<StoredWorkspace, String> {
         let transaction = self
             .connection
@@ -34,8 +49,7 @@ impl Store {
         if snapshot.revision != expected_revision {
             if expected_revision.checked_add(1) == Some(snapshot.revision)
                 && same_id.is_some_and(|saved| same_registration(saved, analysis))
-                && has_registration_receipt(&transaction, budget_id, &analysis.id)
-                    .map_err(database_error)?
+                && receipt::exists(&transaction, budget_id, &analysis.id).map_err(database_error)?
             {
                 transaction.commit().map_err(database_error)?;
                 return Ok(snapshot);
@@ -67,6 +81,15 @@ impl Store {
 
         validate_registration(analysis, &project.id, &snapshot.data)?;
         let target = Target::prepare(&mut snapshot.data, project, budget_id)?;
+        let catalogs_changed = target.new_project
+            && catalogs.is_some_and(|draft| {
+                project_data::include_referenced_catalogs(
+                    &mut snapshot.data.catalogs,
+                    project,
+                    budget_id,
+                    draft,
+                )
+            });
         let project = &mut snapshot.data.projects[target.project];
         let budget = &mut project.budgets[target.budget];
         if target.new_project {
@@ -83,15 +106,12 @@ impl Store {
         target
             .write(&transaction, &snapshot.data)
             .map_err(database_error)?;
+        if catalogs_changed {
+            project_data::write_catalogs(&transaction, &snapshot.data.catalogs)
+                .map_err(database_error)?;
+        }
         snapshot.revision = advance_revision(&transaction, snapshot.revision)?;
-        transaction.execute(
-            "INSERT INTO analysis_registration (singleton, budget_id, analysis_id, saved_revision)
-             VALUES (1, ?, ?, (SELECT revision FROM workspace_version WHERE singleton = 1))
-             ON CONFLICT(singleton) DO UPDATE SET
-             budget_id = excluded.budget_id, analysis_id = excluded.analysis_id,
-             saved_revision = excluded.saved_revision",
-            params![budget_id, analysis.id],
-        ).map_err(database_error)?;
+        receipt::record(&transaction, budget_id, &analysis.id).map_err(database_error)?;
         transaction.commit().map_err(database_error)?;
         Ok(snapshot)
     }
@@ -221,18 +241,4 @@ fn same_registration(saved: &Analysis, request: &Analysis) -> bool {
     let mut request = request.clone();
     request.code = saved.code;
     *saved == request
-}
-
-fn has_registration_receipt(
-    connection: &Connection,
-    budget_id: &str,
-    analysis_id: &str,
-) -> rusqlite::Result<bool> {
-    connection.query_row(
-        "SELECT EXISTS(SELECT 1 FROM analysis_registration
-         WHERE budget_id = ? AND analysis_id = ?
-         AND saved_revision = (SELECT revision FROM workspace_version WHERE singleton = 1))",
-        params![budget_id, analysis_id],
-        |row| row.get(0),
-    )
 }

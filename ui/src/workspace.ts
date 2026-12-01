@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { describeError, exportBudget, loadWorkspace, previewBudget, registerCatalogAnalysis, replaceResource, saveWorkspace } from './bridge';
+import { describeError, exportBudget, loadWorkspace, previewBudget, registerCatalogAnalysis, replaceResource, saveWorkspace,
+  type BudgetLetterhead } from './bridge';
 import type { Analysis, Budget, BudgetPreview, Id, Mutate, Project, Resource, StoredWorkspace } from './model';
+import { applyResourceImport, type ImportCandidate } from './resource-import';
 
 type Notice = { text: string; kind: 'error' | 'success' };
 
@@ -80,7 +82,8 @@ export function useWorkspace() {
         ...budget, analyses: [], prices: [],
         sub_budgets: budget.sub_budgets.map((sub) => ({ ...sub, nodes: [] })),
       }] };
-      const saved = await registerCatalogAnalysis(stored.revision, scope, budget.id, analysis);
+      const catalogs = project.group_number == null ? stored.data.catalogs : undefined;
+      const saved = await registerCatalogAnalysis(stored.revision, scope, budget.id, analysis, catalogs);
       const savedProject = saved.data.projects.find((item) => item.id === project.id);
       const entries = savedProject?.budgets.find((item) => item.id === budget.id)?.analyses ?? [];
       const registered = entries.find((item) => item.id === analysis.id) ??
@@ -133,6 +136,17 @@ export function useWorkspace() {
     }
   }
 
+  function importBudgetResources(projectId: Id, budgetId: Id, rows: ImportCandidate[]) {
+    if (!stored || busyRef.current) throw new Error('Espera a que termine la operación actual.');
+    const data = structuredClone(stored.data);
+    const budget = data.projects.find(({ id }) => id === projectId)?.budgets.find(({ id }) => id === budgetId);
+    if (budget?.status !== 'draft') throw new Error('Selecciona una revisión en borrador.');
+    applyResourceImport(budget, data.resources, rows);
+    setStored({ revision: stored.revision, data });
+    setDirty(true);
+    setNotice({ text: 'Importación aplicada. Guarda el presupuesto para conservar los cambios.', kind: 'success' });
+  }
+
   function clearRecalculation(budgetId: Id) {
     setRecalculations((current) => {
       if (!current.has(budgetId)) return current;
@@ -142,15 +156,15 @@ export function useWorkspace() {
     });
   }
 
-  function exportExcel(budget: Budget) {
+  function exportExcel(budget: Budget, letterhead?: BudgetLetterhead) {
     if (!stored) return;
     void run('Exportando…', async () =>
-      (await exportBudget(budget, stored.data.resources)) ? 'Libro de Excel exportado.' : undefined,
+      (await exportBudget(budget, stored.data.resources, letterhead)) ? 'Libro de Excel exportado.' : undefined,
     );
   }
 
   return { stored, savedProjects, dirty, busy, notice, mutate, save, reload, registerAnalysis, exportExcel,
-    recalculations, replaceBudgetResource, clearRecalculation };
+    recalculations, replaceBudgetResource, importBudgetResources, clearRecalculation };
 }
 
 interface Calculation {

@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import type { OpenDialog } from './dialog';
 import { amount, resourceKinds, type Budget, type BudgetTotals, type EditBudget, type Id,
   type Mutate, type Project, type Resource, type Workspace } from './model';
 import { resourceCodeColumns } from './resource-code';
 import { priceField, readResource, resourceFields, setResourcePrice } from './resource-fields';
+import type { ImportCandidate } from './resource-import';
+import { ResourceImportDialog } from './resource-import-dialog';
 import { ResourceReplacementDialog } from './resource-replacement-dialog';
 import { useResourceUsage } from './resource-usage';
 
@@ -16,6 +18,7 @@ interface ResourceCatalogProps {
   subBudgetId?: Id;
   recalculationPending?: boolean;
   recalculate?: () => void;
+  onImportResources: (rows: ImportCandidate[]) => void;
   onReplaceResource: (sourceId: Id, destinationId: Id, factor: string) => Promise<void>;
   editBudget: EditBudget;
   mutate: Mutate;
@@ -27,9 +30,12 @@ function usageAmount(value: string | null | undefined) {
 }
 
 export function ResourceCatalog({ data, budget, project, usageBudget, usageResources, subBudgetId,
-  recalculationPending, recalculate, onReplaceResource, editBudget, mutate, open }: ResourceCatalogProps) {
+  recalculationPending, recalculate, onImportResources, onReplaceResource, editBudget, mutate, open }: ResourceCatalogProps) {
   const { resources } = data;
+  const importOptionsId = useId();
   const [query, setQuery] = useState('');
+  const [showImportOptions, setShowImportOptions] = useState(false);
+  const [importSource, setImportSource] = useState<'budget' | 'excel'>();
   const [replacementSourceId, setReplacementSourceId] = useState<Id>();
   const replacementSource = resources.find(({ id }) => id === replacementSourceId);
   const subBudget = budget?.sub_budgets.find(({ id }) => id === subBudgetId);
@@ -65,9 +71,14 @@ export function ResourceCatalog({ data, budget, project, usageBudget, usageResou
     if (budget?.status !== 'draft') return;
     open({
       title: 'Precio del insumo', description: resource.name,
-      fields: [priceField(budget.currency, prices.get(resource.id))],
+      fields: [priceField(budget.currency, prices.get(resource.id), budget.direct_administration)],
       apply: ({ amount }) => editBudget((current) => setResourcePrice(current, resource.id, amount)),
     });
+  }
+
+  function openImport(source: 'budget' | 'excel') {
+    setShowImportOptions(false);
+    setImportSource(source);
   }
 
   return (
@@ -75,6 +86,15 @@ export function ResourceCatalog({ data, budget, project, usageBudget, usageResou
       <header className="panel-title"><h2>Insumos</h2><span>{budget?.name ?? 'Catálogo general'}</span></header>
       <div className="view-tools">
         <button className="primary" onClick={() => resourceEditor()}>Nuevo insumo</button>
+        <button type="button" disabled={budget?.status !== 'draft'} aria-expanded={showImportOptions}
+          aria-controls={importOptionsId} onClick={() => setShowImportOptions((open) => !open)}>
+          Importar precios
+        </button>
+        <div className="resource-import-options" id={importOptionsId} hidden={!showImportOptions}
+          role="group" aria-label="Origen de la importación">
+          <button type="button" onClick={() => openImport('budget')}>Desde otro presupuesto</button>
+          <button type="button" onClick={() => openImport('excel')}>Desde Excel</button>
+        </div>
         <input type="search" placeholder="Buscar por código o descripción" aria-label="Buscar insumos"
           value={query} onChange={(event) => setQuery(event.target.value)} />
         {budget && recalculate && <button type="button" title="F5" onClick={recalculate}>Recalcular todo</button>}
@@ -85,7 +105,8 @@ export function ResourceCatalog({ data, budget, project, usageBudget, usageResou
         <table aria-label="Catálogo de insumos y precios">
           <thead><tr><th><abbr title="Índice unificado">IU</abbr></th><th>Id</th><th>Descripción</th><th>Unidad</th>
             <th>Tipo</th>{subBudget && <th className="numeric">Cantidad</th>}
-            <th className="numeric">Precio ({budget?.currency ?? '—'})</th>
+            <th className="numeric">{budget?.direct_administration ? 'Precio base sin IGV' : 'Precio'} ({budget?.currency ?? '—'})</th>
+            {subBudget && budget?.direct_administration && <th className="numeric">Precio con IGV ({budget.currency})</th>}
             {subBudget && <th className="numeric">Parcial ({budget?.currency})</th>}<th>Acciones</th></tr></thead>
           <tbody>
             {visible.map(({ resource, index, identifier }) => {
@@ -96,6 +117,7 @@ export function ResourceCatalog({ data, budget, project, usageBudget, usageResou
                   <td>{resource.name}</td><td>{resource.unit}</td><td>{resourceKinds[resource.kind]}</td>
                   {subBudget && <td className="numeric">{usageAmount(contribution?.quantity)}</td>}
                   <td className="numeric" onDoubleClick={() => priceEditor(resource)}>{amount(prices.get(resource.id))}</td>
+                  {subBudget && budget?.direct_administration && <td className="numeric">{amount(contribution?.unit_price ?? undefined)}</td>}
                   {subBudget && <td className="numeric">{usageAmount(contribution?.partial)}</td>}
                   <td className="table-actions">
                     <button disabled={protectedResources.has(resource.id)}
@@ -120,6 +142,10 @@ export function ResourceCatalog({ data, budget, project, usageBudget, usageResou
         <ResourceReplacementDialog source={replacementSource} resources={resources} budget={budget} project={project}
           apply={onReplaceResource} close={() => setReplacementSourceId(undefined)} />
       )}
+      {importSource && budget?.status === 'draft' && (
+        <ResourceImportDialog source={importSource} target={budget} targetProject={project} projects={data.projects}
+          resources={resources} apply={onImportResources} close={() => setImportSource(undefined)} />
+      )}
     </section>
   );
 }
@@ -135,7 +161,8 @@ export function CostSummary({ budget, totals, editBudget, open }: {
     ['Gastos generales', budget.footer.overhead_percent, totals?.overhead],
     ['Utilidad', budget.footer.profit_percent, totals?.profit],
     ['Subtotal', undefined, totals?.subtotal],
-    ['Impuesto', budget.footer.tax_percent, totals?.tax],
+    [budget.direct_administration ? 'IGV incluido en los insumos' : 'Impuesto', budget.footer.tax_percent,
+      budget.direct_administration ? undefined : totals?.tax],
     ['Total del presupuesto', undefined, totals?.total],
   ];
 
@@ -145,7 +172,8 @@ export function CostSummary({ budget, totals, editBudget, open }: {
       fields: [
         { name: 'overhead_percent', label: 'Gastos generales (%)', value: budget.footer.overhead_percent, decimals: 6 },
         { name: 'profit_percent', label: 'Utilidad (%)', value: budget.footer.profit_percent, decimals: 6 },
-        { name: 'tax_percent', label: 'Impuesto (%)', value: budget.footer.tax_percent, decimals: 6 },
+        { name: 'tax_percent', label: budget.direct_administration ? 'IGV de insumos (%)' : 'Impuesto (%)',
+          value: budget.footer.tax_percent, decimals: 6 },
       ],
       apply: ({ overhead_percent, profit_percent, tax_percent }) => editBudget((current) => {
         current.footer = { overhead_percent, profit_percent, tax_percent };

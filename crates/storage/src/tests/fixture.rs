@@ -29,7 +29,11 @@ pub(super) fn legacy_database(path: &Path, workspace: &Workspace, version: u32) 
     store
         .connection
         .execute_batch(
-            "DROP INDEX analyses_unique_origin;
+            "ALTER TABLE projects DROP COLUMN settings;
+         ALTER TABLE budgets DROP COLUMN direct_administration;
+         ALTER TABLE budgets DROP COLUMN consecutive_items;
+         DROP TABLE project_catalogs;
+         DROP INDEX analyses_unique_origin;
          ALTER TABLE analyses DROP COLUMN own_code;
          ALTER TABLE analyses DROP COLUMN origin_analysis_id;
          ALTER TABLE analyses DROP COLUMN origin_project_id;
@@ -47,6 +51,7 @@ pub(super) fn legacy_database(path: &Path, workspace: &Workspace, version: u32) 
 
 pub(super) fn workspace() -> Workspace {
     Workspace {
+        catalogs: Default::default(),
         folders: vec![
             Folder {
                 id: "z1".into(),
@@ -67,6 +72,7 @@ pub(super) fn workspace() -> Workspace {
             location: "Lima".into(),
             folder_id: Some("z1".into()),
             budgets: vec![budget()],
+            settings: None,
         }],
         resources: vec![Resource {
             id: "recurso-1".into(),
@@ -86,6 +92,8 @@ fn budget() -> Budget {
         currency: "PEN".into(),
         status: BudgetStatus::Draft,
         workday_hours: "8.000000".into(),
+        direct_administration: false,
+        consecutive_items: false,
         sub_budgets: vec![SubBudget {
             id: "calzada".into(),
             name: "Calzada".into(),

@@ -6,6 +6,7 @@ use std::{collections::HashMap, hash::Hash};
 use powerchost_domain::{Budget, Folder, Footer, Project, Resource, Workspace};
 use rusqlite::{Connection, Row};
 
+use crate::project_data;
 use crate::read_unsigned;
 use crate::tags::read_tag;
 
@@ -38,7 +39,7 @@ pub(crate) fn workspace(connection: &Connection) -> rusqlite::Result<Workspace> 
     let mut budgets = read_budgets(connection)?;
     let projects = collect_rows(
         connection,
-        "SELECT p.id, p.name, p.client, p.location, p.folder_id, g.group_number
+        "SELECT p.id, p.name, p.client, p.location, p.folder_id, g.group_number, p.settings
          FROM projects p LEFT JOIN analysis_groups g ON g.project_id = p.id ORDER BY p.position",
         |row| {
             let id: String = row.get(0)?;
@@ -50,6 +51,7 @@ pub(crate) fn workspace(connection: &Connection) -> rusqlite::Result<Workspace> 
                 location: row.get(3)?,
                 folder_id: row.get(4)?,
                 group_number: Some(read_unsigned(row, 5)?),
+                settings: project_data::settings(row, 6)?,
             })
         },
     )?;
@@ -57,6 +59,7 @@ pub(crate) fn workspace(connection: &Connection) -> rusqlite::Result<Workspace> 
         folders,
         projects,
         resources,
+        catalogs: project_data::catalogs(connection)?,
     })
 }
 
@@ -67,7 +70,8 @@ fn read_budgets(connection: &Connection) -> rusqlite::Result<HashMap<String, Vec
     let rows = collect_rows(
         connection,
         "SELECT id, project_id, name, currency, status, workday_hours, overhead_percent,
-            profit_percent, tax_percent FROM budgets ORDER BY project_id, position",
+            profit_percent, tax_percent, direct_administration, consecutive_items
+         FROM budgets ORDER BY project_id, position",
         |row| {
             let id: String = row.get(0)?;
             let budget = Budget {
@@ -79,6 +83,8 @@ fn read_budgets(connection: &Connection) -> rusqlite::Result<HashMap<String, Vec
                 currency: row.get(3)?,
                 status: read_tag(row, 4)?,
                 workday_hours: row.get(5)?,
+                direct_administration: row.get(9)?,
+                consecutive_items: row.get(10)?,
                 footer: Footer {
                     overhead_percent: row.get(6)?,
                     profit_percent: row.get(7)?,

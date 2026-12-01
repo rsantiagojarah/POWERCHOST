@@ -13,8 +13,9 @@ pub(crate) fn insert_budget(
     connection
         .prepare_cached(
             "INSERT INTO budgets (id, project_id, name, currency, status, workday_hours,
-            overhead_percent, profit_percent, tax_percent, position)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+            overhead_percent, profit_percent, tax_percent, position, direct_administration,
+            consecutive_items)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
         )?
         .execute(params![
             budget.id,
@@ -27,6 +28,8 @@ pub(crate) fn insert_budget(
             budget.footer.profit_percent,
             budget.footer.tax_percent,
             ordinal(position)?,
+            budget.direct_administration,
+            budget.consecutive_items,
         ])?;
     insert_cost_data(connection, budget)?;
     insert_sub_budgets(connection, budget)

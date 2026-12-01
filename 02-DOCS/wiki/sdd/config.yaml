@@ -1,0 +1,36 @@
+version: 1
+project:
+  root: .
+  stacks: [tauri, rust, react, typescript, sqlite]
+  package_managers: [cargo, npm]
+  monorepo: true
+  signals: [Cargo.toml, package.json, ui/package.json, src-tauri/tauri.conf.json]
+sdd:
+  artifact_store: 02-DOCS/wiki/sdd
+  execution_mode: interactive
+  registry_path: .rsc/skill-registry.json
+  review_budget:
+    line_budget: 400
+    file_budget: 12
+  delivery_strategy:
+    default: ask-on-risk
+testing:
+  strict_tdd: true
+  runners: [cargo, node, playwright]
+  commands:
+    apply:
+      - cargo fmt --all
+    verify:
+      - cargo fmt --all --check
+      - cargo test --release --workspace --locked
+      - npm --prefix ui run check
+      - npm run check:lines
+phase_rules:
+  specify: requires intent or proposal
+  plan: requires spec
+  tasks: requires plan and spec
+  analyze: requires spec plan tasks
+  implement: requires analyze pass and tests
+  verify: requires spec tasks evidence
+models:
+  enabled: false

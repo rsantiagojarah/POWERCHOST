@@ -87,12 +87,24 @@ El APU **44530** pasó de **S/ 100.11** a **S/ 100.56** al cerrar el listado. La
 
 ## Importar precios
 
-**Importar Precios** en el listado abrió dos opciones, **Importar Precios desde otro Presupuesto** e **Importar Precios e Insumos desde MS Excel**. El menú se cerró en los intentos de seleccionar una opción con el control de ventana. Quedaron por observar las fichas posteriores. Cerré el listado y dejé seleccionada la partida **03.05**.
+**Insumos → Importar Precios** ofrece dos opciones, **Importar Precios desde otro Presupuesto** e **Importar Precios e Insumos desde MS Excel**. La primera toma los precios de un presupuesto de origen. La ficha de selección y el efecto de confirmar quedan por observar. [Prueba propuesta entre presupuestos](sdd/specs/importacion-precios-entre-presupuestos.md)
+
+La captura `imp_excel.JPG`, compartida el 1 de diciembre, muestra que PowerCost explica el formato antes de pedir el archivo. Lee las columnas A a E desde la fila 2. La fila 1 puede contener encabezados y las demás columnas se ignoran.
+
+| Columna | Contenido |
+| --- | --- |
+| A | Nombre del insumo |
+| B | Unidad |
+| C | Precio. Se deja en blanco cuando no se quiere importar un precio. |
+| D | Tipo numérico. **1** es mano de obra, **2** es materiales y **3** es equipo. |
+| E | Índice Unificado (IU), opcional |
+
+**Aceptar** abre la selección del archivo. [Prueba propuesta para Excel](sdd/specs/importacion-insumos-excel.md)
 
 ## Pendiente de comprobar
 
 - Qué subpresupuestos incluye el listado al calcular cantidades y parciales si la obra tiene más de uno. En **0461**, F5 actualizó el consolidado mostrado.
 - Cómo aplica el reemplazo entre varios subpresupuestos y cómo actúa el factor en cuadrillas con unidades distintas.
 - Qué precio elimina la casilla marcada y cómo reúne aportes de cuadrilla o con distinta forma de cálculo si el destino ya figura en el APU.
-- Cómo el importador identifica insumos, qué hace ante precios existentes o repetidos y qué estructura de Excel admite.
+- Cómo cada importador identifica insumos y qué hace ante precios existentes o insumos repetidos. Para Excel, queda por observar los tipos de archivo admitidos y la selección de hoja.
 - Qué cambios producen las acciones de activar, desactivar, convertir en servicio y vincular a un análisis.

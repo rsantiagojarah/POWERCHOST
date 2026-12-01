@@ -1,18 +1,51 @@
 mod calendar;
+mod resource_import;
 mod workbook;
 
 pub use calendar::export_calendar;
+pub use resource_import::{read_resource_import, ResourceImportFile};
 
 use powerchost_domain::{calculate_budget, Budget, Resource};
 use rust_xlsxwriter::Workbook;
+use serde::Deserialize;
 use std::path::Path;
 
 pub fn export_budget(budget: &Budget, resources: &[Resource], path: &Path) -> Result<(), String> {
+    export_budget_with_letterhead(budget, resources, path, None)
+}
+
+#[derive(Deserialize)]
+pub struct BudgetLetterhead {
+    pub letterhead_left: String,
+    pub letterhead_right: String,
+}
+
+pub fn export_budget_with_letterhead(
+    budget: &Budget,
+    resources: &[Resource],
+    path: &Path,
+    letterhead: Option<&BudgetLetterhead>,
+) -> Result<(), String> {
     let totals = calculate_budget(budget, resources)?;
     let mut workbook = Workbook::new();
     workbook::budget_sheet(workbook.add_worksheet(), budget, &totals)?;
     workbook::analyses_sheet(workbook.add_worksheet(), budget, resources, &totals)?;
     workbook::resources_sheet(workbook.add_worksheet(), budget, resources, &totals)?;
+    if let Some(letterhead) = letterhead
+        .filter(|entry| !entry.letterhead_left.is_empty() || !entry.letterhead_right.is_empty())
+    {
+        let left = letterhead.letterhead_left.replace('&', "&&");
+        let right = letterhead.letterhead_right.replace('&', "&&");
+        let header = format!("&L{left}&R{right}");
+        if header.encode_utf16().count() > 255 {
+            return Err(
+                "Reduce los textos del membrete para que entren en el encabezado de Excel.".into(),
+            );
+        }
+        for sheet in workbook.worksheets_mut() {
+            sheet.set_header(header.as_str());
+        }
+    }
     save_xlsx(&mut workbook, path)
 }
 

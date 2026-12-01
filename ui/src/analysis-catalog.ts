@@ -20,7 +20,7 @@ export interface CatalogEntry {
 export type AnalysisData = Pick<Analysis, 'name' | 'unit' | 'own_code'>;
 
 export function analysisGroup(project: Project) {
-  return project.group_number == null ? 'Gr. Ppto (Auto)' : `Gr. Ppto ${project.group_number}`;
+  return project.settings?.analysis_group || (project.group_number == null ? 'Gr. Ppto (Auto)' : `Gr. Ppto ${project.group_number}`);
 }
 
 export function analysisCode(analysis?: Analysis) {

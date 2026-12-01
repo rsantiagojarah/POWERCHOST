@@ -11,6 +11,28 @@ export interface Workspace {
   folders: Folder[];
   projects: Project[];
   resources: Resource[];
+  catalogs?: ProjectCatalogs;
+}
+
+export interface Client { id: Id; code: string; name: string; }
+export interface ProjectLocation { id: Id; code: string; district: string; province: string; department: string; }
+export interface ProjectCurrency { code: string; symbol: string; name: string; }
+export interface ProjectCatalogs {
+  clients: Client[]; locations: ProjectLocation[]; locations_seeded?: boolean; currencies?: ProjectCurrency[];
+}
+
+export interface ProjectSettings {
+  client_id?: Id | null;
+  location_id?: Id | null;
+  locality: string;
+  cost_date?: string | null;
+  default_currency: string;
+  default_workday_hours: Decimal;
+  analysis_group: string;
+  letterhead_left: string;
+  letterhead_right: string;
+  direct_administration: boolean;
+  consecutive_items: boolean;
 }
 
 export interface StoredWorkspace {
@@ -25,6 +47,7 @@ export interface Project {
   location: string;
   folder_id?: Id | null;
   group_number?: number | null;
+  settings?: ProjectSettings | null;
   budgets: Budget[];
 }
 
@@ -34,6 +57,8 @@ export interface Budget {
   currency: string;
   status: 'draft' | 'closed';
   workday_hours: Decimal;
+  direct_administration?: boolean;
+  consecutive_items?: boolean;
   sub_budgets: SubBudget[];
   prices: Price[];
   analyses: Analysis[];
@@ -142,6 +167,7 @@ export interface ResourceUsage {
   resource_id: Id;
   quantity: Decimal | null;
   partial: Decimal | null;
+  unit_price?: Decimal | null;
 }
 
 export interface NodeTotals {
@@ -168,12 +194,15 @@ export type Mutate = (edit: (workspace: Workspace) => void) => void;
 export type EditBudget = (edit: (budget: Budget) => void, newResource?: Resource) => void;
 export const newId = () => crypto.randomUUID();
 
-export function createBudget(): Budget {
+export function createBudget(settings?: ProjectSettings | null): Budget {
+  const direct_administration = settings?.direct_administration ?? false;
   return {
-    id: newId(), name: 'Presupuesto base', currency: 'PEN', status: 'draft',
-    workday_hours: '8', sub_budgets: [{ id: newId(), name: '01 Infraestructura', nodes: [] }],
+    id: newId(), name: 'Presupuesto base', currency: settings?.default_currency ?? 'PEN', status: 'draft',
+    workday_hours: settings?.default_workday_hours ?? '8', direct_administration,
+    consecutive_items: settings?.consecutive_items ?? false,
+    sub_budgets: [{ id: newId(), name: '01 Infraestructura', nodes: [] }],
     analyses: [], prices: [],
-    footer: { overhead_percent: '0', profit_percent: '0', tax_percent: '0' },
+    footer: { overhead_percent: '0', profit_percent: '0', tax_percent: direct_administration ? '18' : '0' },
   };
 }
 

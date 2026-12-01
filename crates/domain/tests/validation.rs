@@ -50,6 +50,7 @@ fn permits_incomplete_draft_but_reports_missing_prices_during_calculation() {
     let (mut budget, resources) = common::reference_budget();
     budget.prices.remove(1);
     let workspace = Workspace {
+        catalogs: Default::default(),
         folders: vec![],
         projects: vec![Project {
             id: "project".into(),
@@ -59,6 +60,7 @@ fn permits_incomplete_draft_but_reports_missing_prices_during_calculation() {
             location: String::new(),
             folder_id: None,
             budgets: vec![budget.clone()],
+            settings: None,
         }],
         resources,
     };
@@ -150,6 +152,7 @@ fn rejects_mismatched_units_in_closed_or_malformed_budgets() {
 
 fn workspace_with_budget(budget: Budget, resources: Vec<Resource>) -> Workspace {
     Workspace {
+        catalogs: Default::default(),
         folders: vec![],
         projects: vec![Project {
             id: "project".into(),
@@ -159,6 +162,7 @@ fn workspace_with_budget(budget: Budget, resources: Vec<Resource>) -> Workspace 
             location: String::new(),
             folder_id: None,
             budgets: vec![budget],
+            settings: None,
         }],
         resources,
     }

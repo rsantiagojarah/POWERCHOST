@@ -1,6 +1,8 @@
 import type { Field, OpenDialog } from './dialog';
 import { calculateBudget } from './bridge';
-import { createBudget, newId, type Budget, type Mutate, type Project, type SubBudget, type Workspace } from './model';
+import { createBudget, newId, type Budget, type Mutate, type Project, type ProjectCatalogs, type SubBudget, type Workspace } from './model';
+import { projectCurrencyOptions, updateCatalogLabels } from './project-catalog-data';
+import type { ProjectFormValues } from './project-form';
 import { duplicateBudget } from './structure';
 
 export type Selection = { project?: string; budget?: string; sub?: string; node?: string };
@@ -9,6 +11,7 @@ export interface ProjectActions {
   select: (selection: Selection) => void;
   mutate: Mutate;
   open: OpenDialog;
+  openProject: (project?: Project) => void;
   data: Workspace;
   isRecalculationPending: (id: Budget['id']) => boolean;
 }
@@ -21,29 +24,23 @@ function projectFolderField(folders: Workspace['folders'], value?: Project['fold
   };
 }
 
-export function projectEditor({ open, mutate, select, data }: ProjectActions, current?: Project) {
-  open({
-    title: current ? 'Editar obra' : 'Nueva obra',
-    fields: [
-      { name: 'name', label: 'Nombre de la obra', value: current?.name },
-      { name: 'client', label: 'Cliente', value: current?.client, required: false },
-      { name: 'location', label: 'Ubicación', value: current?.location, required: false },
-      projectFolderField(data.folders, current?.folder_id),
-    ],
-    apply(values) {
-      const { name, client, location, folder_id } = values;
-      const project: Project = {
-        id: current?.id ?? newId(), name, client, location, folder_id: folder_id || null,
-        budgets: current?.budgets ?? [createBudget()],
-      };
-      mutate((workspace) => {
-        const existing = workspace.projects.find((item) => item.id === project.id);
-        if (existing) Object.assign(existing, { name, client, location, folder_id: project.folder_id });
-        else workspace.projects.push(project);
-      });
-      select({ project: project.id });
-    },
+export function projectEditor(actions: ProjectActions, current?: Project) {
+  actions.openProject(current);
+}
+
+export function applyProjectForm({ mutate, select }: ProjectActions, current: Project | undefined,
+  { folder_id, settings, ...fields }: ProjectFormValues, catalogs: ProjectCatalogs) {
+  const details = { ...fields, folder_id: folder_id || null, settings };
+  const id = current?.id ?? newId();
+  const budget = current ? undefined : createBudget(settings);
+  mutate((workspace) => {
+    workspace.catalogs = catalogs;
+    const existing = workspace.projects.find((item) => item.id === id);
+    if (existing) Object.assign(existing, details);
+    else if (budget) workspace.projects.push({ id, ...details, budgets: [budget] });
+    updateCatalogLabels(workspace.projects, catalogs);
   });
+  select({ project: id });
 }
 
 export function copyProject({ open, mutate, select, data }: ProjectActions, source: Project, reveal: (folder: string) => void) {
@@ -85,19 +82,19 @@ export function folderEditor({ open, mutate, data }: ProjectActions) {
 
 export function budgetEditor(actions: ProjectActions, project: Project, current?: Budget, copy = false) {
   const { open, mutate, select } = actions;
+  const currency = current?.currency ?? project.settings?.default_currency ?? 'PEN';
+  const currencies = projectCurrencyOptions(actions.data.catalogs, currency);
   open({
     title: copy ? 'Duplicar revisión' : current ? 'Editar revisión' : 'Nueva revisión',
     fields: [
       { name: 'name', label: 'Nombre de la revisión', value: copy ? `${current?.name} (copia)` : current?.name },
-      { name: 'currency', label: 'Moneda', value: current?.currency ?? 'PEN', options: [
-        { value: 'PEN', label: 'Soles (PEN)' }, { value: 'USD', label: 'Dólares (USD)' },
-      ] },
-      { name: 'workday_hours', label: 'Horas por jornada', value: current?.workday_hours ?? '8', decimals: 6 },
+      { name: 'currency', label: 'Moneda', value: currency, options: currencies },
+      { name: 'workday_hours', label: 'Horas por jornada', value: current?.workday_hours ?? project.settings?.default_workday_hours ?? '8', decimals: 6 },
     ],
     apply(values) {
       const { name, currency, workday_hours } = values;
       if (!/[1-9]/.test(workday_hours)) return 'La jornada debe ser mayor que cero.';
-      const budget = current && copy ? duplicateBudget(current, name) : current ?? createBudget();
+      const budget = current && copy ? duplicateBudget(current, name) : current ?? createBudget(project.settings);
       mutate((workspace) => {
         const work = workspace.projects.find((item) => item.id === project.id);
         if (!work) return;

@@ -1,6 +1,7 @@
 mod catalog;
 mod closed;
 mod extensions;
+mod project_data;
 mod read;
 mod register;
 mod schema;
@@ -61,9 +62,10 @@ impl Store {
             .map_err(database_error)?;
         let current_revision = revision(&transaction).map_err(database_error)?;
         check_revision(expected_revision, current_revision)?;
-        validate_workspace(data)?;
         let previous = read::workspace(&transaction).map_err(database_error)?;
         let mut data = data.clone();
+        project_data::preserve_legacy_data(&previous, &mut data)?;
+        validate_workspace(&data)?;
         catalog::normalize(&transaction, &mut data)?;
         closed::protect(&previous, &data)?;
 

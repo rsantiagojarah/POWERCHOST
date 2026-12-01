@@ -1,10 +1,14 @@
 use serde::{Deserialize, Serialize};
 
+use crate::{ProjectCatalogs, ProjectSettings};
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Workspace {
     pub folders: Vec<Folder>,
     pub projects: Vec<Project>,
     pub resources: Vec<Resource>,
+    #[serde(default)]
+    pub catalogs: ProjectCatalogs,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -24,6 +28,8 @@ pub struct Project {
     pub location: String,
     pub folder_id: Option<String>,
     pub budgets: Vec<Budget>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub settings: Option<ProjectSettings>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,6 +39,10 @@ pub struct Budget {
     pub currency: String,
     pub status: BudgetStatus,
     pub workday_hours: String,
+    #[serde(default)]
+    pub direct_administration: bool,
+    #[serde(default)]
+    pub consecutive_items: bool,
     pub sub_budgets: Vec<SubBudget>,
     pub prices: Vec<Price>,
     pub analyses: Vec<Analysis>,

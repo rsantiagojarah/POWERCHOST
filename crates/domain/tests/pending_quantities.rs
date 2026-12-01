@@ -11,6 +11,7 @@ fn a_draft_item_with_no_metrado_is_provisional_and_distinct_from_zero() {
     budget.sub_budgets[0].nodes[0].quantity.clear();
     budget.sub_budgets[0].nodes[1].quantity = "0".into();
     let mut workspace = Workspace {
+        catalogs: Default::default(),
         folders: vec![],
         projects: vec![Project {
             id: "obra".into(),
@@ -20,6 +21,7 @@ fn a_draft_item_with_no_metrado_is_provisional_and_distinct_from_zero() {
             folder_id: None,
             group_number: None,
             budgets: vec![budget.clone()],
+            settings: None,
         }],
         resources: resources.clone(),
     };

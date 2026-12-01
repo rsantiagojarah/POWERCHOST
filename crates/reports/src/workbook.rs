@@ -1,4 +1,6 @@
-use powerchost_domain::{consolidate_resources, Budget, BudgetTotals, NodeKind, Resource};
+use powerchost_domain::{
+    consolidate_resources, effective_resource_prices, Budget, BudgetTotals, NodeKind, Resource,
+};
 use rust_xlsxwriter::{Format, Worksheet, XlsxError};
 use std::collections::HashMap;
 
@@ -194,11 +196,7 @@ pub fn resources_sheet(
     )?;
     let money = Format::new().set_num_format("#,##0.00");
     let quantity = Format::new().set_num_format("#,##0.######");
-    let prices: HashMap<_, _> = budget
-        .prices
-        .iter()
-        .map(|price| (price.resource_id.as_str(), price.amount.as_str()))
-        .collect();
+    let prices = effective_resource_prices(budget)?;
     let usages = consolidate_resources(budget, totals)?;
     let usages: HashMap<_, _> = usages
         .iter()
@@ -220,7 +218,7 @@ pub fn resources_sheet(
         )?;
         number(sheet, row, 4, &usage.quantity.to_string(), &quantity)?;
         if let Some(price) = prices.get(resource.id.as_str()) {
-            number(sheet, row, 5, price, &money)?;
+            number(sheet, row, 5, &price.to_string(), &money)?;
         }
         number(sheet, row, 6, &usage.amount.to_string(), &money)?;
         row += 1;

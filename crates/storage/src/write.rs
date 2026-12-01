@@ -3,6 +3,7 @@ mod budget;
 use powerchost_domain::{Project, Workspace};
 use rusqlite::{params, Connection};
 
+use crate::project_data;
 use crate::tags::SqlTag;
 
 pub(crate) use budget::{insert_analysis, insert_budget};
@@ -55,6 +56,7 @@ pub(crate) fn replace_workspace(
     for (position, project) in workspace.projects.iter().enumerate() {
         insert_project(connection, project, position)?;
     }
+    project_data::write_catalogs(connection, &workspace.catalogs)?;
 
     Ok(())
 }
@@ -66,8 +68,8 @@ pub(crate) fn insert_project(
 ) -> rusqlite::Result<()> {
     connection
         .prepare_cached(
-            "INSERT INTO projects (id, name, client, location, folder_id, position)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            "INSERT INTO projects (id, name, client, location, folder_id, position, settings)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
         )?
         .execute(params![
             project.id,
@@ -76,6 +78,11 @@ pub(crate) fn insert_project(
             project.location,
             project.folder_id,
             ordinal(position)?,
+            project
+                .settings
+                .as_ref()
+                .map(project_data::encode)
+                .transpose()?,
         ])?;
     for (position, budget) in project.budgets.iter().enumerate() {
         insert_budget(connection, &project.id, budget, position)?;

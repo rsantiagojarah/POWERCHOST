@@ -4,9 +4,12 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+calamine = "0.39"
 powerchost-calendar = { path = "../calendar" }
 powerchost-domain = { path = "../domain" }
+rust_decimal = { version = "1.39", default-features = false, features = ["std"] }
 rust_xlsxwriter = "0.104"
+serde = { version = "1", features = ["derive"] }
 tempfile = "3"
 
 [dev-dependencies]

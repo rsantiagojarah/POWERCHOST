@@ -1,10 +1,11 @@
 import type { Field, OpenDialog } from './dialog';
-import { newId, type Analysis, type BudgetNode, type EditBudget, type Id, type SubBudget } from './model';
-import { cloneNodes, subtree } from './structure';
+import { newId, type Analysis, type Budget, type BudgetNode, type EditBudget, type Id, type SubBudget } from './model';
+import { cloneNodes, subtree, visibleTree } from './structure';
 
 export type EditSubBudget = (edit: (sub: SubBudget) => void) => void;
 
 export interface NodeActions {
+  budget: Budget;
   sub: SubBudget;
   open: OpenDialog;
   edit: EditSubBudget;
@@ -16,14 +17,29 @@ export function analysisUnitKey(unit: string): string {
   return unit.trim().replace(/[A-Z]/g, (letter) => letter.toLowerCase());
 }
 
-function nextCode(nodes: BudgetNode[], parentId: Id | null): string {
-  const prefix = nodes.find((node) => node.id === parentId)?.code;
-  const used = new Set(nodes.map((node) => node.code.toLowerCase()));
-  for (let number = 1; ; number++) {
+function rootNodes(budget: Budget): BudgetNode[] {
+  return budget.sub_budgets.flatMap(({ nodes }) => nodes.filter(({ parent_id }) => !parent_id));
+}
+
+function availableCode(used: ReadonlySet<string>, prefix?: string, start = 1n): string {
+  for (let number = start; ; number++) {
     const suffix = String(number).padStart(2, '0');
     const proposed = prefix ? `${prefix}.${suffix}` : suffix;
     if (!used.has(proposed.toLowerCase())) return proposed;
   }
+}
+
+function nextCode(budget: Budget, nodes: BudgetNode[], parentId: Id | null): string {
+  const prefix = parentId ? nodes.find((node) => node.id === parentId)?.code : undefined;
+  let start = 1n;
+  if (!parentId && budget.consecutive_items) {
+    for (const { code } of rootNodes(budget)) {
+      if (!/^\d+$/.test(code)) continue;
+      const current = BigInt(code);
+      if (current >= start) start = current + 1n;
+    }
+  }
+  return availableCode(new Set(nodes.map(({ code }) => code.toLowerCase())), prefix, start);
 }
 
 export function insertAnalysisItem(actions: NodeActions, analysis: Analysis, isNew: boolean, selectedId?: Id, before = false) {
@@ -43,7 +59,7 @@ export function insertAnalysisItem(actions: NodeActions, analysis: Analysis, isN
 
     if (isNew) budget.analyses.push(source);
     target.nodes.splice(position, 0, {
-      id, kind: 'item', code: nextCode(target.nodes, parent_id), parent_id,
+      id, kind: 'item', code: nextCode(budget, target.nodes, parent_id), parent_id,
       name: source.name, unit: source.unit, quantity: '', analysis_id: source.id, measurements: [],
     });
   });
@@ -52,7 +68,7 @@ export function insertAnalysisItem(actions: NodeActions, analysis: Analysis, isN
 }
 
 export function nodeEditor(actions: NodeActions, analyses: Analysis[], selected?: BudgetNode, current?: BudgetNode) {
-  const { sub, open, edit, select } = actions;
+  const { budget, sub, open, edit, select } = actions;
   const kind = current?.kind ?? 'title';
   const noun = kind === 'title' ? 'título' : 'partida';
   const templates = !current && kind === 'title' ? sub.nodes.filter((node) => node.kind === 'title') : [];
@@ -84,12 +100,17 @@ export function nodeEditor(actions: NodeActions, analyses: Analysis[], selected?
     fields,
     apply(values) {
       const parent_id = values.parent_id || null;
-      const code = values.code || nextCode(sub.nodes, parent_id);
+      const code = values.code || nextCode(budget, sub.nodes, parent_id);
       const unit = values.unit ?? '';
       const name = values.name || templates.find((node) => node.id === values.title_template)?.name;
       if (!name) return 'Completa la descripción del título.';
-      if (sub.nodes.some((node) => node.id !== current?.id && node.code.toLowerCase() === code.toLowerCase())) {
+      const matchesCode = (node: BudgetNode) => node.id !== current?.id && node.code.toLowerCase() === code.toLowerCase();
+      if (sub.nodes.some(matchesCode)) {
         return 'Ya existe ese código en el subpresupuesto.';
+      }
+      const newRootCode = !current || current.parent_id || current.code.toLowerCase() !== code.toLowerCase();
+      if (budget.consecutive_items && !parent_id && newRootCode && rootNodes(budget).some(matchesCode)) {
+        return 'Ya existe ese código de nivel raíz en otro subpresupuesto de la revisión.';
       }
       const linked = analyses.find((analysis) => analysis.id === current?.analysis_id);
       if (linked && current && analysisUnitKey(current.unit) !== analysisUnitKey(unit)) {
@@ -120,30 +141,38 @@ export function removeNode(actions: NodeActions, node: BudgetNode) {
   });
 }
 
+function pastedCode(original: string, oldRoot: string, newRoot: string, used: ReadonlySet<string>): string {
+  const tail = original.startsWith(`${oldRoot}.`) ? original.slice(oldRoot.length) : undefined;
+  let code = original === oldRoot ? newRoot : tail ? `${newRoot}${tail}` : original;
+  for (let suffix = 2; used.has(code.toLowerCase()); suffix++) code = `${original}-${suffix}`;
+  return code;
+}
+
 export function pasteNodes(actions: NodeActions, copied: BudgetNode[], rootId: Id, parentId?: Id | null) {
-  const cloned = cloneNodes(copied, parentId);
   const rootIndex = copied.findIndex((node) => node.id === rootId);
   if (rootIndex < 0) return;
-  const ordered = [cloned[rootIndex], ...cloned.filter((_, index) => index !== rootIndex)];
-  const codes = new Set(actions.sub.nodes.map((node) => node.code.toLowerCase()));
-  const rootCode = nextCode(actions.sub.nodes, parentId ?? null);
-  const oldCode = copied[rootIndex].code;
-  for (const candidate of ordered) {
-    const original = candidate.code;
-    let code = original === oldCode ? rootCode : original.startsWith(`${oldCode}.`) ? `${rootCode}${original.slice(oldCode.length)}` : original;
-    for (let suffix = 2; codes.has(code.toLowerCase()); suffix++) code = `${original}-${suffix}`;
-    candidate.code = code;
-    codes.add(code.toLowerCase());
-  }
+  const cloned = cloneNodes(copied);
+  const root = cloned[rootIndex];
   actions.editBudget((budget) => {
+    if (budget.status !== 'draft') return;
     const target = budget.sub_budgets.find((sub) => sub.id === actions.sub.id);
     if (!target) return;
+    const ordered = budget.consecutive_items ? visibleTree(cloned, new Set()).map(({ node }) => node)
+      : [root, ...cloned.filter((node) => node !== root)];
+    const used = new Set(target.nodes.map(({ code }) => code.toLowerCase()));
+    const rootCode = nextCode(budget, target.nodes, parentId ?? null);
+    const assignedCodes = new Map<Id, string>();
     const units = new Map(budget.analyses.map(({ id, unit }) => [id, unit]));
     for (const node of ordered) {
+      const parent_id = node.parent_id ?? parentId ?? null;
+      const code = node === root ? rootCode : budget.consecutive_items
+        ? availableCode(used, assignedCodes.get(parent_id ?? ''))
+        : pastedCode(node.code, root.code, rootCode, used);
+      used.add(code.toLowerCase());
+      assignedCodes.set(node.id, code);
       const unit = node.analysis_id ? units.get(node.analysis_id) : undefined;
-      if (unit && analysisUnitKey(unit) !== analysisUnitKey(node.unit)) node.unit = unit;
+      target.nodes.push({ ...node, code, parent_id, unit: unit && analysisUnitKey(unit) !== analysisUnitKey(node.unit) ? unit : node.unit });
     }
-    target.nodes.push(...ordered);
   });
-  actions.select(ordered[0].id);
+  actions.select(root.id);
 }

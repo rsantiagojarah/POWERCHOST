@@ -39,7 +39,8 @@ export function ApuComponentTable({ analysis, budget, resources, totals, issues,
         <thead><tr>
           <th scope="col">Código</th><th scope="col">Insumo</th><th scope="col">Unidad</th>
           <th scope="col" className="numeric">Cuadrilla</th><th scope="col" className="numeric">Cantidad</th>
-          <th scope="col" className="numeric">Precio ({budget.currency})</th><th scope="col" className="numeric">Parcial</th>
+          <th scope="col" className="numeric">{budget.direct_administration ? 'Precio con IGV' : 'Precio'} ({budget.currency})</th>
+          <th scope="col" className="numeric">Parcial</th>
           {onEdit && <th scope="col">Acciones</th>}
         </tr></thead>
         <tbody>{analysis.components.map((component) => {
@@ -62,8 +63,9 @@ export function ApuComponentTable({ analysis, budget, resources, totals, issues,
               <td className="numeric">{crew ? factor('Cuadrilla') : '—'}</td>
               <td className="numeric">{crew ? amount(calculatedQuantity, 4) : factor(percent ? 'Porcentaje' : 'Cantidad')}</td>
               <td className={`numeric${!percent && !price ? ' apu-pending' : ''}`}>{percent ? amount(result?.unit_price) : (
-                <InlineDecimal label={`Precio de ${name}`} value={price} decimals={2} allowEmpty
-                  onCommit={onPrice && resource && ((value) => onPrice(resource, value))} format={(value) => amount(value)} />
+                <InlineDecimal label={budget.direct_administration ? `Precio base sin IGV de ${name}` : `Precio de ${name}`}
+                  value={price} decimals={2} allowEmpty onCommit={onPrice && resource && ((value) => onPrice(resource, value))}
+                  format={(value) => amount(budget.direct_administration ? result?.unit_price : value)} />
               )}</td>
               <td className="numeric">{amount(result?.partial)}</td>
               {onEdit && <td className="table-actions">

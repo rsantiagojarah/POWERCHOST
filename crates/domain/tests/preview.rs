@@ -96,6 +96,7 @@ fn distinguishes_a_missing_factor_from_zero_and_invalid_input() {
     let (mut budget, resources) = powercost_case();
     budget.analyses[0].components[2].factor.clear();
     let workspace = Workspace {
+        catalogs: Default::default(),
         folders: Vec::new(),
         projects: vec![Project {
             id: "obra".into(),
@@ -105,6 +106,7 @@ fn distinguishes_a_missing_factor_from_zero_and_invalid_input() {
             location: String::new(),
             folder_id: None,
             budgets: vec![budget.clone()],
+            settings: None,
         }],
         resources: resources.clone(),
     };

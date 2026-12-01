@@ -13,8 +13,10 @@ pub(crate) fn index_amounts(
 ) -> Result<IndexAmounts, String> {
     let mut scope = scoped_budget(budget, &definition.sub_budget_ids)?;
     // Los gastos generales y la utilidad se toman del pie del alcance elegido.
-    // El impuesto queda fuera de las incidencias.
-    scope.footer.tax_percent = "0".into();
+    // Las incidencias usan el precio de los insumos y excluyen el impuesto del pie.
+    if !scope.direct_administration {
+        scope.footer.tax_percent = "0".into();
+    }
     if definition.overhead_profit_index.is_none() {
         scope.footer.overhead_percent = "0".into();
         scope.footer.profit_percent = "0".into();

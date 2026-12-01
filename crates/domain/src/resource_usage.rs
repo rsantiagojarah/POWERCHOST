@@ -5,11 +5,15 @@ use serde::Serialize;
 
 use crate::decimal::{money, rounded_money};
 use crate::resources::{resource_amounts, PendingContributions};
-use crate::{preview_budget, Budget, BudgetIssue, ComponentMode, Footer, Resource, ResourceKind};
+use crate::{
+    effective_resource_prices, preview_budget, Budget, BudgetIssue, ComponentMode, Footer,
+    Resource, ResourceKind,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ResourceUsage {
     pub resource_id: String,
+    pub unit_price: Option<String>,
     pub quantity: Option<String>,
     pub partial: Option<String>,
 }
@@ -24,9 +28,11 @@ pub fn preview_resource_usage(
     let preview = preview_budget(&scope, resources)?;
     let pending = pending_contributions(&scope, resources, &preview.issues);
     let rows = resource_amounts(&scope, &preview.totals, &pending)?;
+    let prices = effective_resource_prices(&scope)?;
     Ok(rows
         .into_iter()
         .map(|row| ResourceUsage {
+            unit_price: prices.get(row.resource_id.as_str()).copied().map(money),
             resource_id: row.resource_id,
             quantity: row
                 .quantity
@@ -76,13 +82,19 @@ fn scoped_budget(budget: &Budget, sub_budget_id: &str) -> Result<Budget, String>
         currency: budget.currency.clone(),
         status: budget.status,
         workday_hours: budget.workday_hours.clone(),
+        direct_administration: budget.direct_administration,
+        consecutive_items: budget.consecutive_items,
         sub_budgets: vec![sub_budget.clone()],
         prices,
         analyses,
         footer: Footer {
             overhead_percent: "0".into(),
             profit_percent: "0".into(),
-            tax_percent: "0".into(),
+            tax_percent: if budget.direct_administration {
+                budget.footer.tax_percent.clone()
+            } else {
+                "0".into()
+            },
         },
     })
 }

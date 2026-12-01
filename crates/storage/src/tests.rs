@@ -1,5 +1,6 @@
 mod catalog;
 mod fixture;
+mod project_settings;
 
 use powerchost_domain::{BudgetStatus, Folder, ResourceKind, Workspace};
 use rusqlite::Connection;

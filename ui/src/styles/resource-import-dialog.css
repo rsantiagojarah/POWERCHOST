@@ -1,0 +1,37 @@
+.modal.resource-import {
+  width: min(860px, calc(100vw - 32px));
+  max-height: 92dvh;
+}
+
+.resource-import-source { display: grid; gap: 6px; }
+.resource-import-source .form-control { max-width: 440px; }
+.resource-import-format {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+.resource-import-file { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.resource-import-file span { overflow-wrap: anywhere; }
+.resource-import-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 4px 8px 6px;
+  border: 1px solid var(--border);
+}
+.resource-import-modes legend { padding-inline: 4px; }
+.resource-import-modes label { display: inline-flex; align-items: center; gap: 5px; }
+.resource-import input:is([type="checkbox"], [type="radio"]) {
+  min-height: auto;
+  accent-color: var(--accent);
+}
+.resource-import-rows { max-height: min(260px, 34dvh); }
+.resource-import-rows th, .resource-import-rows td { padding-block: 3px; }
+.resource-import-summary { color: var(--muted); }
+.resource-import-issues summary { color: var(--error); cursor: pointer; }
+.resource-import-issues ul { max-height: 115px; overflow: auto; margin-block: 4px 0; }

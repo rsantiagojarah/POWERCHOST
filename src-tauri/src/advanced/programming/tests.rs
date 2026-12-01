@@ -17,6 +17,7 @@ fn calendar_refreshes_prices_and_rejects_outdated_durations() {
     let mut store = Store::open(":memory:").unwrap();
     let totals = calculate_budget(&budget, &resources).unwrap();
     let mut workspace = Workspace {
+        catalogs: Default::default(),
         resources,
         folders: Vec::new(),
         projects: vec![Project {
@@ -27,6 +28,7 @@ fn calendar_refreshes_prices_and_rejects_outdated_durations() {
             location: String::new(),
             folder_id: None,
             budgets: vec![budget.clone()],
+            settings: None,
         }],
     };
     store.save(0, &workspace).unwrap();

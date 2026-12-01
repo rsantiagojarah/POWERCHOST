@@ -1,6 +1,6 @@
 use powerchost_domain::{
-    Analysis, AnalysisPreview, Budget, BudgetPreview, BudgetTotals, Project, Resource,
-    ResourceUsage, Workspace,
+    Analysis, AnalysisPreview, Budget, BudgetPreview, BudgetTotals, Project, ProjectCatalogs,
+    Resource, ResourceUsage, Workspace,
 };
 use powerchost_storage::{Store, StoredWorkspace};
 use std::path::{Path, PathBuf};
@@ -43,10 +43,17 @@ pub async fn register_catalog_analysis(
     project: Project,
     budget_id: String,
     analysis: Analysis,
+    catalogs: Option<ProjectCatalogs>,
 ) -> Result<StoredWorkspace, String> {
     let database = state.database.clone();
     background(move || {
-        Store::open(database)?.register_analysis(expected_revision, &project, &budget_id, &analysis)
+        Store::open(database)?.register_analysis_with_catalogs(
+            expected_revision,
+            &project,
+            &budget_id,
+            &analysis,
+            catalogs.as_ref(),
+        )
     })
     .await
 }
@@ -113,7 +120,15 @@ pub async fn export_budget(
     budget: Budget,
     resources: Vec<Resource>,
     path: String,
+    letterhead: Option<powerchost_reports::BudgetLetterhead>,
 ) -> Result<(), String> {
-    background(move || powerchost_reports::export_budget(&budget, &resources, Path::new(&path)))
-        .await
+    background(move || {
+        powerchost_reports::export_budget_with_letterhead(
+            &budget,
+            &resources,
+            Path::new(&path),
+            letterhead.as_ref(),
+        )
+    })
+    .await
 }

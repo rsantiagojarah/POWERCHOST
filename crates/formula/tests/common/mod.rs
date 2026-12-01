@@ -21,6 +21,8 @@ pub fn budget() -> (Budget, Vec<Resource>) {
         currency: "PEN".into(),
         status: BudgetStatus::Draft,
         workday_hours: "8".into(),
+        direct_administration: false,
+        consecutive_items: false,
         sub_budgets: vec![
             sub_budget("infraestructura", "1"),
             sub_budget("acabados", "2"),

@@ -126,6 +126,8 @@ fn fixture() -> Budget {
         currency: "PEN".into(),
         status: BudgetStatus::Draft,
         workday_hours: "8".into(),
+        direct_administration: false,
+        consecutive_items: false,
         sub_budgets: vec![SubBudget {
             id: "sub".into(),
             name: "Movimiento de tierras".into(),

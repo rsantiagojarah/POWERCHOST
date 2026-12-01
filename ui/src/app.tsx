@@ -5,9 +5,11 @@ import { BudgetView } from './budget-view';
 import { CostSummary, ResourceCatalog } from './cost-views';
 import { FormDialog, type DialogRequest } from './dialog';
 import { FormulaView } from './formula-view';
-import { amount, type EditBudget, type Workspace } from './model';
+import { amount, type EditBudget, type Project, type Workspace } from './model';
 import type { EditSubBudget } from './node-actions';
-import { projectEditor, type ProjectActions, type Selection } from './project-actions';
+import { applyProjectForm, projectEditor, type ProjectActions, type Selection } from './project-actions';
+import { ProjectForm } from './project-form';
+import { prepareProjectCatalogs, protectedProjectReferences } from './project-catalog-data';
 import { ProjectNavigation, WorkBrowser } from './project-view';
 import { ScheduleView } from './schedule-view';
 import { useCalculation, useWorkspace } from './workspace';
@@ -36,9 +38,13 @@ export function App() {
   const [selection, setSelection] = useState<Selection>({});
   const [contextOpen, setContextOpen] = useState(false);
   const [dialog, setDialog] = useState<DialogRequest>();
+  const [projectForm, setProjectForm] = useState<Project | null>();
   const [formulaPending, setFormulaPending] = useState(false);
   const [formulaGeneration, setFormulaGeneration] = useState(0);
   const data = workspace.stored?.data;
+  const projectCatalogs = useMemo(() => projectForm === undefined ? undefined : prepareProjectCatalogs(data?.catalogs),
+    [projectForm, data?.catalogs]);
+  const protectedReferences = useMemo(() => protectedProjectReferences(data?.projects ?? []), [data?.projects]);
   const { project, budget, sub, node } = selectedContext(data, selection);
   const analysisFilters = useAnalysisPickerFilters(budget?.id);
   const { calculation, recalculate } = useCalculation(budget, data?.resources);
@@ -71,6 +77,7 @@ export function App() {
 
   const actions: ProjectActions | undefined = data ? {
     select: (value) => discardFormula(() => setSelection(value)), mutate: workspace.mutate, open: setDialog, data,
+    openProject: (value) => setProjectForm(value ?? null),
     isRecalculationPending: (id) => workspace.recalculations.has(id),
   } : undefined;
 
@@ -96,16 +103,16 @@ export function App() {
     function handleSave(event: KeyboardEvent) {
       if (event.key === 'F5') {
         event.preventDefault();
-        if (!dialog && !workspace.busy) recalculateBudget();
+        if (!dialog && projectForm === undefined && !workspace.busy) recalculateBudget();
         return;
       }
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 's') return;
       event.preventDefault();
-      if (!dialog) workspace.save();
+      if (!dialog && projectForm === undefined) workspace.save();
     }
     window.addEventListener('keydown', handleSave);
     return () => window.removeEventListener('keydown', handleSave);
-  }, [workspace.save, workspace.busy, dialog, recalculateBudget]);
+  }, [workspace.save, workspace.busy, dialog, projectForm, recalculateBudget]);
 
   const editSub: EditSubBudget = (edit) => editBudget((current) => {
     const target = current.sub_budgets.find((entry) => entry.id === sub?.id);
@@ -137,7 +144,9 @@ export function App() {
           <button disabled={!budget || !totals || provisional || hasPendingUnits || Boolean(recalculation) || Boolean(workspace.busy)}
             title={recalculation ? recalculateMessage : hasPendingUnits ? 'Usa Recalcular todo para actualizar las unidades antes de exportar.' :
               provisional ? pendingData : undefined}
-            onClick={() => budget && workspace.exportExcel(budget)}>Exportar Excel</button>
+            onClick={() => budget && workspace.exportExcel(budget, project?.settings ? {
+              letterhead_left: project.settings.letterhead_left, letterhead_right: project.settings.letterhead_right,
+            } : undefined)}>Exportar Excel</button>
         </div>
       </header>
       {actions && <fieldset className="work-area" disabled={Boolean(workspace.busy)} inert={Boolean(workspace.busy)}>
@@ -161,9 +170,13 @@ export function App() {
             select={(id) => setSelection({ project: project?.id, budget: budget.id, sub: sub.id, node: id })} /> : (
             <section className="panel empty">Abre una obra con un subpresupuesto para ver sus partidas.</section>
           ))}
-          {page === 'resources' && <ResourceCatalog data={actions.data} budget={budget} project={project}
+          {page === 'resources' && <ResourceCatalog key={budget?.id} data={actions.data} budget={budget} project={project}
             subBudgetId={sub?.id} usageBudget={recalculation?.budget} usageResources={recalculation?.resources}
             recalculationPending={Boolean(recalculation)} recalculate={recalculateBudget}
+            onImportResources={(rows) => {
+              if (!project || !budget) throw new Error('Selecciona una revisión en borrador.');
+              workspace.importBudgetResources(project.id, budget.id, rows);
+            }}
             onReplaceResource={async (source, destination, factor) => {
               if (!project || !budget) throw new Error('Selecciona una revisión en borrador.');
               await workspace.replaceBudgetResource(project.id, budget.id, source, destination, factor, calculation?.preview);
@@ -191,6 +204,12 @@ export function App() {
           {' · '}{budget.currency} {amount(published?.totals.total)}</span>}
       </footer>
       {dialog && <FormDialog request={dialog} close={() => setDialog(undefined)} />}
+      {actions && projectCatalogs && projectForm !== undefined && <ProjectForm project={projectForm ?? undefined}
+        folders={actions.data.folders} catalogs={projectCatalogs}
+        protectedClientIds={protectedReferences.clients} protectedLocationIds={protectedReferences.locations}
+        protectedCurrencyCodes={protectedReferences.currencies}
+        apply={(values, catalogs) => applyProjectForm(actions, projectForm ?? undefined, values, catalogs)}
+        close={() => setProjectForm(undefined)} />}
     </div>
   );
 }

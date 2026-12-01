@@ -128,7 +128,11 @@ fn calculate(
     let profit = percent(direct_cost, inputs.profit_rate, "Utilidad")?;
     let additions = add(overhead, profit, "Subtotal")?;
     let subtotal = add(direct_cost, additions, "Subtotal")?;
-    let tax = percent(subtotal, inputs.tax_rate, "Impuesto")?;
+    let tax = if budget.direct_administration {
+        Decimal::ZERO
+    } else {
+        percent(subtotal, inputs.tax_rate, "Impuesto")?
+    };
     let total = add(subtotal, tax, "Total")?;
 
     Ok(BudgetPreview {

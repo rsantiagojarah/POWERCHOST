@@ -49,6 +49,23 @@ fn includes_overhead_and_profit_for_the_scope_without_tax() {
 }
 
 #[test]
+fn direct_administration_uses_input_prices_with_tax_in_the_selected_scope() {
+    let (mut budget, resources) = common::budget();
+    budget.direct_administration = true;
+    let definition = FormulaDefinition {
+        sub_budget_ids: vec!["infraestructura".into()],
+        overhead_profit_index: Some("99".into()),
+        ..Default::default()
+    };
+    let result = calculate_formula(&budget, &resources, &definition).unwrap();
+
+    assert_eq!(result.raw[0].index, "21");
+    assert_eq!(result.raw[0].amount, "11.8");
+    assert_eq!(result.raw[3].index, "99");
+    assert_eq!(result.raw[3].amount, "5.31");
+}
+
+#[test]
 fn apportions_equal_remainders_by_definition_order() {
     let (budget, resources) = common::budget();
     let definition = FormulaDefinition {

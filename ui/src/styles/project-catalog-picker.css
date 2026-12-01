@@ -1,0 +1,17 @@
+.modal.project-catalog-picker { width: min(760px, calc(100vw - 32px)); max-height: 90dvh; }
+.modal.client-catalog { width: min(620px, calc(100vw - 32px)); }
+.catalog-picker-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.catalog-picker-advanced { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.catalog-picker-advanced input { min-height: auto; accent-color: var(--accent); }
+.catalog-picker-help { color: var(--muted); }
+.catalog-picker-filters { display: grid; grid-template-columns: minmax(70px, .65fr) repeat(3, minmax(0, 1fr)); gap: 8px; }
+.client-catalog .catalog-picker-filters { grid-template-columns: minmax(70px, .65fr) minmax(0, 2fr); }
+.catalog-picker-filters label { display: grid; min-width: 0; gap: 4px; color: var(--muted); }
+.catalog-picker-filters input { min-width: 0; width: 100%; }
+.catalog-picker-rows { max-height: min(350px, 50dvh); }
+.catalog-picker-rows td { cursor: pointer; }
+.catalog-picker-rows td .text-button { min-height: 24px; }
+
+@media (max-width: 600px) {
+  .location-catalog .catalog-picker-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

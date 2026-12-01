@@ -23,8 +23,9 @@ export function readResource(values: Record<string, string>, resources: Resource
   return { id: current?.id ?? newId(), name, unit, kind, ...code };
 }
 
-export function priceField(currency: string, value?: string): Field {
-  return { name: 'amount', label: `Precio (${currency})`, value, decimals: 2, required: false };
+export function priceField(currency: string, value?: string, directAdministration = false): Field {
+  const label = directAdministration ? `Precio base sin IGV (${currency})` : `Precio (${currency})`;
+  return { name: 'amount', label, value, decimals: 2, required: false };
 }
 
 export function setResourcePrice(budget: Budget, resourceId: string, amount: string) {

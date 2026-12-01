@@ -2,6 +2,7 @@
 
 mod advanced;
 mod commands;
+mod resource_import;
 
 use advanced::{formulas, programming};
 use commands::{
@@ -34,6 +35,7 @@ fn main() {
             replace_resource,
             preview_resource_usage,
             export_budget,
+            resource_import::select_resource_import,
             programming::export_project_schedule,
             programming::import_project_schedule,
             programming::load_project_schedule,

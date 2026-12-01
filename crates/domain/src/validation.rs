@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 use rust_decimal::Decimal;
 
-use crate::decimal::{parse, positive, MONEY_SCALE, QUANTITY_SCALE};
+use crate::decimal::{add, parse, percent, positive, MONEY_SCALE, QUANTITY_SCALE};
 use crate::hierarchy::{hierarchy, index_by_id, node_hierarchy, Hierarchy};
 use crate::{
     Analysis, Budget, BudgetStatus, ComponentMode, MeasurementKind, Node, NodeKind, Resource,
@@ -34,6 +34,7 @@ pub fn validate_workspace(workspace: &Workspace) -> Result<(), String> {
         "Carpetas",
     )?;
     index_by_id(&workspace.projects, |project| &project.id, "Obras")?;
+    crate::project_settings::validate(workspace)?;
 
     let budgets: Vec<_> = workspace
         .projects
@@ -85,15 +86,10 @@ pub(crate) fn validate_budget<'a>(
         }
     }
 
-    index_by_id(&budget.prices, |price| &price.resource_id, "Precios")?;
-    let mut prices = HashMap::with_capacity(budget.prices.len());
+    let tax_rate = budget_tax_rate(budget)?;
+    let prices = resource_prices(budget, tax_rate)?;
     for price in &budget.prices {
         resource_exists(resources, &price.resource_id, "Precios")?;
-        let field = format!("Precio del insumo «{}»", price.resource_id);
-        prices.insert(
-            price.resource_id.as_str(),
-            parse(&price.amount, MONEY_SCALE, &field)?,
-        );
     }
     for analysis in &budget.analyses {
         validate_analysis(analysis, resources)?;
@@ -107,9 +103,36 @@ pub(crate) fn validate_budget<'a>(
             "Gastos generales",
         )?,
         profit_rate: parse(&budget.footer.profit_percent, QUANTITY_SCALE, "Utilidad")?,
-        tax_rate: parse(&budget.footer.tax_percent, QUANTITY_SCALE, "Impuesto")?,
+        tax_rate,
         layouts,
     })
+}
+
+/// Precios de catálogo con el IGV incluido cuando la revisión es por administración directa.
+pub fn effective_resource_prices(budget: &Budget) -> Result<HashMap<&str, Decimal>, String> {
+    resource_prices(budget, budget_tax_rate(budget)?)
+}
+
+fn budget_tax_rate(budget: &Budget) -> Result<Decimal, String> {
+    parse(&budget.footer.tax_percent, QUANTITY_SCALE, "Impuesto")
+}
+
+fn resource_prices(budget: &Budget, tax_rate: Decimal) -> Result<HashMap<&str, Decimal>, String> {
+    index_by_id(&budget.prices, |price| &price.resource_id, "Precios")?;
+    budget
+        .prices
+        .iter()
+        .map(|price| {
+            let field = format!("Precio del insumo «{}»", price.resource_id);
+            let base = parse(&price.amount, MONEY_SCALE, &field)?;
+            let amount = if budget.direct_administration && !tax_rate.is_zero() {
+                add(base, percent(base, tax_rate, &field)?, &field)?
+            } else {
+                base
+            };
+            Ok((price.resource_id.as_str(), amount))
+        })
+        .collect()
 }
 
 fn validate_analysis(analysis: &Analysis, resources: &HashMap<&str, usize>) -> Result<(), String> {

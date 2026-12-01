@@ -1,4 +1,4 @@
-import type { Analysis, AnalysisPreview, Budget, BudgetPreview, BudgetTotals, Id, Project, Resource, ResourceUsage,
+import type { Analysis, AnalysisPreview, Budget, BudgetPreview, BudgetTotals, Id, Project, ProjectCatalogs, ProjectSettings, Resource, ResourceUsage,
   StoredWorkspace, Workspace } from './model';
 
 interface SaveOptions {
@@ -31,8 +31,9 @@ export const loadWorkspace = () => invoke<StoredWorkspace>('load_workspace');
 export const saveWorkspace = (expected_revision: number, data: Workspace) =>
   invoke<StoredWorkspace>('save_workspace', { expected_revision, data });
 
-export const registerCatalogAnalysis = (expected_revision: number, project: Project, budget_id: Id, analysis: Analysis) =>
-  invoke<StoredWorkspace>('register_catalog_analysis', { expected_revision, project, budget_id, analysis });
+export const registerCatalogAnalysis = (expected_revision: number, project: Project, budget_id: Id, analysis: Analysis,
+  catalogs?: ProjectCatalogs) =>
+  invoke<StoredWorkspace>('register_catalog_analysis', { expected_revision, project, budget_id, analysis, catalogs });
 
 export const previewBudget = (budget: Budget, resources: Resource[]) =>
   invoke<BudgetPreview>('preview_budget', { budget, resources });
@@ -59,9 +60,11 @@ export async function selectExcelPath(name: string): Promise<string | null> {
   });
 }
 
-export async function exportBudget(budget: Budget, resources: Resource[]): Promise<boolean> {
+export type BudgetLetterhead = Pick<ProjectSettings, 'letterhead_left' | 'letterhead_right'>;
+
+export async function exportBudget(budget: Budget, resources: Resource[], letterhead?: BudgetLetterhead): Promise<boolean> {
   const path = await selectExcelPath(budget.name);
   if (!path) return false;
-  await invoke('export_budget', { budget, resources, path });
+  await invoke('export_budget', { budget, resources, path, letterhead });
   return true;
 }

@@ -3,7 +3,7 @@ use rusqlite::{Connection, TransactionBehavior};
 use crate::database_error;
 
 const APPLICATION_ID: i32 = 0x5043_4854;
-const SCHEMA_VERSION: u32 = 3;
+const SCHEMA_VERSION: u32 = 4;
 
 pub(crate) fn migrate(connection: &mut Connection) -> Result<(), String> {
     let transaction = connection
@@ -35,6 +35,11 @@ pub(crate) fn migrate(connection: &mut Connection) -> Result<(), String> {
     if version < 3 {
         transaction
             .execute_batch(include_str!("schema_v3.sql"))
+            .map_err(database_error)?;
+    }
+    if version < 4 {
+        transaction
+            .execute_batch(include_str!("schema_v4.sql"))
             .map_err(database_error)?;
     }
     if version != SCHEMA_VERSION {

@@ -72,7 +72,7 @@ export function BudgetView({
   const bottom = useRef<HTMLElement>(null);
   const topId = useId();
   const editable = budget.status === 'draft';
-  const actions = { sub, open, edit: editSub, editBudget, select };
+  const actions = { budget, sub, open, edit: editSub, editBudget, select };
 
   function edit(node: BudgetNode) {
     if (editable) nodeEditor(actions, budget.analyses, selected, node);
