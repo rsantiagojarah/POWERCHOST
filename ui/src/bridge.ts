@@ -10,6 +10,10 @@ declare global {
   interface Window {
     __TAURI__?: {
       core: { invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> };
+      window?: { getCurrentWindow(): {
+        onCloseRequested(handler: (event: { preventDefault(): void }) => void): Promise<() => void>;
+        destroy(): Promise<void>;
+      } };
       dialog?: { save(options: SaveOptions): Promise<string | null> };
     };
   }

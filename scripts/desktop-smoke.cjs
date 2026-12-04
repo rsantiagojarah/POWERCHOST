@@ -57,7 +57,7 @@ async function openDesktop(directory) {
     if (!page) page = await context.waitForEvent('page', { timeout: 10000 });
     page.setDefaultTimeout(8000);
     await page.getByRole('navigation', { name: 'Vistas de trabajo' }).waitFor();
-    return { page, close: async () => {
+    return { page, pid: child.pid, close: async () => {
       await browser.close();
       if (child.exitCode === null && child.signalCode === null) {
         const exited = once(child, 'exit');

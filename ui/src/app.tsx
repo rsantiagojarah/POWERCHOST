@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAnalysisPickerFilters } from './analysis-picker-filters';
 import { pendingAnalysisUnits } from './analysis-units';
 import { BudgetView } from './budget-view';
@@ -41,6 +41,24 @@ export function App() {
   const [projectForm, setProjectForm] = useState<Project | null>();
   const [formulaPending, setFormulaPending] = useState(false);
   const [formulaGeneration, setFormulaGeneration] = useState(0);
+  const [closeConfirmation, setCloseConfirmation] = useState(false);
+  const closeState = useRef({ pending: false, busy: false });
+  closeState.current = { pending: workspace.dirty || formulaPending || projectForm !== undefined || Boolean(dialog),
+    busy: Boolean(workspace.busy) };
+
+  useEffect(() => {
+    const currentWindow = window.__TAURI__?.window?.getCurrentWindow();
+    if (!currentWindow) return;
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    void currentWindow.onCloseRequested((event) => {
+      if (closeState.current.busy || closeState.current.pending) {
+        event.preventDefault();
+        if (!closeState.current.busy) setCloseConfirmation(true);
+      }
+    }).then((stop) => { if (disposed) stop(); else unlisten = stop; }).catch(console.error);
+    return () => { disposed = true; unlisten?.(); };
+  }, []);
   const data = workspace.stored?.data;
   const projectCatalogs = useMemo(() => projectForm === undefined ? undefined : prepareProjectCatalogs(data?.catalogs),
     [projectForm, data?.catalogs]);
@@ -210,6 +228,11 @@ export function App() {
         protectedCurrencyCodes={protectedReferences.currencies}
         apply={(values, catalogs) => applyProjectForm(actions, projectForm ?? undefined, values, catalogs)}
         close={() => setProjectForm(undefined)} />}
+      {closeConfirmation && <FormDialog request={{
+        title: 'Cambios sin guardar', action: 'Cerrar sin guardar', danger: true,
+        description: 'Si cierras ahora, perderás los cambios pendientes.',
+        apply: async () => { await window.__TAURI__?.window?.getCurrentWindow().destroy(); },
+      }} close={() => setCloseConfirmation(false)} />}
     </div>
   );
 }

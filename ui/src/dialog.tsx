@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { describeError } from './bridge';
 import { readDecimal } from './inline-decimal';
 import { UnitPicker } from './unit-picker';
@@ -38,6 +38,7 @@ interface UnitLookup {
 }
 
 export function FormDialog({ request, close }: { request: DialogRequest; close: () => void }) {
+  const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
@@ -99,12 +100,12 @@ export function FormDialog({ request, close }: { request: DialogRequest; close: 
   }
 
   return (
-    <dialog ref={dialog} className="modal" aria-labelledby="dialog-title" onCancel={(event) => {
+    <dialog ref={dialog} className="modal" aria-labelledby={titleId} onCancel={(event) => {
       event.preventDefault();
       if (!submitting.current) close();
     }}>
       <form onSubmit={(event) => void submit(event)}>
-        <header className="panel-title"><h2 id="dialog-title">{request.title}</h2></header>
+        <header className="panel-title"><h2 id={titleId}>{request.title}</h2></header>
         <div className="dialog-body">
           {request.description && <p>{request.description}</p>}
           <div className="form-fields">
