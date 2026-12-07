@@ -20,8 +20,8 @@ function workspaceIds(project) {
 }
 
 async function verifyWorkCopy(page, originalName) {
-  await button(page, 'Obras').click();
-  const revisions = page.getByRole('table', { name: 'Revisiones del presupuesto' });
+  await button(page, 'Principal').click();
+  const revisions = page.getByRole('group', { name: 'Administración de revisiones' });
   await button(revisions, 'Duplicar').first().click();
   const revisionDialog = page.getByRole('dialog', { name: 'Duplicar revisión' });
   await revisionDialog.getByLabel('Nombre de la revisión', { exact: true }).fill('Segunda revisión');

@@ -112,7 +112,7 @@ function expectedBudget(baseline, analysisUnit, linkedUnit) {
 }
 
 async function stageAnalysisUnitEdit(page, projectName) {
-  await button(page, 'Obras').click();
+  await button(page, 'Principal').click();
   await button(page, `Abrir presupuesto de ${projectName}`).click();
   const baseline = await readBudget(page, projectName);
   await editSharedUnit(page, 'm²', 'M3', true);
@@ -145,7 +145,7 @@ async function verifyPasteAfterRecalculation(page, projectName, baseline) {
   assert.equal(copy.quantity, source.quantity);
   assert.equal(copy.unit, 'M3');
 
-  await button(rowTools, 'Quitar').click();
+  await button(page.getByRole('complementary', { name: 'Inserción de filas' }), 'Quitar').click();
   const confirm = page.getByRole('dialog', { name: 'Quitar del presupuesto', exact: true });
   await button(confirm, 'Quitar').click();
   await budgetGrid(page).getByRole('cell', { name: code, exact: true }).waitFor({ state: 'hidden' });

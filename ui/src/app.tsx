@@ -1,31 +1,24 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAnalysisPickerFilters } from './analysis-picker-filters';
 import { pendingAnalysisUnits } from './analysis-units';
 import { BudgetView } from './budget-view';
+import { BudgetToolbar } from './budget-navigation';
 import { CostSummary, ResourceCatalog } from './cost-views';
 import { FormDialog, type DialogRequest } from './dialog';
 import { FormulaView } from './formula-view';
-import { amount, type EditBudget, type Project, type Workspace } from './model';
+import { amount, type EditBudget, type Id, type Project } from './model';
 import type { EditSubBudget } from './node-actions';
 import { applyProjectForm, projectEditor, type ProjectActions, type Selection } from './project-actions';
 import { ProjectForm } from './project-form';
 import { prepareProjectCatalogs, protectedProjectReferences } from './project-catalog-data';
 import { ProjectNavigation, WorkBrowser } from './project-view';
 import { ScheduleView } from './schedule-view';
+import { useWorkCloseConfirmation } from './work-close-confirmation';
+import { WorkHeader, WorkStatus, WorkTabs, type WorkPage } from './work-navigation';
 import { useCalculation, useWorkspace } from './workspace';
 
-const tabs = [
-  { id: 'works', label: 'Obras' },
-  { id: 'budget', label: 'Presupuesto' },
-  { id: 'resources', label: 'Insumos' },
-  { id: 'summary', label: 'Pie de presupuesto' },
-  { id: 'schedule', label: 'Programación' },
-  { id: 'formula', label: 'Fórmula polinómica' },
-] as const;
-type Page = typeof tabs[number]['id'];
-
-function selectedContext(data?: Workspace, selection: Selection = {}) {
-  const project = data?.projects.find((entry) => entry.id === selection.project) ?? data?.projects[0];
+function selectedContext(projects: Project[], selection: Selection) {
+  const project = projects.find((entry) => entry.id === selection.project) ?? projects[0];
   const budget = project?.budgets.find((entry) => entry.id === selection.budget) ?? project?.budgets[0];
   const sub = budget?.sub_budgets.find((entry) => entry.id === selection.sub) ?? budget?.sub_budgets[0];
   const node = sub?.nodes.find((entry) => entry.id === selection.node) ?? sub?.nodes.find((entry) => entry.kind === 'item');
@@ -34,36 +27,23 @@ function selectedContext(data?: Workspace, selection: Selection = {}) {
 
 export function App() {
   const workspace = useWorkspace();
-  const [page, setPage] = useState<Page>('works');
+  const [page, setPage] = useState<WorkPage>('works');
   const [selection, setSelection] = useState<Selection>({});
+  const [folder, setFolder] = useState<Id>('');
   const [contextOpen, setContextOpen] = useState(false);
   const [dialog, setDialog] = useState<DialogRequest>();
   const [projectForm, setProjectForm] = useState<Project | null>();
   const [formulaPending, setFormulaPending] = useState(false);
   const [formulaGeneration, setFormulaGeneration] = useState(0);
-  const [closeConfirmation, setCloseConfirmation] = useState(false);
-  const closeState = useRef({ pending: false, busy: false });
-  closeState.current = { pending: workspace.dirty || formulaPending || projectForm !== undefined || Boolean(dialog),
-    busy: Boolean(workspace.busy) };
-
-  useEffect(() => {
-    const currentWindow = window.__TAURI__?.window?.getCurrentWindow();
-    if (!currentWindow) return;
-    let disposed = false;
-    let unlisten: (() => void) | undefined;
-    void currentWindow.onCloseRequested((event) => {
-      if (closeState.current.busy || closeState.current.pending) {
-        event.preventDefault();
-        if (!closeState.current.busy) setCloseConfirmation(true);
-      }
-    }).then((stop) => { if (disposed) stop(); else unlisten = stop; }).catch(console.error);
-    return () => { disposed = true; unlisten?.(); };
-  }, []);
+  const { closeConfirmation, dismissCloseConfirmation } = useWorkCloseConfirmation(
+    workspace.dirty || formulaPending || projectForm !== undefined || Boolean(dialog), Boolean(workspace.busy));
   const data = workspace.stored?.data;
   const projectCatalogs = useMemo(() => projectForm === undefined ? undefined : prepareProjectCatalogs(data?.catalogs),
     [projectForm, data?.catalogs]);
   const protectedReferences = useMemo(() => protectedProjectReferences(data?.projects ?? []), [data?.projects]);
-  const { project, budget, sub, node } = selectedContext(data, selection);
+  const activeFolder = data?.folders.some(({ id }) => id === folder) ? folder : '';
+  const visibleProjects = data?.projects.filter(({ folder_id }) => !activeFolder || folder_id === activeFolder) ?? [];
+  const { project, budget, sub, node } = selectedContext(visibleProjects, selection);
   const analysisFilters = useAnalysisPickerFilters(budget?.id);
   const { calculation, recalculate } = useCalculation(budget, data?.resources);
   const recalculation = budget && workspace.recalculations.get(budget.id);
@@ -79,12 +59,17 @@ export function App() {
     ? 'Completa los metrados pendientes de las partidas.' : 'Completa los datos pendientes del APU.';
   const revision = workspace.stored?.revision ?? 0;
   const recalculateMessage = 'Recálculo pendiente. Usa Recalcular todo o F5.';
+  const status = workspace.busy || workspace.notice?.text || calculation?.error ||
+    (recalculation ? recalculateMessage : hasPendingUnits ? 'Usa Recalcular todo para actualizar las unidades de las partidas.' :
+      provisional ? `Cálculo provisional. ${pendingData}` :
+      workspace.dirty ? 'Cambios sin guardar' : workspace.stored ? 'Base local · SQLite' : 'Conectando con la base local…');
+  const totalLabel = recalculation ? 'Total anterior' : provisional ? 'Total provisional' : 'Total';
 
-  function discardFormula(proceed: () => void) {
+  function discardFormula(proceed: () => void, description = 'Guarda las fórmulas antes de salir si deseas conservar los cambios.') {
     if (!formulaPending) { proceed(); return; }
     setDialog({
       title: 'Cambios de fórmula sin guardar', action: 'Descartar cambios', danger: true,
-      description: 'Guarda las fórmulas antes de salir si deseas conservar los cambios.',
+      description,
       apply: () => {
         setFormulaPending(false);
         setFormulaGeneration((generation) => generation + 1);
@@ -93,8 +78,35 @@ export function App() {
     });
   }
 
+  function show(next: WorkPage) {
+    if (page !== next) discardFormula(() => setPage(next));
+  }
+
+  function filterFolder(id: Id) {
+    if (id === activeFolder) return;
+    discardFormula(() => {
+      setFolder(id);
+      if (!id) setSelection({ project: project?.id, budget: budget?.id, sub: sub?.id, node: node?.id });
+      else if (project?.folder_id !== id) setSelection({ project: data?.projects.find(({ folder_id }) => folder_id === id)?.id });
+    });
+  }
+
+  function revealFolder(id: Id) {
+    if (activeFolder) discardFormula(() => setFolder(id));
+  }
+
+  function select(value: Selection) {
+    discardFormula(() => {
+      if (activeFolder && value.project !== project?.id) {
+        const target = data?.projects.find(({ id }) => id === value.project);
+        if (target && target.folder_id !== activeFolder) setFolder(target.folder_id ?? '');
+      }
+      setSelection(value);
+    });
+  }
+
   const actions: ProjectActions | undefined = data ? {
-    select: (value) => discardFormula(() => setSelection(value)), mutate: workspace.mutate, open: setDialog, data,
+    select, mutate: workspace.mutate, open: setDialog, data,
     openProject: (value) => setProjectForm(value ?? null),
     isRecalculationPending: (id) => workspace.recalculations.has(id),
   } : undefined;
@@ -139,23 +151,26 @@ export function App() {
 
   function reload() {
     if (formulaPending) {
-      discardFormula(() => { setPage('works'); workspace.reload(); });
+      discardFormula(() => { setPage('works'); workspace.reload(); }, workspace.dirty
+        ? 'Se abrirá la versión guardada y se descartarán las fórmulas y los demás cambios pendientes.' : undefined);
       return;
     }
-    if (!workspace.dirty) workspace.reload();
+    if (!workspace.dirty) discardFormula(workspace.reload);
     else setDialog({
       title: 'Volver a abrir', action: 'Descartar cambios', danger: true,
       description: 'Se abrirá la versión guardada y se descartarán los cambios pendientes.',
-      apply: workspace.reload,
+      apply: () => discardFormula(workspace.reload),
     });
   }
 
   return (
     <div className="app-shell">
-      <header className="titlebar">
-        <h1>PowerChost</h1><span className="title-divider" />
-        <span className="work-title" title={project?.name}>{project?.name ?? 'Presupuestos de obra'}</span>
-        <div className="title-actions">
+      <WorkHeader project={project} budget={budget} sub={sub} directCost={budget && {
+        label: recalculation ? 'Costo directo anterior' : provisional ? 'Costo directo provisional' : 'Costo directo',
+        value: `${budget.currency} ${amount(published?.totals.direct_cost)}`,
+      }} actions={<>
+          {page !== 'works' && project && <button type="button" aria-expanded={contextOpen} aria-controls={contextOpen ? 'project-context' : undefined}
+            disabled={Boolean(workspace.busy)} onClick={() => setContextOpen((value) => !value)}>Obra y revisión</button>}
           <button disabled={!actions || Boolean(workspace.busy) || formulaPending} onClick={() => actions && projectEditor(actions)}>Nueva obra</button>
           <button disabled={Boolean(workspace.busy)} onClick={reload}>Volver a abrir</button>
           <button title="Ctrl+S" disabled={!workspace.dirty || Boolean(workspace.busy)} className="primary" onClick={workspace.save}>Guardar</button>
@@ -165,74 +180,71 @@ export function App() {
             onClick={() => budget && workspace.exportExcel(budget, project?.settings ? {
               letterhead_left: project.settings.letterhead_left, letterhead_right: project.settings.letterhead_right,
             } : undefined)}>Exportar Excel</button>
-        </div>
-      </header>
-      {actions && <fieldset className="work-area" disabled={Boolean(workspace.busy)} inert={Boolean(workspace.busy)}>
-        <nav className="main-tabs" aria-label="Vistas de trabajo">
-          {tabs.map((tab) => <button key={tab.id} type="button" className={tab.id === page ? 'active' : ''}
-            aria-current={tab.id === page ? 'page' : undefined}
-            onClick={() => { if (tab.id !== page) discardFormula(() => setPage(tab.id)); }}>{tab.label}</button>)}
-          <button type="button" aria-expanded={contextOpen} aria-controls="project-context"
-            onClick={() => setContextOpen((value) => !value)}>Obra y revisión</button>
-        </nav>
-        {contextOpen && <div id="project-context"><ProjectNavigation actions={actions} project={project} budget={budget} sub={sub}
-          editsLocked={formulaPending} /></div>}
-        <main className="main-content">
-          {page === 'works' && <WorkBrowser actions={actions} active={project} budget={budget} sub={sub} showBudget={() => setPage('budget')} />}
-          {page === 'budget' && (project && budget && sub ? <BudgetView budget={budget} sub={sub} selected={node}
-            resources={actions.data.resources} totals={totals} issues={issues} recalculate={recalculateBudget}
-            published={published} recalculation={recalculation}
-            analysisCatalog={{ project, projects: workspace.savedProjects,
-              register: (analysis) => workspace.registerAnalysis(project, budget, analysis) }}
-            editBudget={editBudget} editSub={editSub} open={setDialog} analysisFilters={analysisFilters}
-            select={(id) => setSelection({ project: project?.id, budget: budget.id, sub: sub.id, node: id })} /> : (
-            <section className="panel empty">Abre una obra con un subpresupuesto para ver sus partidas.</section>
-          ))}
-          {page === 'resources' && <ResourceCatalog key={budget?.id} data={actions.data} budget={budget} project={project}
-            subBudgetId={sub?.id} usageBudget={recalculation?.budget} usageResources={recalculation?.resources}
-            recalculationPending={Boolean(recalculation)} recalculate={recalculateBudget}
-            onImportResources={(rows) => {
-              if (!project || !budget) throw new Error('Selecciona una revisión en borrador.');
-              workspace.importBudgetResources(project.id, budget.id, rows);
-            }}
-            onReplaceResource={async (source, destination, factor) => {
-              if (!project || !budget) throw new Error('Selecciona una revisión en borrador.');
-              await workspace.replaceBudgetResource(project.id, budget.id, source, destination, factor, calculation?.preview);
-            }} editBudget={editBudget} mutate={workspace.mutate} open={setDialog} />}
-          {page === 'summary' && (budget ? <CostSummary budget={budget} editBudget={editBudget} open={setDialog}
-            totals={published?.totals} /> : <section className="panel empty">Abre un presupuesto para consultar sus costos.</section>)}
-          {page === 'schedule' && (budget ? <ScheduleView key={budget.id} budget={budget} revision={revision}
-            dirty={workspace.dirty} recalculationPending={Boolean(recalculation)} /> :
-            <section className="panel empty">Abre un presupuesto para programar sus partidas.</section>)}
-          {page === 'formula' && (budget ? <FormulaView key={`${budget.id}-${formulaGeneration}`} budget={budget} resources={actions.data.resources}
-            revision={revision} dirty={workspace.dirty} recalculationPending={Boolean(recalculation)} onDirty={setFormulaPending} open={setDialog} /> :
-            <section className="panel empty">Abre un presupuesto para definir sus fórmulas.</section>)}
-        </main>
-      </fieldset>}
-      {!actions && <main className="panel startup"><h2>{workspace.busy || 'Datos de PowerChost'}</h2>
-        {workspace.notice && <p role="alert" className="error-text">{workspace.notice.text}</p>}</main>}
-      <footer className="status-bar" aria-live="polite">
-        <span className={workspace.notice?.kind === 'error' || calculation?.error ? 'error-text' : undefined}>
-          {workspace.busy || workspace.notice?.text || calculation?.error ||
-            (recalculation ? recalculateMessage : hasPendingUnits ? 'Usa Recalcular todo para actualizar las unidades de las partidas.' :
-              provisional ? `Cálculo provisional. ${pendingData}` :
-              workspace.dirty ? 'Cambios sin guardar' : workspace.stored ? 'Base local · SQLite' : 'Conectando con la base local…')}
-        </span>
-        {budget && <span className="status-cost">{recalculation ? 'Total anterior' : provisional ? 'Total provisional' : 'Total'}
-          {' · '}{budget.currency} {amount(published?.totals.total)}</span>}
-      </footer>
+      </>} />
+      <div className="work-area">
+        <WorkTabs page={page} disabled={!actions || Boolean(workspace.busy)} show={show} />
+        {actions ? <fieldset className="work-pane" disabled={Boolean(workspace.busy)} inert={Boolean(workspace.busy)}>
+          {contextOpen && page !== 'works' && project && <ProjectNavigation actions={actions} project={project} budget={budget} sub={sub}
+            editsLocked={formulaPending} />}
+          {(page === 'resources' || page === 'summary') && <div className="secondary-tools">
+            <button onClick={() => show('budget')}>Volver al presupuesto</button>
+          </div>}
+          <main className="main-content">
+            {page === 'works' && <WorkBrowser actions={actions} active={project} budget={budget} sub={sub} showBudget={() => show('budget')}
+              visibleProjects={visibleProjects} folder={activeFolder} filter={filterFolder} revealFolder={revealFolder} />}
+            {page === 'budget' && (project && budget && sub ? <BudgetView budget={budget} sub={sub} selected={node}
+              resources={actions.data.resources} totals={totals} issues={issues} recalculate={recalculateBudget}
+              published={published} recalculation={recalculation}
+              analysisCatalog={{ project, projects: workspace.savedProjects,
+                register: (analysis) => workspace.registerAnalysis(project, budget, analysis) }}
+              editBudget={editBudget} editSub={editSub} open={setDialog} analysisFilters={analysisFilters}
+              select={(id) => select({ project: project.id, budget: budget.id, sub: sub.id, node: id })}
+              subBudgets={budget.sub_budgets} selectSub={(id: Id) => select({ project: project.id, budget: budget.id, sub: id })}
+              showResources={() => show('resources')} showSummary={() => show('summary')} /> : (
+              <div className="workspace-view"><BudgetToolbar recalculate={budget ? recalculateBudget : undefined}
+                showResources={() => show('resources')} showSummary={budget ? () => show('summary') : undefined} />
+                <section className="panel empty">Abre una obra con un subpresupuesto para ver sus partidas.</section></div>
+            ))}
+            {page === 'resources' && <ResourceCatalog key={budget?.id} data={actions.data} budget={budget} project={project}
+              subBudgetId={sub?.id} usageBudget={recalculation?.budget} usageResources={recalculation?.resources}
+              recalculationPending={Boolean(recalculation)} recalculate={recalculateBudget}
+              onImportResources={(rows) => {
+                if (!project || !budget) throw new Error('Selecciona una revisión en borrador.');
+                workspace.importBudgetResources(project.id, budget.id, rows);
+              }}
+              onReplaceResource={async (source, destination, factor) => {
+                if (!project || !budget) throw new Error('Selecciona una revisión en borrador.');
+                await workspace.replaceBudgetResource(project.id, budget.id, source, destination, factor, calculation?.preview);
+              }} editBudget={editBudget} mutate={workspace.mutate} open={setDialog} />}
+            {page === 'summary' && (budget ? <CostSummary budget={budget} editBudget={editBudget} open={setDialog}
+              totals={published?.totals} /> : <section className="panel empty">Abre un presupuesto para consultar sus costos.</section>)}
+            {page === 'schedule' && (budget ? <ScheduleView key={budget.id} budget={budget} revision={revision}
+              dirty={workspace.dirty} recalculationPending={Boolean(recalculation)} /> :
+              <section className="panel empty">Abre un presupuesto para programar sus partidas.</section>)}
+            {page === 'formula' && (budget ? <FormulaView key={`${budget.id}-${formulaGeneration}`} budget={budget} resources={actions.data.resources}
+              revision={revision} dirty={workspace.dirty} recalculationPending={Boolean(recalculation)} onDirty={setFormulaPending} open={setDialog} /> :
+              <section className="panel empty">Abre un presupuesto para definir sus fórmulas.</section>)}
+          </main>
+        </fieldset> : <main className="panel startup"><h2>{workspace.busy || 'Datos de PowerChost'}</h2>
+          {workspace.notice && <p role="alert" className="error-text">{workspace.notice.text}</p>}</main>}
+      </div>
+      <WorkStatus message={status} error={Boolean(workspace.notice?.kind === 'error' || calculation?.error)}
+        cost={budget && `${totalLabel} · ${budget.currency} ${amount(published?.totals.total)}`} />
       {dialog && <FormDialog request={dialog} close={() => setDialog(undefined)} />}
       {actions && projectCatalogs && projectForm !== undefined && <ProjectForm project={projectForm ?? undefined}
         folders={actions.data.folders} catalogs={projectCatalogs}
         protectedClientIds={protectedReferences.clients} protectedLocationIds={protectedReferences.locations}
         protectedCurrencyCodes={protectedReferences.currencies}
-        apply={(values, catalogs) => applyProjectForm(actions, projectForm ?? undefined, values, catalogs)}
+        apply={(values, catalogs) => {
+          applyProjectForm(actions, projectForm ?? undefined, values, catalogs);
+          revealFolder(values.folder_id);
+        }}
         close={() => setProjectForm(undefined)} />}
       {closeConfirmation && <FormDialog request={{
         title: 'Cambios sin guardar', action: 'Cerrar sin guardar', danger: true,
         description: 'Si cierras ahora, perderás los cambios pendientes.',
         apply: async () => { await window.__TAURI__?.window?.getCurrentWindow().destroy(); },
-      }} close={() => setCloseConfirmation(false)} />}
+      }} close={dismissCloseConfirmation} />}
     </div>
   );
 }

@@ -7,11 +7,12 @@ const { tmpdir } = require('node:os');
 const { join, resolve } = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
 const { promisify } = require('node:util');
+const { randomUUID } = require('node:crypto');
+const { testExecutable, waitForTestSession } = require('./desktop-session.cjs');
 const { changeDecimal } = require('./inline-edit.cjs');
 const { createPart } = require('./part-picker-smoke.cjs');
 
 const { chromium } = require(process.env.POWERCHOST_PLAYWRIGHT_MODULE || 'playwright');
-
 async function freePort() {
   const server = createServer();
   await new Promise((done, fail) => server.once('error', fail).listen(0, '127.0.0.1', done));
@@ -19,15 +20,16 @@ async function freePort() {
   await new Promise((done, fail) => server.close((error) => error ? fail(error) : done()));
   return port;
 }
-
 async function openDesktop(directory) {
+  const executable = testExecutable();
+  const session = randomUUID();
   const port = await freePort();
-  const executable = resolve(process.env.POWERCHOST_TEST_EXECUTABLE || 'target/debug/powerchost.exe');
   const child = spawn(executable, [], {
     windowsHide: true,
     env: {
       ...process.env,
       POWERCHOST_TEST_DATA_DIR: directory,
+      POWERCHOST_TEST_SESSION: session,
       WEBVIEW2_USER_DATA_FOLDER: join(directory, 'webview'),
       WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-address=127.0.0.1 --remote-debugging-port=${port}`,
     },
@@ -56,6 +58,7 @@ async function openDesktop(directory) {
     let page = context.pages()[0];
     if (!page) page = await context.waitForEvent('page', { timeout: 10000 });
     page.setDefaultTimeout(8000);
+    await waitForTestSession(directory, session, () => child.exitCode === null && child.signalCode === null && !spawnError);
     await page.getByRole('navigation', { name: 'Vistas de trabajo' }).waitFor();
     return { page, pid: child.pid, close: async () => {
       await browser.close();
@@ -71,7 +74,6 @@ async function openDesktop(directory) {
     throw error;
   }
 }
-
 async function enterBudget(page, directory) {
   const button = (name) => page.getByRole('button', { name, exact: true });
   const dialog = page.getByRole('dialog');
@@ -80,6 +82,7 @@ async function enterBudget(page, directory) {
   await button('Nueva obra').first().click();
   await fill('Nombre de la obra', 'Verificación de presupuesto');
   await apply();
+  await button('Subpresupuesto').click();
   await button('Insumos').click();
   await button('Nuevo insumo').click();
   await fill('Id', '7');
@@ -91,7 +94,7 @@ async function enterBudget(page, directory) {
   await button('Precio de Operario').click();
   await fill('Precio (PEN)', '10,05');
   await apply();
-  await button('Presupuesto').click();
+  await button('Subpresupuesto').click();
   await button('＋ Título').click();
   await fill('Descripción', 'Movimiento de tierras');
   await apply();
@@ -140,6 +143,7 @@ async function verifyProject(page, directory) {
   await step('Obtener fechas', /Fechas recuperadas para 1 partidas/);
   const scheduled = page.getByRole('table', { name: 'Fechas importadas de Microsoft Project' });
   await scheduled.getByRole('row', { name: /Perfilado de talud/ }).getByText('1920', { exact: true }).waitFor();
+  await button('Calendario valorizado').click();
   await button('Previsualizar').click();
   const calendar = page.getByRole('table', { name: 'Vista previa del calendario valorizado' });
   await calendar.getByRole('row', { name: /Costo directo/ }).getByText(/2,431\.70/).first().waitFor();
@@ -195,9 +199,9 @@ async function verifyScale(page) {
   });
   const openStarted = performance.now();
   await page.reload();
-  await page.getByRole('button', { name: 'Presupuesto', exact: true }).click();
+  await page.getByRole('button', { name: 'Subpresupuesto', exact: true }).click();
   const budget = page.getByRole('table', { name: 'Partidas del presupuesto' });
-  await page.getByText(/Costo directo.*52,671\.65/).waitFor();
+  await page.locator('.budget-panel').getByText(/Costo directo.*52,671\.65/).waitFor();
   const openTime = performance.now() - openStarted;
   assert((await budget.getByRole('row').count()) < 50);
   await page.locator('.budget-scroll').evaluate((element) => { element.scrollTop = element.scrollHeight; });
@@ -229,7 +233,7 @@ async function main() {
   if (upgrade) await promisify(execFile)(upgrade, ['/S'], { timeout: 60000, windowsHide: true });
   const second = await openDesktop(directory);
   try {
-    await second.page.getByRole('button', { name: 'Presupuesto', exact: true }).click();
+    await second.page.getByRole('button', { name: 'Subpresupuesto', exact: true }).click();
     await second.page.getByRole('row', { name: /Perfilado de talud/ }).getByText('2,431.70', { exact: true }).waitFor();
     await verifyFormula(second.page, false);
     if (process.env.POWERCHOST_TEST_SCALE === '1') await verifyScale(second.page);

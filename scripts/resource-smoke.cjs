@@ -67,6 +67,7 @@ async function verifyInvalidIdentifiers(page) {
 }
 
 async function prepareResources(page) {
+  await action(page, 'Subpresupuesto').click();
   await action(page, 'Insumos').click();
   await createResource(page, { name: material, index: '2', identifier: '18', unit: 'KG', kind: 'material' }, '5,08');
   await createResource(page, { name: labor, index: '47', identifier: '7', unit: 'HH', kind: 'labor' }, '28,95');

@@ -198,7 +198,7 @@ async function main() {
     await field(dialog, 'Nombre de la obra').fill(workName);
     await action(dialog, 'Aplicar').click();
     await prepareResources(page);
-    await action(page, 'Presupuesto').click();
+    await action(page, 'Subpresupuesto').click();
     await createPart(page, 'APU A', '0');
     await editMeasurement(page);
     await insertResources(page);
@@ -223,7 +223,7 @@ async function main() {
   }
   const reopened = await openDesktop(directory);
   try {
-    await action(reopened.page, 'Presupuesto').click();
+    await action(reopened.page, 'Subpresupuesto').click();
     await part(reopened.page, 'APU A').getByText('738.84', { exact: true }).waitFor();
     await part(reopened.page, 'APU C').getByText('128.22', { exact: true }).first().waitFor();
     await apuTable(reopened.page).getByText(equipment, { exact: true }).waitFor();

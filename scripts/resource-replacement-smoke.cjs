@@ -78,6 +78,7 @@ async function seed(page) {
     await invoke('save_workspace', { expected_revision: revision, data });
   }, fixture());
   await page.reload();
+  await button(page, 'Subpresupuesto').click();
   await page.getByRole('navigation', { name: 'Vistas de trabajo' }).waitFor();
 }
 
@@ -129,7 +130,7 @@ async function verifyCancellationAndError(page, original) {
   assert(await button(page, 'Guardar').isDisabled());
   assert.deepEqual(await load(page), original);
 
-  await button(page, 'Presupuesto').click();
+  await button(page, 'Subpresupuesto').click();
   await unitPrice(page, 'Partida principal', '100.11');
   await row(apu(page), 'Agua').waitFor();
   await analysisTotal(page, '100.11');
@@ -141,7 +142,7 @@ async function verifyMerge(page, original) {
   await button(dialog, 'Reemplazar').click();
   await dialog.waitFor({ state: 'hidden' });
   await useAmount(page, 'Arena gruesa', /^0\.0560*$/, '2.80');
-  await button(page, 'Presupuesto').click();
+  await button(page, 'Subpresupuesto').click();
   await row(apu(page), 'Agua').waitFor({ state: 'hidden' });
   await row(apu(page), 'Arena gruesa').getByRole('cell', { name: '3.25', exact: true }).waitFor();
   assert.equal(await row(apu(page), 'Arena gruesa').count(), 1);
@@ -152,7 +153,7 @@ async function verifyMerge(page, original) {
   assert(await button(page, 'Exportar Excel').isDisabled());
   await button(page, 'Pie de presupuesto').click();
   await text(row(table(page, 'Conceptos del pie de presupuesto'), 'Costo directo'), '397.64').waitFor();
-  await button(page, 'Presupuesto').click();
+  await button(page, 'Subpresupuesto').click();
   assert.deepEqual(await load(page), original);
   await save(page);
   await unitPrice(page, 'Partida principal', '100.11');
@@ -182,7 +183,7 @@ function verifyStored(stored, original, expectedId, expectedFactor) {
 }
 
 async function verifyConversionAndRecalculation(page) {
-  await button(page, 'Presupuesto').click();
+  await button(page, 'Subpresupuesto').click();
   await unitPrice(page, 'Partida principal', '100.56');
   await analysisTotal(page, '100.56');
   await button(page, 'Insumos').click();
@@ -192,7 +193,7 @@ async function verifyConversionAndRecalculation(page) {
   await button(dialog, 'Reemplazar').click();
   await dialog.waitFor({ state: 'hidden' });
   await useAmount(page, 'Arena gruesa', /^0\.0650*$/, '3.25');
-  await button(page, 'Presupuesto').click();
+  await button(page, 'Subpresupuesto').click();
   await analysisTotal(page, '105.11');
   await unitPrice(page, 'Partida principal', '100.56');
   assert(await button(page, 'Exportar Excel').isDisabled());
@@ -224,7 +225,7 @@ async function main() {
   const third = await openDesktop(directory);
   try {
     verifyStored(await load(third.page), original, 'grava', '0.13');
-    await button(third.page, 'Presupuesto').click();
+    await button(third.page, 'Subpresupuesto').click();
     await unitPrice(third.page, 'Partida principal', '105.11');
     await button(third.page, 'Obra y revisión').click();
     await third.page.getByRole('region', { name: 'Obra y presupuesto activos' })

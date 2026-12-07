@@ -101,7 +101,7 @@ async function verifyBudgetImport(page) {
   await apply(all);
   await catalogPrice(page, 'Equipo registrado', '30.00');
 
-  await button(page, 'Presupuesto').click();
+  await button(page, 'Subpresupuesto').click();
   const parts = page.getByRole('table', { name: 'Partidas del presupuesto' });
   await row(parts, 'Vaciado 1').getByText('105.00', { exact: true }).last().waitFor();
   await button(page, 'Insumos').click();
@@ -142,6 +142,7 @@ async function main() {
       await invoke('save_workspace', { expected_revision: revision, data });
     }, fixture);
     await page.reload();
+    await button(page, 'Subpresupuesto').click();
     await button(page, 'Insumos').click();
     const original = await saved(page);
     await verifyBudgetImport(page);

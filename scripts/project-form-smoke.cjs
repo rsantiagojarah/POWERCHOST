@@ -93,7 +93,7 @@ async function checkSaved(page, name) {
 }
 
 async function verifyDirectAdministration(page) {
-  await button(page, 'Presupuesto').click();
+  await button(page, 'Subpresupuesto').click();
   await createPart(page, 'Partida de administración directa', '1');
   const registered = await snapshot(page);
   assert.equal(registered.data.projects[0].budgets[0].analyses.length, 1);
@@ -112,7 +112,7 @@ async function verifyDirectAdministration(page) {
   await field(price, 'Precio base sin IGV (USD)').fill('100');
   await button(price, 'Aplicar').click();
 
-  await button(page, 'Presupuesto').click();
+  await button(page, 'Subpresupuesto').click();
   await button(page, 'Insertar insumo').click();
   const picker = modal(page, 'Insertar insumo');
   await button(picker, 'Material de prueba').click();
@@ -123,7 +123,7 @@ async function verifyDirectAdministration(page) {
   const footer = page.getByRole('table', { name: 'Conceptos del pie de presupuesto' });
   await footer.getByRole('row').filter({ hasText: 'IGV incluido en los insumos' }).waitFor();
   await footer.getByRole('row').filter({ hasText: 'Total del presupuesto' }).getByText('118.00').waitFor();
-  await button(page, 'Obras').click();
+  await button(page, 'Principal').click();
 }
 
 async function verifyReopened(page, name, project) {
@@ -171,7 +171,7 @@ async function verifyNumbering(page) {
   await button(currencies, 'Aceptar').click();
   assert.equal(await field(work, 'Moneda').inputValue(), '€');
   await button(work, 'Aplicar').click();
-  await button(page, 'Presupuesto').click();
+  await button(page, 'Subpresupuesto').click();
   async function addTitle(label) {
     await button(page, '＋ Título').click();
     const dialog = modal(page, 'Agregar título');
@@ -193,7 +193,7 @@ async function verifyNumbering(page) {
   assert.equal(data.catalogs.currencies.find(({ code }) => code === '€').name, 'Euros de prueba');
   assert.deepEqual(project.budgets[0].sub_budgets.map(({ nodes }) => nodes[0].code), ['01', '02']);
 
-  await button(page, 'Obras').click();
+  await button(page, 'Principal').click();
   await button(page, 'Volver a abrir').click();
   await button(page.getByRole('row').filter({ hasText: name }), 'Editar').click();
   const reopened = modal(page, 'Editar obra');

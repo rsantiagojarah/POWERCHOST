@@ -4,6 +4,7 @@ import { AnalysisEditor } from './analysis-editor';
 import { AnalysisPicker } from './analysis-picker';
 import type { AnalysisPickerFilters } from './analysis-picker-filters';
 import { BudgetGrid } from './budget-grid';
+import { BudgetToolbar, SubBudgetNavigation } from './budget-navigation';
 import type { OpenDialog } from './dialog';
 import { MeasurementEditor } from './measurement-editor';
 import { amount, type Budget, type BudgetIssue, type BudgetNode, type BudgetPreview, type BudgetTotals, type EditBudget,
@@ -28,6 +29,10 @@ interface BudgetViewProps {
   editBudget: EditBudget;
   editSub: EditSubBudget;
   open: OpenDialog;
+  subBudgets?: SubBudget[];
+  selectSub?: (id: Id) => void;
+  showResources?: () => void;
+  showSummary?: () => void;
 }
 
 interface CopiedNodes { budget: Id; root: Id; nodes: BudgetNode[] }
@@ -60,7 +65,7 @@ function AnalysisInspection({ item, close, children }: { item: BudgetNode; close
 
 export function BudgetView({
   budget, resources, sub, selected, totals, issues, published, recalculation, analysisFilters,
-  analysisCatalog, recalculate, select, editBudget, editSub, open,
+  analysisCatalog, recalculate, select, editBudget, editSub, open, subBudgets, selectSub, showResources, showSummary,
 }: BudgetViewProps) {
   const [details, setDetails] = useState<'apu' | 'measure'>('apu');
   const [clipboard, setClipboard] = useState<CopiedNodes>();
@@ -73,6 +78,14 @@ export function BudgetView({
   const topId = useId();
   const editable = budget.status === 'draft';
   const actions = { budget, sub, open, edit: editSub, editBudget, select };
+
+  function changeSub(id: Id) {
+    if (id === sub.id || !selectSub) return;
+    setInsertion(undefined);
+    setInspected(undefined);
+    setInsertedId(undefined);
+    selectSub(id);
+  }
 
   function edit(node: BudgetNode) {
     if (editable) nodeEditor(actions, budget.analyses, selected, node);
@@ -123,29 +136,31 @@ export function BudgetView({
   return (
     <div className="budget-layout" style={splitStyle}>
       <section id={topId} ref={top} className="panel budget-panel">
-        <header className="panel-title"><h2>Presupuesto</h2><span>{sub.name}</span>
+        <header className="panel-title"><h2>Presupuesto</h2><span title={sub.name}>{sub.name}</span>
           {recalculation && <span>Recálculo pendiente</span>}
           <strong className={`heading-total${provisional ? ' provisional-amount' : ''}`}>
             {provisional ? 'Costo directo provisional' : 'Costo directo'} · {budget.currency} {amount(published?.totals.direct_cost)}
           </strong>
-          <button type="button" className="recalculate" title="F5" onClick={recalculate}>Recalcular todo</button></header>
+        </header>
+        <BudgetToolbar recalculate={recalculate} showResources={showResources} showSummary={showSummary} />
         <div className="budget-workspace">
           <aside className="insertion-bar" aria-label="Inserción de filas">
             <button disabled={!editable} onClick={() => nodeEditor(actions, budget.analyses, selected)}>＋ Título</button>
             <button disabled={!editable} onClick={() => setInsertion({ subId: sub.id, anchorId: selected?.id })}>＋ Partida</button>
+            <div className="tool-separator" />
+            <button disabled={!editable || !selected} onClick={() => selected && edit(selected)}>Editar</button>
+            <button disabled={!editable || !selected} onClick={() => selected && removeNode(actions, selected)}>Quitar</button>
           </aside>
           <BudgetGrid key={sub.id} nodes={sub.nodes} totals={published?.totals.nodes} issues={published?.issues} selected={selected?.id} reveal={insertedId}
             currency={budget.currency} select={select} edit={edit} editQuantity={editable ? applyQuantity : undefined}
             inspectMeasures={(node) => { select(node.id); setDetails('measure'); }}
             inspectAnalysis={(node) => { select(node.id); setDetails('apu'); setInspected(node.id); }} copy={copy} paste={paste} />
           <aside className="row-tools" aria-label="Acciones con filas">
-            <button disabled={!editable || !selected} onClick={() => selected && edit(selected)}>Editar</button>
             <button disabled={!editable || !selected} onClick={() => order(-1)}>↑ Subir</button>
             <button disabled={!editable || !selected} onClick={() => order(1)}>↓ Bajar</button>
             <div className="tool-separator" />
             <button disabled={!selected} onClick={copy}>Copiar</button>
             <button disabled={!canPaste} onClick={paste}>Pegar</button>
-            <button disabled={!editable || !selected} onClick={() => selected && removeNode(actions, selected)}>Quitar</button>
           </aside>
         </div>
       </section>
@@ -187,7 +202,12 @@ export function BudgetView({
             })} />
         )}
       </section>
-      <footer className="sub-budget-status">{sub.nodes.length} filas</footer>
+      <footer className="budget-footer">
+        {selectSub && subBudgets && subBudgets.length > 0 && (
+          <SubBudgetNavigation subBudgets={subBudgets} active={sub.id} select={changeSub} />
+        )}
+        <span className="sub-budget-status">{sub.nodes.length} filas</span>
+      </footer>
       {editable && insertion?.subId === sub.id && (
         <AnalysisPicker budget={budget} catalog={analysisCatalog} resources={resources} totals={totals?.analyses} issues={issues}
           mode="insert" filters={analysisFilters}
