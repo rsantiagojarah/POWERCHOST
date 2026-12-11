@@ -129,7 +129,7 @@ async function verifyDirectAdministration(page) {
 async function verifyReopened(page, name, project) {
   await button(page, 'Volver a abrir').click();
   await page.getByRole('cell', { name: 'Municipalidad de prueba', exact: true }).waitFor();
-  await button(page.getByRole('row').filter({ hasText: name }), 'Editar').click();
+  await button(page.getByRole('toolbar', { name: 'Herramientas de proyectos' }), 'Editar datos').click();
   const form = modal(page, 'Editar obra');
   assert.equal(await field(form, 'Código del proyecto').inputValue(), String(project.group_number).padStart(4, '0'));
   assert.equal(await field(form, 'Costo a').inputValue(), '2028-02-29');
@@ -195,7 +195,7 @@ async function verifyNumbering(page) {
 
   await button(page, 'Principal').click();
   await button(page, 'Volver a abrir').click();
-  await button(page.getByRole('row').filter({ hasText: name }), 'Editar').click();
+  await button(page.getByRole('toolbar', { name: 'Herramientas de proyectos' }), 'Editar datos').click();
   const reopened = modal(page, 'Editar obra');
   assert.equal(await field(reopened, 'Moneda').inputValue(), '€');
   await button(reopened, 'Cancelar').click();

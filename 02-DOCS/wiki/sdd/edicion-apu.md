@@ -20,7 +20,7 @@ La referencia funcional es la [prueba de PowerCost en la copia 0457](../powercos
 - Editar el metrado, las dimensiones, la cantidad, la cuadrilla y el precio en sus celdas. Enter confirma y Escape cancela. El rendimiento se puede editar en la cabecera inferior. El doble clic sobre el precio unitario abre el mismo análisis en una ventana.
 - Identificar los datos pendientes con `???`. El cálculo provisional incluye los aportes válidos de cada partida. Un borrador con metrados, precios o factores pendientes puede guardarse y reabrirse. La exportación definitiva y el cierre requieren completarlos. Un metrado explícito de cero cuenta como ingresado.
 - Mantener las cantidades y descripciones de cada partida cuando comparte un APU. Al duplicar el análisis se copian sus aportes. El precio de un mismo insumo se comparte dentro de la revisión.
-- Usar **Recalcular todo** o **F5** para repetir el cálculo. PowerChost también recalcula al confirmar una edición para mostrar cifras vigentes en ambos paneles.
+- Usar **Recalcular todo** o **F5** para repetir el cálculo. PowerChost también recalcula al confirmar una edición para mostrar cifras vigentes en ambos paneles. El 11 de diciembre de 2026 el usuario confirmó conservar este funcionamiento y el botón actual.
 - Usar la barra compacta y los separadores del tema de Metrados_rj como referencia visual. El divisor entre las grillas se puede ajustar y el resumen del APU aparece a la derecha.
 
 ## Aceptación

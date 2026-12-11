@@ -1,0 +1,85 @@
+.principal-screen {
+  color-scheme: dark;
+  color: #e6e8ec;
+  background: #14161a;
+  --surface: #1c1f24;
+  --surface-raised: #33373e;
+  --border: #414750;
+  --border-soft: #2e333b;
+  --muted: #adb5c1;
+  --accent: #75b6fb;
+  --selected: #215b91;
+  --error: #f6a197;
+}
+.app-shell .titlebar { min-height: 55px; padding: 8px 16px; background: #1b1e23; }
+.app-shell .titlebar h1 { color: #c6e2fa; font-size: 20px; letter-spacing: -.02em; }
+.app-shell .work-title { flex-wrap: wrap; row-gap: 4px; font-size: 12px; }
+.app-shell .work-title > .work-direct-cost { color: #d9e0e9; }
+.app-shell .title-actions { gap: 3px; }
+.principal-screen button, .principal-screen input, .principal-screen select { color: #e6e8ec; background: #252a32; border-color: #454d59; border-radius: 2px; }
+.principal-screen button:enabled:hover { color: #fff; background: #333e4d; border-color: #718aa7; }
+.principal-screen button:disabled { opacity: .55; }
+.principal-screen .primary { color: #fff; background: #285f92; border-color: #4b80af; }
+.principal-screen .primary:enabled:hover { color: #fff; background: #346fa5; }
+.app-shell .work-area { grid-template-columns: 44px minmax(0, 1fr); }
+.app-shell .main-tabs { --accent: #75b6fb; gap: 0; padding: 14px 0 14px 6px; background: #14161a; border: 0; }
+.app-shell .main-tabs button {
+  flex: 1 1 0;
+  min-height: 95px;
+  max-height: 180px;
+  padding: 9px 8px;
+  border: 1px solid #414750;
+  border-right: 0;
+  border-radius: 14px 0 0 14px;
+  background: #25292f;
+  color: #afb6c1;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.app-shell .main-tabs button[aria-current='page'] { background: #223b53; border-color: #6595c2; color: #d5eaff; font-weight: 600; }
+.principal-screen .main-content { padding: 16px 20px 12px; }
+.principal-screen .panel { border-radius: 10px 10px 0 0; overflow: hidden; }
+.principal-screen .panel-title { min-height: 30px; padding: 5px 11px; background: #33373e; color: #f0f1f4; }
+.principal-screen .works-panel > .panel-title { min-height: 37px; background: #363a42; color: #fff; }
+.principal-screen .works-panel > .panel-title h2 { font-size: 18px; font-weight: 600; }
+.principal-screen .works-panel > .panel-title > span { margin-left: auto; color: #d2d8e1; font-size: 12px; }
+.principal-screen .sub-budgets-panel > .panel-title h2 { font-size: 16px; }
+.principal-screen .project-folders > .panel-title { min-height: 27px; }
+.principal-screen .view-tools { padding: 3px 7px; gap: 4px; background: #22262c; }
+.principal-screen .view-tools button, .app-shell .title-actions button, .principal-screen .project-side-tools button {
+  min-height: 26px; border-color: transparent; padding: 3px 6px; background: transparent;
+}
+.principal-screen .folder-list button { min-height: 27px; padding: 3px 5px; background: transparent; border-color: transparent; }
+.principal-screen .folder-list button[aria-pressed='true'] { background: #253b52; border-color: #52779b; color: #d7eaff; }
+.principal-screen .revision-tools { font-size: 12px; }
+.principal-screen .revision-tools label { flex: 1 1 175px; }
+.principal-screen .revision-tools select { min-height: 25px; padding: 2px 5px; }
+.principal-screen th, .principal-screen td { height: 26px; padding: 2px 7px; }
+.principal-screen thead th { color: #bfc8d4; background: #282e37; height: 25px; font-weight: 500; }
+.principal-screen .numeric, .principal-screen .status-cost { font-family: inherit; font-variant-numeric: tabular-nums; }
+.principal-screen tbody tr:hover { background: #293849; }
+.principal-screen tbody tr.selected { color: #fff; background: #215b91; }
+.principal-screen tbody tr.selected button { color: #fff; background: transparent; border-color: transparent; }
+.principal-screen tbody tr.selected button:enabled:hover { background: #2b6aa3; }
+.principal-screen .text-button { min-height: 22px; padding: 0; background: transparent; border-color: transparent; }
+.principal-screen .table-actions button { min-height: 22px; padding: 0 4px; background: transparent; border-color: transparent; }
+.app-shell .status-bar { min-height: 25px; padding-inline: 16px; background: #1b1e23; color: #adb5c1; }
+.app-shell .status-bar > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.principal-screen input::placeholder { color: #adb5c1; opacity: 1; }
+.app-shell .status-cost { color: #d9e0e9; }
+.principal-screen .form-fields input, .principal-screen .form-fields select { color: #e6e8ec; }
+.principal-screen .modal { color: #e6e8ec; background: #1c1f24; }
+.principal-screen .project-form-grid textarea { color: #e6e8ec; background: #252a32; }
+.principal-screen .project-form-section > legend { color: #e6e8ec; }
+.principal-screen .danger { color: #ffd8d4; background: #5c282b; border-color: #905156; }
+.app-shell .title-actions .primary { background: #285f92; border-color: #4b80af; }
+@media (max-width: 1100px) {
+  .app-shell .titlebar { padding: 5px 16px; }
+  .app-shell .work-title { font-size: 11px; }
+  .principal-screen .main-content { padding: 10px 12px; }
+  .principal-screen .work-browser { grid-template-rows: minmax(220px, 1.6fr) minmax(165px, 1fr); }
+}

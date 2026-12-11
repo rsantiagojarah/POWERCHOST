@@ -110,7 +110,6 @@ export function App() {
     openProject: (value) => setProjectForm(value ?? null),
     isRecalculationPending: (id) => workspace.recalculations.has(id),
   } : undefined;
-
   const editBudget: EditBudget = (edit, newResource) => workspace.mutate((current) => {
     const target = current.projects.find((entry) => entry.id === project?.id)?.budgets.find((entry) => entry.id === budget?.id);
     if (target?.status === 'draft') {
@@ -164,7 +163,7 @@ export function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${page === 'works' ? ' principal-screen' : ''}`}>
       <WorkHeader project={project} budget={budget} sub={sub} directCost={budget && {
         label: recalculation ? 'Costo directo anterior' : provisional ? 'Costo directo provisional' : 'Costo directo',
         value: `${budget.currency} ${amount(published?.totals.direct_cost)}`,
@@ -191,7 +190,8 @@ export function App() {
           </div>}
           <main className="main-content">
             {page === 'works' && <WorkBrowser actions={actions} active={project} budget={budget} sub={sub} showBudget={() => show('budget')}
-              visibleProjects={visibleProjects} folder={activeFolder} filter={filterFolder} revealFolder={revealFolder} />}
+              visibleProjects={visibleProjects} folder={activeFolder} filter={filterFolder} revealFolder={revealFolder} recalculations={workspace.recalculations}
+              totals={published?.totals} totalsLabel={recalculation ? 'Importes anteriores' : provisional ? 'Importes provisionales' : undefined} />}
             {page === 'budget' && (project && budget && sub ? <BudgetView budget={budget} sub={sub} selected={node}
               resources={actions.data.resources} totals={totals} issues={issues} recalculate={recalculateBudget}
               published={published} recalculation={recalculation}

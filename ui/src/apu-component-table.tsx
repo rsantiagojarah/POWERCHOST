@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { InlineDecimal } from './inline-decimal';
 import { amount, resourceKinds, type Analysis, type AnalysisTotals, type Budget, type BudgetIssue,
   type Component, type Resource } from './model';
+import './styles/apu-table.css';
 
 interface ApuComponentTableProps {
   analysis: Analysis;
@@ -23,6 +24,8 @@ function displayQuantity(value: string) {
 export function ApuComponentTable({ analysis, budget, resources, totals, issues, onFactor,
   onPrice, onEdit, onRemove, scrollToLatest }: ApuComponentTableProps) {
   const scroll = useRef<HTMLDivElement>(null);
+  const [selection, setSelection] = useState<{ budget: string; analysis: string; component: string }>();
+  const selected = selection?.budget === budget.id && selection.analysis === analysis.id ? selection.component : undefined;
   const catalog = new Map(resources.map((resource) => [resource.id, resource]));
   const prices = new Map(budget.prices.map((price) => [price.resource_id, price.amount]));
   const results = new Map(totals?.components.map((component) => [component.id, component]));
@@ -33,9 +36,32 @@ export function ApuComponentTable({ analysis, budget, resources, totals, issues,
     if (scrollToLatest && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [analysis.components.length, scrollToLatest]);
 
+  function selectComponent(id: string) {
+    if (selected !== id) setSelection({ budget: budget.id, analysis: analysis.id, component: id });
+  }
+
+  function keyboard(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget || !analysis.components.length) return;
+    const current = analysis.components.findIndex(({ id }) => id === selected);
+    let index: number;
+    if (event.key === 'Home') index = 0;
+    else if (event.key === 'End') index = analysis.components.length - 1;
+    else if (event.key === 'ArrowDown') index = Math.min(analysis.components.length - 1, current + 1);
+    else if (event.key === 'ArrowUp') index = Math.max(0, current - 1);
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+    selectComponent(analysis.components[index].id);
+    scroll.current?.querySelectorAll<HTMLTableRowElement>('tbody tr')[index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
   return (
-    <div ref={scroll} className="table-scroll apu-table-scroll">
-      <table aria-label="Insumos del análisis de precios unitarios">
+    <div ref={scroll} className="table-scroll apu-table-scroll" tabIndex={0} role="region"
+      aria-label="Insumos del APU, usa las flechas para seleccionar filas" onKeyDown={keyboard}>
+      <table className="apu-component-grid" aria-label="Insumos del análisis de precios unitarios">
+        <colgroup><col className="apu-code" /><col /><col className="apu-unit" /><col className="apu-crew" />
+          <col className="apu-quantity" /><col className="apu-price" /><col className="apu-partial" />
+          {onEdit && <col className="apu-row-actions" />}</colgroup>
         <thead><tr>
           <th scope="col">Código</th><th scope="col">Insumo</th><th scope="col">Unidad</th>
           <th scope="col" className="numeric">Cuadrilla</th><th scope="col" className="numeric">Cantidad</th>
@@ -57,17 +83,23 @@ export function ApuComponentTable({ analysis, budget, resources, totals, issues,
               format={percent ? (value) => `${amount(value, 2)} %` : displayQuantity} />
           );
           return (
-            <tr key={component.id}>
-              <td className="code" title={resource && resourceKinds[resource.kind]}>{resource?.code ?? '—'}</td>
-              <td>{name}</td><td>{percent ? '%MO' : resource?.unit ?? '—'}</td>
+            <tr key={component.id} className={selected === component.id ? 'selected' : undefined} aria-selected={selected === component.id}
+              onFocusCapture={() => selectComponent(component.id)} onClick={(event) => {
+                selectComponent(component.id);
+                if (!(event.target instanceof Element) || !event.target.closest('button, input, select, textarea')) {
+                  scroll.current?.focus({ preventScroll: true });
+                }
+              }}>
+              <td className="code" title={resource && `${resource.code} · ${resourceKinds[resource.kind]}`}>{resource?.code ?? '—'}</td>
+              <td title={name}>{name}</td><td title={percent ? '%MO' : resource?.unit}>{percent ? '%MO' : resource?.unit ?? '—'}</td>
               <td className="numeric">{crew ? factor('Cuadrilla') : '—'}</td>
-              <td className="numeric">{crew ? amount(calculatedQuantity, 4) : factor(percent ? 'Porcentaje' : 'Cantidad')}</td>
-              <td className={`numeric${!percent && !price ? ' apu-pending' : ''}`}>{percent ? amount(result?.unit_price) : (
+              <td className="numeric" title={crew ? amount(calculatedQuantity, 4) : undefined}>{crew ? amount(calculatedQuantity, 4) : factor(percent ? 'Porcentaje' : 'Cantidad')}</td>
+              <td className={`numeric${!percent && !price ? ' apu-pending' : ''}`} title={percent ? amount(result?.unit_price) : undefined}>{percent ? amount(result?.unit_price) : (
                 <InlineDecimal label={budget.direct_administration ? `Precio base sin IGV de ${name}` : `Precio de ${name}`}
                   value={price} decimals={2} allowEmpty onCommit={onPrice && resource && ((value) => onPrice(resource, value))}
                   format={(value) => amount(budget.direct_administration ? result?.unit_price : value)} />
               )}</td>
-              <td className="numeric">{amount(result?.partial)}</td>
+              <td className="numeric" title={amount(result?.partial)}>{amount(result?.partial)}</td>
               {onEdit && <td className="table-actions">
                 <button type="button" aria-label={`Editar aporte de ${name}`} onClick={() => onEdit(component)}>Editar</button>
                 <button type="button" aria-label={`Quitar ${name}`} onClick={() => onRemove?.(component)}>Quitar</button>

@@ -18,13 +18,16 @@ async function verifyColumn(page) {
   assert.equal(await navigation.locator('[aria-current="page"]').count(), 1, 'Una vista debe quedar identificada como activa');
   const column = await box(navigation);
   const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
-  assert(column.x < 2 && column.width < viewport.width / 4 && column.height > column.width,
+  assert(column.x < 2 && column.width <= 50 && column.height > column.width,
     'La navegación debe ser una columna estrecha en el extremo izquierdo');
   const boxes = await Promise.all((await navigation.getByRole('button').all()).map(box));
   for (let index = 1; index < boxes.length; index++) {
     assert(Math.abs(boxes[index].x - boxes[0].x) < 2 && boxes[index].y >= boxes[index - 1].y + boxes[index - 1].height - 1,
       'Las cuatro opciones deben estar apiladas y alineadas');
   }
+  assert(await navigation.getByRole('button').evaluateAll(elements =>
+    elements.every(element => getComputedStyle(element).writingMode === 'vertical-rl')),
+  'Las cuatro pestañas conservan el texto vertical en todas las vistas');
 }
 
 async function verifyShell(page) {
@@ -42,10 +45,12 @@ async function verifyShell(page) {
 
 async function verifyBudget(page) {
   await button(page, 'Subpresupuesto').click();
+  await verifyColumn(page);
   const toolbar = page.getByRole('toolbar', { name: 'Herramientas del presupuesto' });
   assert(await toolbar.isVisible(), 'Debe existir la barra del presupuesto con Insumos y Pie');
   await button(toolbar, 'Insumos').click();
   await page.getByRole('table', { name: 'Catálogo de insumos y precios' }).waitFor();
+  await verifyColumn(page);
   await button(page, 'Volver al presupuesto').click();
   const grid = page.getByRole('table', { name: 'Partidas del presupuesto' });
   await grid.getByText('Excavación B', { exact: true }).click();
@@ -72,6 +77,7 @@ async function verifyBudget(page) {
   await button(tabs, '01 Infraestructura').click();
   await button(page, 'Pie de presupuesto').click();
   await page.getByRole('heading', { name: 'Pie de presupuesto', exact: true }).waitFor();
+  await verifyColumn(page);
   await button(page, 'Volver al presupuesto').click();
 }
 
@@ -197,9 +203,15 @@ async function main() {
         if (mutant === 'hidden-tools' && size.width === 960) {
           await page.addStyleTag({ content: '@media(max-width:960px){.insertion-bar{visibility:hidden!important}}' });
         }
+        let navigationBox;
         for (const name of ['Subpresupuesto', 'Fórmula polinómica', 'Programación', 'Principal']) {
           await button(page, name).click();
           await verifySize(page, name);
+          const current = await box(page.getByRole('navigation', { name: 'Vistas de trabajo' }));
+          if (navigationBox) for (const key of ['x', 'y', 'width', 'height']) {
+            assert(Math.abs(navigationBox[key] - current[key]) < 1, 'La franja izquierda conserva su posición y tamaño entre vistas');
+          }
+          navigationBox = current;
           await page.screenshot({ path: join(directory, `${name.replaceAll(' ', '-')}-${size.width}.png`) });
         }
       }

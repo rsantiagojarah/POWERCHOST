@@ -61,7 +61,7 @@ export function InlineDecimal({
     finish(true);
   }
 
-  if (!onCommit) return <span className="inline-decimal-value">{shown}</span>;
+  if (!onCommit) return <span className="inline-decimal-value" title={shown}>{shown}</span>;
   if (draft !== null) {
     return (
       <span className="inline-decimal-editor">
@@ -76,7 +76,7 @@ export function InlineDecimal({
   }
   return (
     <button ref={button} type="button" className="inline-decimal" aria-label={label}
-      title={`${label} · ${editOnClick ? 'Clic' : 'Doble clic'} o F2 para editar`}
+      title={`${label}: ${shown} · ${editOnClick ? 'Clic' : 'Doble clic'} o F2 para editar`}
       onClick={(event) => {
         if (editOnClick || event.detail === 0) setDraft(value);
       }}

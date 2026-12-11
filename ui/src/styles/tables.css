@@ -78,7 +78,7 @@ tbody tr.selected { background: var(--selected); }
 .inline-decimal:focus-visible, .inspect-cell:focus-visible { outline-offset: -1px; }
 .inline-decimal-editor { display: block; position: relative; min-width: 0; }
 .inline-decimal-editor input {
-  width: 100%;
+  width: min(100%, 12ch);
   min-width: 0;
   min-height: 22px;
   padding: 0 3px;

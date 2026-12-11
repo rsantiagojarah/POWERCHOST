@@ -1,0 +1,26 @@
+/* Numeric columns keep their width when a button becomes an input. */
+.apu-component-grid { table-layout: fixed; }
+.apu-component-grid .apu-code { width: 100px; }
+.apu-component-grid .apu-unit { width: 60px; }
+.apu-component-grid .apu-crew { width: 90px; }
+.apu-component-grid .apu-quantity { width: 100px; }
+.apu-component-grid .apu-price { width: 142px; }
+.apu-component-grid .apu-partial { width: 112px; }
+.apu-component-grid .apu-row-actions { width: 116px; }
+.apu-component-grid td { overflow: hidden; text-overflow: ellipsis; }
+.apu-component-grid th { white-space: normal; }
+.apu-component-grid .table-actions > button { padding-inline: 4px; margin-right: 3px; }
+.apu-component-grid .table-actions > button:last-child { margin-right: 0; }
+.apu-component-grid .inline-decimal { overflow: hidden; text-overflow: ellipsis; }
+.apu-component-grid tbody tr[aria-selected='true'] { background: var(--selected); color: #eaf4ff; }
+.apu-component-grid tbody tr[aria-selected='true'] td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+.apu-table-scroll:focus-visible { outline-offset: -2px; }
+@media (max-width: 1100px) {
+  .apu-component-grid .apu-code { width: 84px; }
+  .apu-component-grid .apu-unit { width: 48px; }
+  .apu-component-grid .apu-crew { width: 80px; }
+  .apu-component-grid .apu-quantity { width: 84px; }
+  .apu-component-grid .apu-price { width: 112px; }
+  .apu-component-grid .apu-partial { width: 88px; }
+  .apu-component-grid .apu-row-actions { width: 102px; }
+}

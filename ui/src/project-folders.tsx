@@ -41,10 +41,10 @@ export function ProjectFolders({ actions, folder, filter }: { actions: ProjectAc
       <header className="panel-title"><h2 id="project-folders-heading">Carpetas</h2></header>
       <div className="view-tools"><button onClick={() => folderEditor(actions)}>Nueva carpeta</button></div>
       <ul className="folder-list">
-        <li><button aria-pressed={!folder} onClick={() => filter('')}>Todas las carpetas</button></li>
+        <li><button aria-pressed={!folder} onClick={() => filter('')}><span className="folder-symbol folder-root" aria-hidden="true" />Todas las carpetas</button></li>
         {orderedFolders(actions.data.folders).map(({ folder: item, depth }) => (
           <li key={item.id} aria-level={depth + 1} style={{ '--folder-depth': Math.min(depth, 5) } as CSSProperties}>
-            <button aria-pressed={folder === item.id} title={item.name} onClick={() => filter(item.id)}>{item.name}</button>
+            <button aria-pressed={folder === item.id} title={item.name} onClick={() => filter(item.id)}><span className="folder-symbol" aria-hidden="true" />{item.name}</button>
           </li>
         ))}
       </ul>

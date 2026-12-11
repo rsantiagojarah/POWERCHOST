@@ -1,5 +1,11 @@
 # Documentación de PowerChost
 
+- [Selección de insumos en la tabla del APU](ftd/seleccion-filas-apu.md)
+- [Corrección del ancho del campo numérico](ftd/campo-numerico-compacto.md)
+- [Pantalla principal según la referencia, en tema oscuro](ftd/principal-referencia-powercost.md)
+- [AGENTS.md en español](ftd/agents-en-espanol.md)
+- [Arranque local de PowerChost](ftd/arranque-local-2026-12-06.md)
+- [Obra de demostración y punto de continuación](ftd/obra-demostracion-partidas-apu.md)
 - [Ficha de creación y edición de proyectos](sdd/specs/ficha-creacion-proyectos.md)
 - [Plan de la ficha de proyectos](sdd/plans/ficha-creacion-proyectos.md)
 - [Verificación de la ficha de proyectos](sdd/verifications/ficha-creacion-proyectos-2026-12-01.md)

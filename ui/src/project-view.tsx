@@ -1,6 +1,9 @@
-import type { Budget, Id, Project, SubBudget } from './model';
+import { useState } from 'react';
+import { amount, type Budget, type BudgetTotals, type Id, type Project, type SubBudget } from './model';
 import { budgetEditor, closeBudget, copyProject, projectEditor, subBudgetEditor, type ProjectActions } from './project-actions';
 import { ProjectFolders } from './project-folders';
+import { ProjectAmount } from './project-costs';
+import type { RecalculationSnapshot } from './workspace';
 import './styles/project-browser.css';
 
 function RevisionSelect({ actions, project, budget }: { actions: ProjectActions; project?: Project; budget?: Budget }) {
@@ -57,10 +60,18 @@ interface WorkBrowserProps {
   folder: Id;
   filter: (id: Id) => void;
   revealFolder: (id: Id) => void;
+  totals?: BudgetTotals;
+  totalsLabel?: string;
+  recalculations: ReadonlyMap<Id, RecalculationSnapshot>;
 }
 
-export function WorkBrowser({ actions, active, budget, sub, showBudget, visibleProjects, folder, filter, revealFolder }: WorkBrowserProps) {
+export function WorkBrowser({ actions, active, budget, sub, showBudget, visibleProjects, folder, filter, revealFolder, totals, totalsLabel, recalculations }: WorkBrowserProps) {
   const { select } = actions;
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLocaleLowerCase();
+  const projects = visibleProjects.filter((project) =>
+    [project.name, project.client, project.location, project.group_number == null ? '' : String(project.group_number).padStart(4, '0')]
+      .some((value) => value.toLocaleLowerCase().includes(query)));
 
   function openBudget(project: Project) {
     if (project.id !== active?.id) select({ project: project.id });
@@ -71,22 +82,45 @@ export function WorkBrowser({ actions, active, budget, sub, showBudget, visibleP
     <div className="work-browser">
       <ProjectFolders actions={actions} folder={folder} filter={filter} />
       <section className="panel workspace-view works-panel" aria-labelledby="works-heading">
-        <header className="panel-title"><h2 id="works-heading">Proyectos</h2></header>
-        <div className="table-scroll" tabIndex={0} role="region" aria-label="Lista de obras">
-          <table aria-label="Obras guardadas">
-            <thead><tr><th scope="col">Nombre</th><th scope="col">Cliente</th><th scope="col">Ubicación</th><th scope="col">Acciones</th></tr></thead>
+        <header className="panel-title"><h2 id="works-heading">Proyectos</h2><span>{projects.length} {projects.length === 1 ? 'obra' : 'obras'}</span></header>
+        <div className="view-tools project-tools" role="toolbar" aria-label="Herramientas de proyectos">
+          <button onClick={() => projectEditor(actions)}><span className="tool-symbol" aria-hidden="true">＋</span>Nuevo</button>
+          <button disabled={!active} onClick={() => active && projectEditor(actions, active)}>Editar datos</button>
+          <label className="project-search"><span>Buscar</span><input type="search" aria-label="Buscar obras" placeholder="Nombre, código o cliente"
+            value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+        </div>
+        <div className="project-list-area">
+          <div className="table-scroll" tabIndex={0} role="region" aria-label="Lista de obras">
+          <table className="projects-grid" aria-label="Obras guardadas">
+            <colgroup><col className="project-code" /><col /><col className="project-client" /><col className="project-amount" /><col className="project-open" /></colgroup>
+            <thead><tr><th scope="col">Código</th><th scope="col">Proyecto</th><th scope="col">Cliente</th><th scope="col" className="numeric">Total</th><th scope="col"><span className="sr-only">Acciones</span></th></tr></thead>
             <tbody>
-              {visibleProjects.map((project) => <tr key={project.id} className={active?.id === project.id ? 'selected' : undefined}>
-                <td><button className="text-button" aria-pressed={active?.id === project.id}
-                  onClick={() => { if (active?.id !== project.id) select({ project: project.id }); }}>{project.name}</button></td>
-                <td>{project.client || '—'}</td><td>{project.location || '—'}</td>
-                <td className="table-actions"><button onClick={() => projectEditor(actions, project)}>Editar</button>
-                  <button onClick={() => copyProject(actions, project, revealFolder)} aria-label={`Copiar obra ${project.name}`}>Copiar obra</button>
-                  <button onClick={() => openBudget(project)} aria-label={`Abrir presupuesto de ${project.name}`}>Abrir presupuesto</button></td>
+              {projects.map((project) => <tr key={project.id} className={active?.id === project.id ? 'selected' : undefined}
+                onClick={() => { if (active?.id !== project.id) select({ project: project.id }); }} onDoubleClick={() => openBudget(project)}>
+                <td className="numeric">{project.group_number == null ? '—' : String(project.group_number).padStart(4, '0')}</td>
+                <td title={[project.name, project.location].filter(Boolean).join(' · ')}><button className="text-button project-name" aria-pressed={active?.id === project.id}
+                  onClick={() => { if (active?.id !== project.id) select({ project: project.id }); }}><span className="document-symbol" aria-hidden="true" />{project.name}</button></td>
+                <td title={project.client}>{project.client || '—'}</td>
+                <td className="numeric"><ProjectAmount project={project} resources={actions.data.resources}
+                  active={active?.id === project.id} budget={budget} totals={totals} totalsLabel={totalsLabel} recalculations={recalculations} /></td>
+                <td className="table-actions"><button onClick={() => openBudget(project)} aria-label={`Abrir presupuesto de ${project.name}`}>Abrir</button></td>
               </tr>)}
             </tbody>
           </table>
           {!visibleProjects.length && <p className="empty">{folder ? 'No hay obras en esta carpeta.' : 'Crea una obra para empezar su presupuesto.'}</p>}
+          {visibleProjects.length > 0 && !projects.length && <p className="empty">No hay obras que coincidan con la búsqueda.</p>}
+          </div>
+          <aside className="project-side-tools" aria-label="Acciones de la obra seleccionada">
+            <button disabled={!active} aria-label={active ? `Copiar obra ${active.name}` : 'Copiar obra'}
+              onClick={() => active && copyProject(actions, active, revealFolder)}>Copiar obra</button>
+            <button disabled={!active} onClick={() => active && openBudget(active)}>Abrir presupuesto</button>
+          </aside>
+        </div>
+        <div className="project-costs" aria-label="Resumen de costos de la revisión">
+          <span>{budget ? `${budget.name} · ${budget.currency}` : 'Sin revisión seleccionada'}{totalsLabel && ` · ${totalsLabel}`}</span>
+          <dl><div><dt>Costo directo</dt><dd>{amount(totals?.direct_cost)}</dd></div>
+            <div><dt>Subtotal</dt><dd>{amount(totals?.subtotal)}</dd></div>
+            <div><dt>Costo total</dt><dd>{amount(totals?.total)}</dd></div></dl>
         </div>
       </section>
       <ProjectSubBudgets actions={actions} active={active} budget={budget} sub={sub} showBudget={showBudget} />
