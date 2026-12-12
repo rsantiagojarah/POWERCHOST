@@ -1,5 +1,6 @@
 # Documentación de PowerChost
 
+- [Filtros alineados en Insertar insumo](ftd/filtros-alineados-insumos.md)
 - [Un código de insumo por APU](ftd/insumos-unicos-apu.md)
 - [Selección de insumos en la tabla del APU](ftd/seleccion-filas-apu.md)
 - [Corrección del ancho del campo numérico](ftd/campo-numerico-compacto.md)
