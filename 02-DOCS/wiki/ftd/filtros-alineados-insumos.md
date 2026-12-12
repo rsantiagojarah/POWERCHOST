@@ -1,7 +1,7 @@
 ---
 author: Ronald Jara
 branch: main
-status: in-progress
+status: done
 ---
 # Filtros alineados en Insertar insumo
 
@@ -14,7 +14,7 @@ Compartir el ancho y el orden de columnas entre filtros y resultados: índice un
 ## Comprobación
 - [x] Observar el desfase original en una instancia con base aislada.
 - [x] Alinear los cinco filtros con las columnas a distintos anchos y con desplazamiento.
-- [ ] Verificar filtros, inserción y compilación.
+- [x] Verificar filtros, inserción y compilación.
 
 ## Evidencia
 La fila de filtros usa distribución flexible independiente de la tabla; además Tipo aparece después de Unidad, aunque la columna de Tipo está antes de la descripción.
@@ -25,5 +25,7 @@ Después: `.rsc/qa/filtros-despues-lDKXfp/` conserva los cinco campos exactament
 
 La compilación de interfaz y tipos pasó. Los 170 archivos cumplen el límite de 250 líneas. La prueba existente de inserción, teclado, edición y bloqueo de duplicados pasó en `.rsc/qa/apu-unique-ftgmQR/`. Riesgo: tier 1. Revisión independiente: APPROVE, incluidos los últimos ajustes del fondo y el tamaño de botones. Las pruebas utilizaron bases aisladas.
 
+Se inspeccionó la captura final con desplazamiento en `.rsc/qa/filtros-final-Z1bElc/scroll.png`. Tras la confirmación del usuario, se comprobó que PowerChost estaba cerrado. `npm run build:app` terminó con código 0 y generó `target/release/powerchost.exe`. Se abrió el ejecutable actualizado y se verificó el proceso 12796 con título de ventana PowerChost y ventana principal disponible.
+
 ## Siguiente
-Actualizar el ejecutable y abrirlo cuando el usuario confirme que guardó y cerró PowerChost.
+Comprobar la nueva disposición en Insertar insumo dentro de la aplicación abierta.
