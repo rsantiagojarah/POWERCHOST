@@ -1,5 +1,6 @@
 # Documentación de PowerChost
 
+- [Herramientas del APU a la izquierda](ftd/herramientas-apu-izquierda.md)
 - [Distribución del buscador de análisis](ftd/buscador-analisis-disposicion.md)
 - [Filtros alineados en Insertar insumo](ftd/filtros-alineados-insumos.md)
 - [Un código de insumo por APU](ftd/insumos-unicos-apu.md)
