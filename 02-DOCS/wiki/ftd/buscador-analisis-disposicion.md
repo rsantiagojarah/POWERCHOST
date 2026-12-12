@@ -1,7 +1,7 @@
 ---
 author: Ronald Jara
 branch: main
-status: done
+status: in-progress
 ---
 # Distribución del buscador de análisis
 
@@ -16,6 +16,7 @@ Acciones Duplicar, Nuevo y Editar Datos en el lateral izquierdo. Catálogo a la 
 - [x] Verificar ubicación, orden y alineación a distintos tamaños.
 - [x] Comprobar búsquedas, selección, inserción, vínculo y compilación de interfaz.
 - [x] Revisar y actualizar la aplicación después del cierre confirmado.
+- [ ] Compactar las filas mostrando el grupo en una línea y conservar la revisión en la ayuda al pasar el cursor.
 
 ## Evidencia
 El buscador comparte las clases apu-picker y apu-picker-filters. Conservaba cinco bloques directos, mientras la distribución del buscador de insumos se había reducido a cuatro filas. Los filtros y acciones estaban mezclados en una barra flexible; las columnas también seguían otro orden que la referencia.
@@ -28,5 +29,7 @@ La primera ejecución de `apu-smoke.cjs` falló porque contaba un encabezado y u
 
 La revisión independiente confirmó que la adaptación de la aserción mantiene su propósito. Tras la confirmación del usuario se comprobó que la aplicación estaba cerrada. `npm run build:app` terminó con código 0 y generó `target/release/powerchost.exe`. Se abrió el ejecutable actualizado y se verificó el proceso 1796 con título PowerChost y ventana principal disponible.
 
+El usuario solicitó después reducir la altura causada por Grupo y revisión en dos líneas. La medición aislada `.rsc/qa/filas-antes-SFrl3T/` mostró filas de 40,8 px. Se dejó Grupo en una sola línea, conservando obra y revisión completas en el atributo title. Se ajustó el relleno vertical y el botón de descripción para obtener filas de 28 px. Las mediciones a 960 y 1920 px y la inspección de la captura `.rsc/qa/filas-despues-eQUT1l/despues-960.png` confirmaron la reducción y la ayuda con la revisión. La compilación de interfaz, tipos y límite de líneas pasaron; riesgo tier 1. No cambió la lógica de datos.
+
 ## Siguiente
-Comprobar la nueva distribución en el buscador de análisis de la aplicación abierta.
+La revisión del ajuste de filas aprobó sin hallazgos. Actualizar el ejecutable cuando el usuario confirme que guardó y cerró PowerChost.
