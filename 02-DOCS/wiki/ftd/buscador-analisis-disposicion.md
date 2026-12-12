@@ -1,7 +1,7 @@
 ---
 author: Ronald Jara
 branch: main
-status: in-progress
+status: done
 ---
 # Distribución del buscador de análisis
 
@@ -15,7 +15,7 @@ Acciones Duplicar, Nuevo y Editar Datos en el lateral izquierdo. Catálogo a la 
 - [x] Observar la distribución original y su espacio vacío en una base aislada.
 - [x] Verificar ubicación, orden y alineación a distintos tamaños.
 - [x] Comprobar búsquedas, selección, inserción, vínculo y compilación de interfaz.
-- [ ] Revisar y actualizar la aplicación después del cierre confirmado.
+- [x] Revisar y actualizar la aplicación después del cierre confirmado.
 
 ## Evidencia
 El buscador comparte las clases apu-picker y apu-picker-filters. Conservaba cinco bloques directos, mientras la distribución del buscador de insumos se había reducido a cuatro filas. Los filtros y acciones estaban mezclados en una barra flexible; las columnas también seguían otro orden que la referencia.
@@ -26,5 +26,7 @@ La compilación de interfaz y tipos pasó; los 171 archivos cumplen 250 líneas.
 
 La primera ejecución de `apu-smoke.cjs` falló porque contaba un encabezado y un resultado como dos filas. La fila nueva de filtros elevaba ese total a tres. Se precisó la aserción para exigir una fila de resultados dentro de tbody; la ejecución completa pasó en `%TEMP%/powerchost-apu-xGDsE8/`, incluida selección, cancelación, unidad, vista previa e inserción múltiple. Ninguna prueba utilizó la base real.
 
+La revisión independiente confirmó que la adaptación de la aserción mantiene su propósito. Tras la confirmación del usuario se comprobó que la aplicación estaba cerrada. `npm run build:app` terminó con código 0 y generó `target/release/powerchost.exe`. Se abrió el ejecutable actualizado y se verificó el proceso 1796 con título PowerChost y ventana principal disponible.
+
 ## Siguiente
-Compilar y abrir el ejecutable actualizado después de que el usuario confirme que guardó y cerró PowerChost.
+Comprobar la nueva distribución en el buscador de análisis de la aplicación abierta.
