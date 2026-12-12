@@ -1,5 +1,6 @@
 # Documentación de PowerChost
 
+- [Un código de insumo por APU](ftd/insumos-unicos-apu.md)
 - [Selección de insumos en la tabla del APU](ftd/seleccion-filas-apu.md)
 - [Corrección del ancho del campo numérico](ftd/campo-numerico-compacto.md)
 - [Pantalla principal según la referencia, en tema oscuro](ftd/principal-referencia-powercost.md)
