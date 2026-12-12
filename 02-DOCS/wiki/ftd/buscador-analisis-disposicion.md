@@ -17,6 +17,8 @@ Acciones Duplicar, Nuevo y Editar Datos en el lateral izquierdo. Catálogo a la 
 - [x] Comprobar búsquedas, selección, inserción, vínculo y compilación de interfaz.
 - [x] Revisar y actualizar la aplicación después del cierre confirmado.
 - [x] Compactar las filas mostrando el grupo en una línea y conservar la revisión en la ayuda al pasar el cursor.
+- [x] Ampliar el formulario para aprovechar la pantalla y dar un ancho legible a los nombres de insumos.
+- [x] Actualizar el ejecutable con el formulario ampliado después del cierre confirmado.
 
 ## Evidencia
 El buscador comparte las clases apu-picker y apu-picker-filters. Conservaba cinco bloques directos, mientras la distribución del buscador de insumos se había reducido a cuatro filas. Los filtros y acciones estaban mezclados en una barra flexible; las columnas también seguían otro orden que la referencia.
@@ -33,5 +35,11 @@ El usuario solicitó después reducir la altura causada por Grupo y revisión en
 
 La revisión del ajuste de filas aprobó sin hallazgos. Tras confirmar el usuario que guardó y cerró la aplicación, `npm run build:app` generó de nuevo el ejecutable con código 0. Se abrió la versión de filas compactas y se verificó el proceso 25708 con título PowerChost y ventana principal disponible.
 
+El usuario pidió después ampliar el formulario para leer los insumos. La medición aislada `.rsc/qa/buscador-amplio-antes-72xVif/` confirmó que el límite de 920 px dejaba solo 48,4 px para el nombre a 1536 y 1920 px de pantalla. El buscador ahora ocupa el espacio disponible con márgenes de 16 px y máximo de 1600 px de ancho; la vista previa conserva un mínimo de tabla de 900 px con desplazamiento interno en ventanas pequeñas. Las reglas están limitadas al buscador de análisis.
+
+En `.rsc/qa/buscador-amplio-despues-drpo4f/` se midieron 632,4 px para el nombre a 1536 × 864 y 728,4 px a 1920 × 1080; a 960 y 700 px se conservaron 404 px mediante desplazamiento. El nombre largo de prueba se mostró completo, el formulario quedó dentro de pantalla, Cancelar permaneció accesible y la base aislada quedó idéntica. Se inspeccionó la captura a 1536 px. Compilación de interfaz, tipos y límite de líneas pasaron; riesgo tier 1.
+
+Revisión del formulario ampliado: APPROVE, sin hallazgos. Después del cierre confirmado por el usuario, `npm run build:app` terminó con código 0. Se abrió el ejecutable actualizado y se verificó el proceso 13320 con título PowerChost y ventana principal disponible.
+
 ## Siguiente
-Comprobar las filas compactas en el buscador de análisis de la aplicación abierta.
+Comprobar el formulario ampliado y los nombres de insumos en la aplicación abierta.
