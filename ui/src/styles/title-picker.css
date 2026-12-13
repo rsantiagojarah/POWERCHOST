@@ -1,0 +1,17 @@
+.modal.title-picker { width: min(1200px, calc(100vw - 32px)); height: min(760px, calc(100dvh - 32px)); max-width: none; max-height: none; }
+.title-picker > .panel-title { display: flex; gap: 12px; }
+.title-picker > .panel-title > span { color: var(--muted); }
+.title-picker[open] { display: flex; flex-direction: column; }
+.title-picker-body { display: grid; grid-template-columns: 136px minmax(0, 1fr); min-height: 0; flex: 1; }
+.title-picker-body > aside { padding: 60px 8px 8px; }
+.title-picker-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.title-catalog-scroll table { table-layout: fixed; }
+.title-code-column { width: 110px; }
+.title-catalog-scroll thead { position: sticky; top: 0; z-index: 1; background: var(--surface-raised); }
+.title-catalog-scroll thead th { position: static; }
+.title-catalog-filters label { display: grid; gap: 4px; }
+.title-catalog-filters input { width: 100%; min-width: 0; }
+.title-catalog-filters td { padding-block: 8px; }
+.title-catalog-scroll tbody td { height: 28px; padding-block: 0; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+.title-catalog-scroll .spacer td { padding: 0; border: 0; }
+.title-picker .manual-title { margin-right: auto; }

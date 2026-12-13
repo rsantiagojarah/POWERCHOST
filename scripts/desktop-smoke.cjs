@@ -11,7 +11,6 @@ const { randomUUID } = require('node:crypto');
 const { testExecutable, waitForTestSession } = require('./desktop-session.cjs');
 const { changeDecimal } = require('./inline-edit.cjs');
 const { createPart } = require('./part-picker-smoke.cjs');
-
 const { chromium } = require(process.env.POWERCHOST_PLAYWRIGHT_MODULE || 'playwright');
 async function freePort() {
   const server = createServer();
@@ -96,7 +95,8 @@ async function enterBudget(page, directory) {
   await apply();
   await button('Subpresupuesto').click();
   await button('＋ Título').click();
-  await fill('Descripción', 'Movimiento de tierras');
+  await page.getByRole('dialog', { name: 'Buscador de títulos', exact: true }).getByRole('button', { name: 'Escribir', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Agregar título', exact: true }).getByLabel('Descripción', { exact: true }).fill('Movimiento de tierras');
   await apply();
   await createPart(page, 'Perfilado de talud', '241,96');
   await button('Rendimiento').click();

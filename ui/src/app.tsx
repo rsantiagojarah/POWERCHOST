@@ -194,7 +194,7 @@ export function App() {
               totals={published?.totals} totalsLabel={recalculation ? 'Importes anteriores' : provisional ? 'Importes provisionales' : undefined} />}
             {page === 'budget' && (project && budget && sub ? <BudgetView budget={budget} sub={sub} selected={node}
               resources={actions.data.resources} totals={totals} issues={issues} recalculate={recalculateBudget}
-              published={published} recalculation={recalculation}
+              published={published} recalculation={recalculation} titleCatalog={workspace.titleCatalog}
               analysisCatalog={{ project, projects: workspace.savedProjects,
                 register: (analysis) => workspace.registerAnalysis(project, budget, analysis) }}
               editBudget={editBudget} editSub={editSub} open={setDialog} analysisFilters={analysisFilters}

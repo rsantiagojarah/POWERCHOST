@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useRef, useState, type CSSProperties } from 'react';
+import { AnalysisInspection } from './analysis-inspection';
 import type { AnalysisCatalog, AnalysisData } from './analysis-catalog';
 import { AnalysisEditor } from './analysis-editor';
 import { AnalysisPicker } from './analysis-picker';
@@ -12,6 +13,8 @@ import { amount, type Budget, type BudgetIssue, type BudgetNode, type BudgetPrev
 import { insertAnalysisItem, nodeEditor, pasteNodes, removeNode, type EditSubBudget } from './node-actions';
 import { moveNode, subtree } from './structure';
 import type { RecalculationSnapshot } from './workspace';
+import type { TitleCatalogService } from './title-catalog';
+import { useTitleInsertion } from './title-insertion';
 
 interface BudgetViewProps {
   budget: Budget;
@@ -24,6 +27,7 @@ interface BudgetViewProps {
   recalculation?: RecalculationSnapshot;
   analysisFilters: AnalysisPickerFilters;
   analysisCatalog: AnalysisCatalog;
+  titleCatalog: TitleCatalogService;
   recalculate: () => void;
   select: (id: Id) => void;
   editBudget: EditBudget;
@@ -42,30 +46,9 @@ const MIN_SPLIT = 30;
 const MAX_SPLIT = 72;
 const boundedSplit = (value: number) => Math.max(MIN_SPLIT, Math.min(MAX_SPLIT, Math.round(value)));
 
-function AnalysisInspection({ item, close, children }: { item: BudgetNode; close: () => void; children: ReactNode }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const title = useId();
-  useEffect(() => {
-    const element = dialog.current;
-    if (element && !element.open) element.showModal();
-    return () => { if (element?.open) element.close(); };
-  }, []);
-
-  return (
-    <dialog ref={dialog} className="modal analysis-inspection" aria-labelledby={title}
-      onCancel={(event) => { event.preventDefault(); close(); }}>
-      <div className="analysis-inspection-body">
-        <header className="panel-title"><h2 id={title}>Análisis de costos</h2><span>{item.code} · {item.name}</span>
-          <button type="button" className="close-inspection" onClick={close}>Cerrar análisis</button></header>
-        {children}
-      </div>
-    </dialog>
-  );
-}
-
 export function BudgetView({
   budget, resources, sub, selected, totals, issues, published, recalculation, analysisFilters,
-  analysisCatalog, recalculate, select, editBudget, editSub, open, subBudgets, selectSub, showResources, showSummary,
+  analysisCatalog, titleCatalog, recalculate, select, editBudget, editSub, open, subBudgets, selectSub, showResources, showSummary,
 }: BudgetViewProps) {
   const [details, setDetails] = useState<'apu' | 'measure'>('apu');
   const [clipboard, setClipboard] = useState<CopiedNodes>();
@@ -80,11 +63,7 @@ export function BudgetView({
   const subtitleParent = selected?.kind === 'title' ? selected : sub.nodes.find((node) => node.kind === 'title' && node.id === selected?.parent_id);
   const actions = { budget, sub, open, edit: editSub, editBudget, select };
 
-  function addTitle(subtitle = false) {
-    if (!editable || (subtitle && !subtitleParent)) return;
-    nodeEditor({ ...actions, select: (id) => { select(id); setInsertedId(id); } },
-      budget.analyses, selected, undefined, { subtitle });
-  }
+  const { addTitle, titleDialog } = useTitleInsertion(actions, selected, titleCatalog, setInsertedId);
 
   function changeSub(id: Id) {
     if (id === sub.id || !selectSub) return;
@@ -236,6 +215,7 @@ export function BudgetView({
             setInsertion(undefined);
           }} />
       )}
+      {titleDialog}
       {inspection && <AnalysisInspection key={inspection.id} item={inspection} close={() => setInspected(undefined)}>
         {renderAnalysis(inspection)}
       </AnalysisInspection>}

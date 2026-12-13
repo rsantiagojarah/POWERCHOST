@@ -31,10 +31,12 @@ async function main() {
     await button(page, 'Subpresupuesto').click();
     assert(await button(page, '＋ Subtítulo').isDisabled(), 'Hace falta seleccionar un título superior');
     await button(page, '＋ Título').click();
-    await button(page.getByRole('dialog', { name: 'Agregar título' }), 'Cancelar').click();
+    const picker = page.getByRole('dialog', { name: 'Buscador de títulos', exact: true });
+    await button(picker, 'Cancelar').click();
     assert(await button(page, 'Guardar').isDisabled(), 'Cancelar no crea un título');
     async function add(subtitle, name, expectedParent) {
       await button(page, subtitle ? '＋ Subtítulo' : '＋ Título').click();
+      await button(picker, 'Escribir').click();
       const form = page.getByRole('dialog', { name: subtitle ? 'Agregar subtítulo' : 'Agregar título', exact: true });
       const parent = form.getByLabel('Título superior', { exact: true });
       if (expectedParent) assert((await parent.locator('option:checked').innerText()).includes(expectedParent));
@@ -47,18 +49,20 @@ async function main() {
     const row = name => table.getByRole('row').filter({ has: page.getByText(name, { exact: true }) });
     await add(false, rootName);
     await button(page, '＋ Subtítulo').click();
+    await button(picker, 'Escribir').click();
     const canceled = page.getByRole('dialog', { name: 'Agregar subtítulo', exact: true });
     await canceled.getByLabel('Descripción', { exact: true }).fill('Subtítulo cancelado');
     await button(canceled, 'Cancelar').click();
     assert.equal(await row('Subtítulo cancelado').count(), 0);
+    await button(picker, 'Cancelar').click();
     await add(true, subName, rootName);
     await button(table, `Contraer ${rootName}`).click();
     await add(true, nestedName, subName);
     await row(nestedName).waitFor();
     assert.equal(await button(table, `Contraer ${rootName}`).getAttribute('aria-expanded'), 'true', 'Se revela el subtítulo nuevo bajo un título contraído');
-    const picker = await pickAnalysis(page, '＋ Partida');
-    await selectAnalysis(picker, 'Análisis A');
-    await button(picker, 'Aceptar').click();
+    const analysisPicker = await pickAnalysis(page, '＋ Partida');
+    await selectAnalysis(analysisPicker, 'Análisis A');
+    await button(analysisPicker, 'Aceptar').click();
     await changeDecimal(page, 'Metrado de Análisis A', '2');
     await add(true, 'OTROS TRABAJOS', nestedName);
     await row(rootName).getByText(rootName, { exact: true }).click();

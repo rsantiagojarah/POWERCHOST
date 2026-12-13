@@ -174,6 +174,7 @@ async function verifyNumbering(page) {
   await button(page, 'Subpresupuesto').click();
   async function addTitle(label) {
     await button(page, '＋ Título').click();
+    await button(modal(page, 'Buscador de títulos'), 'Escribir').click();
     const dialog = modal(page, 'Agregar título');
     await field(dialog, 'Descripción').fill(label);
     await button(dialog, 'Aplicar').click();
