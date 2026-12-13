@@ -4,7 +4,7 @@ title: Catálogo común de títulos y subtítulos
 description: Biblioteca reutilizable con inserción independiente y creación manual.
 timestamp: 2026-12-12
 branch: main
-status: draft
+status: approved-in-autopilot
 ---
 
 # Catálogo común de títulos y subtítulos
@@ -100,12 +100,11 @@ Importar o copiar bases comerciales de S10 o PowerCost, nube, colaboración entr
 - **suposición tomada** — Los cambios confirmados del catálogo se guardan al aplicar su ficha. Base: comportamiento del catálogo de APU ya implementado; las cancelaciones de sus fichas no guardan.
 - **suposición tomada** — Se ofrece Escribir como acceso al formulario manual, separado de Nuevo en el catálogo. Base: el usuario aprobó conservar creación manual y copias independientes.
 - **suposición tomada** — No se precarga una lista comercial ni se recolectan títulos existentes automáticamente. Base: no se recibió una base para importar y se deben conservar las obras tal como están.
-- **pregunta abierta** — Aprobación de esta especificación y modo de ejecución: automático hasta pruebas y aplicación actualizada, o revisión por etapas.
 
 ## Clarificaciones
 Se revisaron acceso, contextos de inserción, vacío, duplicación, alcance de edición y eliminación, borradores pendientes, errores y rendimiento. Los puntos ya resueltos por el usuario se incorporaron al comportamiento. Las decisiones restantes se presentan juntas como suposiciones explícitas para su aprobación. No se identificó una decisión de negocio bloqueante adicional.
 
 ## Aprobación
-El «si» del usuario autoriza avanzar con el catálogo común más edición manual. Esta especificación escrita está pendiente de aprobación; no se ha modificado código de la función.
+El «si» del usuario autorizó avanzar con el catálogo común más edición manual. Después de presentar esta especificación revisada, respondió «automatico»: se aprueba en modo automático para esta función. La configuración general del proyecto no cambia.
 
 La comprobación automática de la especificación pasó: seis puntos a clarificar, todos tipados. La revisión independiente devolvió Approved, sin brechas serias para planificar. Se revisaron las suposiciones y los casos de vacío, cancelación, error, borrador pendiente y compatibilidad antes de presentar la aprobación.

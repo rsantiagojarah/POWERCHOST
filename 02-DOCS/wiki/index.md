@@ -1,6 +1,9 @@
 # Documentación de PowerChost
 
 - [Catálogo común de títulos y subtítulos](sdd/specs/catalogo-titulos.md)
+- [Plan del catálogo de títulos](sdd/plans/catalogo-titulos.md)
+- [Análisis de consistencia del catálogo](sdd/analysis/catalogo-titulos.md)
+- [Progreso del catálogo de títulos](sdd/progress/catalogo-titulos.md)
 - [Punto de continuación del catálogo de títulos](sdd/sessions/2026-12-12-catalogo-titulos.md)
 - [Selección inmediata del presupuesto](ftd/seleccion-presupuesto-inmediata.md)
 - [Insertar subtítulos en el presupuesto](ftd/insertar-subtitulos.md)

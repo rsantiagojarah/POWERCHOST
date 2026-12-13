@@ -1,9 +1,9 @@
 # Punto de continuación: catálogo de títulos
 
-- Etapa: especificación y clarificación completadas; aprobación del alcance y modo de ejecución pendiente.
+- Etapa: implementación automática autorizada por «automatico»; especificación, plan, tareas y análisis aprobados en este modo.
 - Documento: [Catálogo común de títulos y subtítulos](../specs/catalogo-titulos.md).
 - Último resultado: comprobación automática PASS y revisión independiente Approved, sin brechas serias.
 - Hecho: revisar el comportamiento actual, documentar el catálogo compartido, copias independientes, creación manual, guardado sin pérdida de borradores y controles de rendimiento.
-- Código: no se ha modificado el código de esta función. Los cambios anteriores de interfaz y velocidad siguen en el espacio de trabajo; no se han confirmado en Git ni publicado durante esta tarea.
-- Decisiones pendientes: el usuario puede aprobar y elegir ejecución automática, pedir ajustes o elegir revisión por etapas. La pregunta ya está presentada.
-- Siguiente: incorporar su respuesta en la especificación; después elaborar el plan, tareas y análisis antes de implementar. La autorización automática, si se recibe, cubre esta ejecución sin cambiar la configuración general del proyecto.
+- Código: avances anteriores conservados en el commit local 5c1857c. T001 implementado con pruebas rojas y verdes; revisión independiente en curso. No se ha publicado.
+- Decisiones pendientes: ninguna bloqueante. La autorización cubre esta función sin cambiar la configuración interactiva general.
+- Siguiente: completar revisión T001, conectar recibos e inserción, implementar buscador y comprobar velocidad en una base aislada.
