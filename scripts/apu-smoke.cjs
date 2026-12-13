@@ -153,7 +153,7 @@ async function verifyCancel(page) {
   const original = available.getByRole('row').filter({ hasText: 'APU A' });
   const code = await original.getByRole('cell').first().innerText();
   await field(picker, 'Código').fill(code);
-  assert.equal(await available.getByRole('row').count(), 2);
+  assert.equal(await available.locator('tbody').getByRole('row').count(), 1);
   await prepareAnalysis(page, picker, 'Análisis conservado', { verifyUnitLookup: true });
   await action(picker, 'Cancelar').click();
   assert(await action(page, 'Guardar').isDisabled());

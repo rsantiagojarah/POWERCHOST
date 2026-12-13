@@ -77,7 +77,14 @@ export function BudgetView({
   const bottom = useRef<HTMLElement>(null);
   const topId = useId();
   const editable = budget.status === 'draft';
+  const subtitleParent = selected?.kind === 'title' ? selected : sub.nodes.find((node) => node.kind === 'title' && node.id === selected?.parent_id);
   const actions = { budget, sub, open, edit: editSub, editBudget, select };
+
+  function addTitle(subtitle = false) {
+    if (!editable || (subtitle && !subtitleParent)) return;
+    nodeEditor({ ...actions, select: (id) => { select(id); setInsertedId(id); } },
+      budget.analyses, selected, undefined, { subtitle });
+  }
 
   function changeSub(id: Id) {
     if (id === sub.id || !selectSub) return;
@@ -145,7 +152,9 @@ export function BudgetView({
         <BudgetToolbar recalculate={recalculate} showResources={showResources} showSummary={showSummary} />
         <div className="budget-workspace">
           <aside className="insertion-bar" aria-label="Inserción de filas">
-            <button disabled={!editable} onClick={() => nodeEditor(actions, budget.analyses, selected)}>＋ Título</button>
+            <button disabled={!editable} onClick={() => addTitle()}>＋ Título</button>
+            <button disabled={!editable || !subtitleParent} title={subtitleParent ? `Insertar dentro de ${subtitleParent.name}` : 'Selecciona un título o una partida dentro de un título.'}
+              onClick={() => addTitle(true)}>＋ Subtítulo</button>
             <button disabled={!editable} onClick={() => setInsertion({ subId: sub.id, anchorId: selected?.id })}>＋ Partida</button>
             <div className="tool-separator" />
             <button disabled={!editable || !selected} onClick={() => selected && edit(selected)}>Editar</button>

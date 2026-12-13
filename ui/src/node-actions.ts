@@ -67,17 +67,22 @@ export function insertAnalysisItem(actions: NodeActions, analysis: Analysis, isN
   return id;
 }
 
-export function nodeEditor(actions: NodeActions, analyses: Analysis[], selected?: BudgetNode, current?: BudgetNode) {
+export function nodeEditor(actions: NodeActions, analyses: Analysis[], selected?: BudgetNode, current?: BudgetNode,
+  options: { subtitle?: boolean } = {}) {
   const { budget, sub, open, edit, select } = actions;
+  if (budget.status !== 'draft') return;
   const kind = current?.kind ?? 'title';
-  const noun = kind === 'title' ? 'título' : 'partida';
+  const requireParent = !current && Boolean(options.subtitle);
+  const subtitle = kind === 'title' && (current ? Boolean(current.parent_id) : requireParent);
+  const noun = kind === 'title' ? subtitle ? 'subtítulo' : 'título' : 'partida';
   const templates = !current && kind === 'title' ? sub.nodes.filter((node) => node.kind === 'title') : [];
   const subtreeIds = new Set(current ? subtree(sub.nodes, current.id).map((node) => node.id) : []);
-  const parent = current ? current.parent_id : selected?.kind === 'title' ? selected.id : selected?.parent_id;
+  const proposedParent = selected?.kind === 'title' ? selected.id : selected?.parent_id;
+  const parent = current ? current.parent_id : requireParent ? proposedParent : null;
   const fields: Field[] = [
     { name: 'name', label: 'Descripción', value: current?.name, required: templates.length === 0 },
-    { name: 'parent_id', label: 'Título superior', value: parent, required: false, options: [
-      { value: '', label: 'Nivel raíz' },
+    { name: 'parent_id', label: 'Título superior', value: parent, required: requireParent, options: [
+      ...(requireParent ? [] : [{ value: '', label: 'Nivel raíz' }]),
       ...sub.nodes.filter((node) => node.kind === 'title' && !subtreeIds.has(node.id))
         .map((node) => ({ value: node.id, label: `${node.code} · ${node.name}` })),
     ] },
@@ -100,6 +105,9 @@ export function nodeEditor(actions: NodeActions, analyses: Analysis[], selected?
     fields,
     apply(values) {
       const parent_id = values.parent_id || null;
+      if (requireParent && !sub.nodes.some((node) => node.id === parent_id && node.kind === 'title')) {
+        return 'Selecciona un título superior para el subtítulo.';
+      }
       const code = values.code || nextCode(budget, sub.nodes, parent_id);
       const unit = values.unit ?? '';
       const name = values.name || templates.find((node) => node.id === values.title_template)?.name;

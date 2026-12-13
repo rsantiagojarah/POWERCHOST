@@ -1,10 +1,55 @@
-.analysis-picker-group {
-  white-space: nowrap;
+.modal.apu-picker.analysis-picker {
+  width: min(1600px, calc(100vw - 32px));
+  height: calc(100dvh - 32px);
 }
 
-.analysis-picker-group small {
-  display: block;
-  color: var(--muted);
+.apu-picker.analysis-picker[open] {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.analysis-picker-layout {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-rows: minmax(150px, 3fr) auto minmax(140px, 2fr);
+}
+
+.analysis-picker-sidebar {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 54px 7px 8px;
+  overflow: auto;
+  border-right: 1px solid var(--border);
+}
+
+.analysis-picker-sidebar > button { text-align: left; }
+.analysis-picker-sidebar > button:nth-child(3) { margin-top: 14px; }
+.analysis-picker-groups { display: grid; gap: 5px; margin-top: 30px; }
+.analysis-picker-groups h3 { margin: 0; font-size: 12px; color: var(--muted); }
+.analysis-picker-groups small { color: var(--muted); white-space: normal; }
+.analysis-picker-groups button { overflow: hidden; text-overflow: ellipsis; text-align: left; padding-inline: 4px; }
+.analysis-picker-groups button[aria-pressed='true'] { background: var(--selected); border-color: #536a7e; }
+.analysis-picker-catalog { grid-column: 2; grid-row: 1; }
+.analysis-picker .analysis-picker-catalog table { min-width: 700px; }
+.analysis-column-code { width: 76px; }
+.analysis-column-group { width: 136px; }
+.analysis-column-unit { width: 68px; }
+.analysis-column-productivity { width: 106px; }
+.analysis-picker-catalog td { overflow: hidden; text-overflow: ellipsis; }
+.analysis-picker-catalog tbody td { height: 28px; padding-block: 2px; }
+.analysis-picker-name { display: flex; align-items: center; min-width: 0; }
+.analysis-picker-name .text-button { min-width: 0; min-height: 22px; padding-block: 0; overflow: hidden; text-overflow: ellipsis; }
+.analysis-own-code { flex-shrink: 0; max-width: 35%; overflow: hidden; text-overflow: ellipsis; }
+.analysis-picker-layout > .apu-picker-preview { grid-column: 2; grid-row: 3; }
+.analysis-picker .apu-picker-preview .apu-component-grid { min-width: 900px; }
+.analysis-picker .analysis-picker-insertion { grid-column: 2; grid-row: 2; padding: 6px 8px; }
+
+.analysis-picker-group {
+  white-space: nowrap;
 }
 
 .analysis-own-code {

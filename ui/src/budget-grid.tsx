@@ -6,6 +6,8 @@ import { visibleTree } from './structure';
 const ROW_HEIGHT = 27;
 const ROW_STYLE = { '--budget-row-height': `${ROW_HEIGHT}px` } as CSSProperties;
 const BUFFER = 8;
+const interactive = (target: EventTarget) => target instanceof Element &&
+  Boolean(target.closest('button, input, select, textarea, a, [contenteditable]'));
 
 interface GridProps {
   nodes: BudgetNode[];
@@ -88,6 +90,11 @@ export function BudgetGrid({
     });
   }
 
+  function selectRow(id: Id, target: EventTarget) {
+    if (id !== selected) select(id);
+    if (!interactive(target)) scrollArea.current?.focus({ preventScroll: true });
+  }
+
   function keyboard(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return;
     if ((event.ctrlKey || event.metaKey) && ['c', 'v'].includes(event.key.toLowerCase())) {
@@ -113,7 +120,7 @@ export function BudgetGrid({
     if (!step || !rows.length) return;
     event.preventDefault();
     const next = Math.max(0, Math.min(rows.length - 1, index + step));
-    select(rows[next].node.id);
+    if (rows[next].node.id !== selected) select(rows[next].node.id);
     const area = scrollArea.current;
     if (area) scrollToRow(area, next);
   }
@@ -140,13 +147,11 @@ export function BudgetGrid({
             return (
               <tr key={node.id} className={`${item ? 'item-row' : 'title-row'}${active ? ' selected' : ''}`}
                 aria-rowindex={start + index + 2} aria-current={active ? 'true' : undefined}
-                onClick={(event) => {
-                  select(node.id);
-                  if (!(event.target instanceof Element) || !event.target.closest('button, input')) {
-                    scrollArea.current?.focus({ preventScroll: true });
-                  }
-                }} onDoubleClick={() => edit(node)}>
-                <td className="code">{node.code}</td>
+                onPointerDown={(event) => {
+                  const disclosure = event.target instanceof Element && event.target.closest('.disclosure');
+                  if (event.pointerType === 'mouse' && event.button === 0 && !disclosure) selectRow(node.id, event.target);
+                }} onClick={(event) => selectRow(node.id, event.target)} onDoubleClick={() => edit(node)}>
+                <td className="code" title={node.code}>{node.code}</td>
                 <td><div className="tree-label" style={{ paddingLeft: Math.min(depth, 12) * 18 }}>
                   {hasChildren ? <button className="disclosure" aria-expanded={!collapsed.has(node.id)}
                     aria-label={collapsed.has(node.id) ? `Expandir ${node.name}` : `Contraer ${node.name}`}

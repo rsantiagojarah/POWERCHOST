@@ -3,6 +3,7 @@ import { InlineDecimal } from './inline-decimal';
 import { amount, resourceKinds, type Analysis, type AnalysisTotals, type Budget, type BudgetIssue,
   type Component, type Resource } from './model';
 import './styles/apu-table.css';
+import { repeatedResourceCodes } from './analysis-resources';
 
 interface ApuComponentTableProps {
   analysis: Analysis;
@@ -14,6 +15,7 @@ interface ApuComponentTableProps {
   onPrice?: (resource: Resource, value: string) => void;
   onEdit?: (component: Component) => void;
   onRemove?: (component: Component) => void;
+  selection?: { componentId?: string; onChange: (component: Component) => void };
   scrollToLatest?: boolean;
 }
 
@@ -22,22 +24,28 @@ function displayQuantity(value: string) {
 }
 
 export function ApuComponentTable({ analysis, budget, resources, totals, issues, onFactor,
-  onPrice, onEdit, onRemove, scrollToLatest }: ApuComponentTableProps) {
+  onPrice, onEdit, onRemove, selection, scrollToLatest }: ApuComponentTableProps) {
   const scroll = useRef<HTMLDivElement>(null);
-  const [selection, setSelection] = useState<{ budget: string; analysis: string; component: string }>();
-  const selected = selection?.budget === budget.id && selection.analysis === analysis.id ? selection.component : undefined;
+  const [localSelection, setLocalSelection] = useState<{ budget: string; analysis: string; component: string }>();
+  const selected = selection ? selection.componentId :
+    localSelection?.budget === budget.id && localSelection.analysis === analysis.id ? localSelection.component : undefined;
   const catalog = new Map(resources.map((resource) => [resource.id, resource]));
   const prices = new Map(budget.prices.map((price) => [price.resource_id, price.amount]));
   const results = new Map(totals?.components.map((component) => [component.id, component]));
   const quantitiesWithoutPrice = new Map(issues?.filter((issue) => issue.kind === 'price')
     .map((issue) => [issue.component_id, issue.quantity]));
+  const repeatedCodes = repeatedResourceCodes(analysis, resources);
 
   useEffect(() => {
     if (scrollToLatest && scroll.current) scroll.current.scrollTop = scroll.current.scrollHeight;
   }, [analysis.components.length, scrollToLatest]);
 
   function selectComponent(id: string) {
-    if (selected !== id) setSelection({ budget: budget.id, analysis: analysis.id, component: id });
+    if (selected === id) return;
+    if (selection) {
+      const component = analysis.components.find((entry) => entry.id === id);
+      if (component) selection.onChange(component);
+    } else setLocalSelection({ budget: budget.id, analysis: analysis.id, component: id });
   }
 
   function keyboard(event: KeyboardEvent<HTMLDivElement>) {
@@ -58,6 +66,9 @@ export function ApuComponentTable({ analysis, budget, resources, totals, issues,
   return (
     <div ref={scroll} className="table-scroll apu-table-scroll" tabIndex={0} role="region"
       aria-label="Insumos del APU, usa las flechas para seleccionar filas" onKeyDown={keyboard}>
+      {repeatedCodes.length > 0 && <p className="apu-pending apu-duplicate-notice" role="alert">
+        Hay códigos repetidos en este APU: {repeatedCodes.join(', ')}. Revisa las filas repetidas.
+      </p>}
       <table className="apu-component-grid" aria-label="Insumos del análisis de precios unitarios">
         <colgroup><col className="apu-code" /><col /><col className="apu-unit" /><col className="apu-crew" />
           <col className="apu-quantity" /><col className="apu-price" /><col className="apu-partial" />

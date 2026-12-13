@@ -26,8 +26,45 @@ function fixture(consecutive_items, nodes, otherNodes) {
     insertAnalysisItem(actions, { id, name: id, unit: 'm²' }, true, parentId);
     return nodes.find(({ analysis_id }) => analysis_id === id);
   }
-  return { actions, saveTitle, insert };
+  return { actions, saveTitle, insert, request: () => dialog };
 }
+
+test('subtitle insertion requires a title parent and numbers nested levels', () => {
+  const title = row('section', '01');
+  const item = row('work', '01.01', title.id, 'item');
+  const nodes = [title, item];
+  const { actions, request } = fixture(false, nodes, []);
+  nodeEditor(actions, [], title, undefined, { subtitle: true });
+  assert.equal(request().title, 'Agregar subtítulo');
+  assert.equal(request().fields.find(({ name }) => name === 'parent_id').value, title.id);
+  assert.match(request().apply({ name: 'Sin padre', parent_id: '' }), /superior/i);
+  assert.match(request().apply({ name: 'Padre inválido', parent_id: item.id }), /superior/i);
+  assert.equal(nodes.length, 2);
+  assert.equal(request().apply({ name: 'Subtítulo', parent_id: title.id }), undefined);
+  const subtitle = nodes.at(-1);
+  assert.equal(subtitle.parent_id, title.id);
+  assert.equal(subtitle.kind, 'title');
+  assert.equal(subtitle.code, '01.02');
+  nodeEditor(actions, [], subtitle, undefined, { subtitle: true });
+  assert.equal(request().apply({ name: 'Nivel anidado', parent_id: subtitle.id }), undefined);
+  assert.equal(nodes.at(-1).code, '01.02.01');
+  assert.equal(nodes.at(-1).parent_id, subtitle.id);
+  nodeEditor(actions, [], item, undefined, { subtitle: true });
+  assert.equal(request().fields.find(({ name }) => name === 'parent_id').value, title.id);
+});
+
+test('Title proposes a root even when a nested title is selected; closed budgets cannot open editors', () => {
+  const title = row('section', '01');
+  const { actions, request } = fixture(false, [title], []);
+  nodeEditor(actions, [], title);
+  assert.equal(request().fields.find(({ name }) => name === 'parent_id').value ?? '', '');
+  assert.equal(request().apply({ name: 'Segundo título' }), undefined);
+  assert.equal(actions.sub.nodes.at(-1).code, '02');
+  let opened = false;
+  nodeEditor({ ...actions, budget: { ...actions.budget, status: 'closed' }, open: () => { opened = true; } }, [], title,
+    undefined, { subtitle: true });
+  assert.equal(opened, false);
+});
 
 test('root title and item continue the revision sequence, with independent child numbering', () => {
   const nodes = [row('existing', '02'), row('child', '02.01', 'existing', 'item')];

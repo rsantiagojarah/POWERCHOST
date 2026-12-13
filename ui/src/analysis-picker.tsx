@@ -1,13 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { analysisCode, analysisGroup, catalogEntries, catalogKey, copyCatalogAnalysis, filterCatalog, localCatalogAnalysis,
+import { analysisGroup, catalogEntries, catalogKey, copyCatalogAnalysis, filterCatalog, localCatalogAnalysis,
   type AnalysisCatalog, type AnalysisData, type CatalogEntry } from './analysis-catalog';
 import type { AnalysisFilter, AnalysisPickerFilters } from './analysis-picker-filters';
 import { openAnalysisData, openNewAnalysis } from './analysis-picker-forms';
+import { AnalysisPickerCatalog } from './analysis-picker-catalog';
 import { useAnalysisPreview } from './analysis-preview';
 import { ApuComponentTable, ApuCostSummary } from './apu-component-table';
 import { describeError } from './bridge';
 import type { OpenDialog } from './dialog';
-import { amount, type Analysis, type AnalysisTotals, type Budget, type BudgetIssue,
+import { type Analysis, type AnalysisTotals, type Budget, type BudgetIssue,
   type Id, type Resource } from './model';
 import { analysisUnitKey } from './node-actions';
 import './styles/apu.css';
@@ -46,7 +47,7 @@ export function AnalysisPicker({ budget, catalog, resources, filters, totals, is
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
 
-  const { code, description, unit: unitFilter, productivity, group } = filters.values;
+  const { group } = filters.values;
   const visible = filterCatalog(catalogEntries(catalog, budget, group !== undefined), filters.values, unit, initialKey, preparedKey);
   const selected = visible.find((entry) => entry.key === selectedKey) ?? visible[0];
   const form = { budget, project: catalog.project, open };
@@ -141,48 +142,34 @@ export function AnalysisPicker({ budget, catalog, resources, filters, totals, is
         <h2 id={title}>Buscador de análisis de costos</h2>
         {unit && <span>Unidad de la partida · {unit}</span>}
       </header>
-      <div className="view-tools apu-picker-filters">
-        <label>Código <input type="search" autoFocus value={code} disabled={pending}
-          onChange={(event) => updateFilter('code', event.target.value)} /></label>
-        <label>Descripción <input type="search" value={description} disabled={pending}
-          onChange={(event) => updateFilter('description', event.target.value)} /></label>
-        {unit === undefined && <label>Unidad <input type="search" value={unitFilter} disabled={pending}
-          onChange={(event) => updateFilter('unit', event.target.value)} /></label>}
-        <label>Rendimiento <input type="search" inputMode="decimal" value={productivity} disabled={pending}
-          onChange={(event) => updateFilter('productivity', event.target.value)} /></label>
-        <label>Grupo <input type="search" list={`${title}-groups`} disabled={pending} value={group ?? analysisGroup(catalog.project)}
-          onChange={(event) => updateFilter('group', event.target.value)} /></label>
-        <datalist id={`${title}-groups`}>{catalog.projects.map((project) => (
-          <option key={project.id} value={analysisGroup(project)} label={project.name} />
-        ))}</datalist>
-        <button type="button" disabled={pending} onClick={() => editDraft()}>Nuevo</button>
+      <div className="analysis-picker-layout">
+      <aside className="analysis-picker-sidebar" aria-label="Herramientas del buscador de análisis">
         <button type="button" disabled={!selected || !matchesUnit(selected.analysis) || pending}
           onClick={() => selected && editDraft(selected.analysis)}>Duplicar</button>
+        <button type="button" disabled={pending} onClick={() => editDraft()}>Nuevo</button>
         <button type="button" disabled={!editable || pending} onClick={() => editable && editData(editable)}>Editar Datos</button>
-      </div>
-      <div className="table-scroll apu-picker-catalog">
-        <table aria-label="Análisis disponibles">
-          <thead><tr><th scope="col">Código</th><th scope="col">Descripción</th><th scope="col">Unidad</th>
-            <th scope="col" className="numeric">Rendimiento</th><th scope="col">Grupo y revisión</th></tr></thead>
-          <tbody>{visible.map((entry) => {
-            const { analysis } = entry;
-            const active = entry.key === selected?.key;
-            return (
-              <tr key={entry.key} className={active ? 'selected' : undefined} data-current-revision={entry.local}
-                onClick={() => { if (!registering.current) setSelectedKey(entry.key); }} onDoubleClick={() => void accept(entry)}>
-                <td className="code">{analysisCode(analysis)}</td>
-                <td>{analysis.own_code && <span className="code analysis-own-code">{analysis.own_code}</span>}
-                  <button type="button" className="text-button" aria-pressed={active} disabled={pending}
-                    onClick={() => setSelectedKey(entry.key)}>{analysis.name}</button></td>
-                <td>{analysis.unit}</td>
-                <td className="numeric">{amount(analysis.productivity, 4)}</td>
-                <td className="analysis-picker-group">{analysisGroup(entry.project)}
-                  <small title={entry.project.name}>{entry.budget.name}</small></td>
-              </tr>
-            );
-          })}</tbody>
-        </table>
-        {!visible.length && <p className="empty compact">No hay análisis para estos filtros.</p>}
+        <section className="analysis-picker-groups" aria-label="Grupos de análisis">
+          <h3>Grupos</h3>
+          {catalog.projects.map((project) => <button key={project.id} type="button" title={project.name} disabled={pending}
+            aria-pressed={(group ?? analysisGroup(catalog.project)) === analysisGroup(project)}
+            onClick={() => updateFilter('group', analysisGroup(project))}>{analysisGroup(project)}</button>)}
+          <small>Ctrl+4 para limpiar el filtro de grupo</small>
+        </section>
+      </aside>
+      <AnalysisPickerCatalog entries={visible} selectedKey={selected?.key} filters={filters} group={group ?? analysisGroup(catalog.project)}
+        projects={catalog.projects} lockedUnit={unit} pending={pending} onFilter={updateFilter}
+        onSelect={(key) => { if (!registering.current) setSelectedKey(key); }} onAccept={(entry) => void accept(entry)} />
+      <div className="dialog-actions analysis-picker-insertion" role="group" aria-label="Inserción y selección del análisis">
+        {error && <p className="error-text analysis-picker-error" role="alert">{error}</p>}
+        {mode === 'insert' && <label className="analysis-picker-repeat"><input type="checkbox" checked={keepOpen} disabled={pending}
+          onChange={(event) => setKeepOpen(event.target.checked)} /> Insertar varias partidas sin cerrar esta ventana</label>}
+        {mode === 'link' && initialSelection && <button type="button" disabled={pending} onClick={() => onAccept(null)}>Quitar vínculo</button>}
+        <button type="button" className="primary" disabled={!canAccept || pending} onClick={() => selected && void accept(selected)}>
+          {pending ? 'Incorporando…' : 'Aceptar'}
+        </button>
+        {mode === 'insert' && <button type="button" disabled={!canAccept || !canInsertBefore || pending}
+          onClick={() => selected && void accept(selected, true)}>Insertar Antes De…</button>}
+        <button type="button" disabled={pending} onClick={onClose}>Cancelar</button>
       </div>
       <section className="apu-picker-preview" aria-label="Vista previa del análisis de costos">
         <header className="panel-title">
@@ -199,20 +186,7 @@ export function AnalysisPicker({ budget, catalog, resources, filters, totals, is
           </div>
         ) : <p className="empty compact">Selecciona un análisis para consultar sus aportes.</p>}
       </section>
-      <footer className="dialog-actions">
-        {error && <p className="error-text analysis-picker-error" role="alert">{error}</p>}
-        {mode === 'insert' && <>
-          <label className="analysis-picker-repeat"><input type="checkbox" checked={keepOpen} disabled={pending}
-            onChange={(event) => setKeepOpen(event.target.checked)} /> Insertar varias partidas sin cerrar esta ventana</label>
-          <button type="button" disabled={!canAccept || !canInsertBefore || pending}
-            onClick={() => selected && void accept(selected, true)}>Insertar Antes De…</button>
-        </>}
-        {mode === 'link' && initialSelection && <button type="button" disabled={pending} onClick={() => onAccept(null)}>Quitar vínculo</button>}
-        <button type="button" className="primary" disabled={!canAccept || pending} onClick={() => selected && void accept(selected)}>
-          {pending ? 'Incorporando…' : 'Aceptar'}
-        </button>
-        <button type="button" disabled={pending} onClick={onClose}>Cancelar</button>
-      </footer>
+      </div>
     </dialog>
   );
 }
