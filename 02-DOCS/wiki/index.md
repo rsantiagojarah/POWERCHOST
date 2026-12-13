@@ -3,6 +3,7 @@
 - [Catálogo común de títulos y subtítulos](sdd/specs/catalogo-titulos.md)
 - [Títulos y subtítulos de ejemplo cargados](ftd/catalogo-titulos-ejemplos.md)
 - [Tabulación izquierda y derecha del presupuesto](ftd/tabulacion-presupuesto.md)
+- [Subir y bajar bloques del presupuesto](ftd/subir-bajar-bloques.md)
 - [Plan del catálogo de títulos](sdd/plans/catalogo-titulos.md)
 - [Análisis de consistencia del catálogo](sdd/analysis/catalogo-titulos.md)
 - [Progreso del catálogo de títulos](sdd/progress/catalogo-titulos.md)
