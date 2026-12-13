@@ -1,5 +1,6 @@
 import type { Analysis, AnalysisPreview, Budget, BudgetPreview, BudgetTotals, Id, Project, ProjectCatalogs, ProjectSettings, Resource, ResourceUsage,
   StoredWorkspace, Workspace } from './model';
+import type { TitleCatalogAction, TitleCatalogReceipt } from './title-catalog';
 
 interface SaveOptions {
   defaultPath: string;
@@ -31,6 +32,9 @@ export function invoke<T>(command: string, args?: Record<string, unknown>): Prom
 }
 
 export const loadWorkspace = () => invoke<StoredWorkspace>('load_workspace');
+
+export const updateTitleCatalog = (expected_revision: number, action: TitleCatalogAction) =>
+  invoke<TitleCatalogReceipt>('update_title_catalog', { expected_revision, action });
 
 export const saveWorkspace = (expected_revision: number, data: Workspace) =>
   invoke<StoredWorkspace>('save_workspace', { expected_revision, data });

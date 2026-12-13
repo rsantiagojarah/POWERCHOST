@@ -1,3 +1,5 @@
+import type { TitleCatalog } from './title-catalog';
+
 export type Id = string;
 export type Decimal = string;
 
@@ -19,6 +21,7 @@ export interface ProjectLocation { id: Id; code: string; district: string; provi
 export interface ProjectCurrency { code: string; symbol: string; name: string; }
 export interface ProjectCatalogs {
   clients: Client[]; locations: ProjectLocation[]; locations_seeded?: boolean; currencies?: ProjectCurrency[];
+  titles?: TitleCatalog;
 }
 
 export interface ProjectSettings {

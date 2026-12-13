@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { describeError, exportBudget, loadWorkspace, previewBudget, registerCatalogAnalysis, replaceResource, saveWorkspace,
-  type BudgetLetterhead } from './bridge';
+  updateTitleCatalog, type BudgetLetterhead } from './bridge';
 import type { Analysis, Budget, BudgetPreview, Id, Mutate, Project, Resource, StoredWorkspace } from './model';
 import { applyResourceImport, type ImportCandidate } from './resource-import';
+import { emptyTitles, mergeTitleCatalog, type TitleCatalogAction } from './title-catalog';
 
 type Notice = { text: string; kind: 'error' | 'success' };
 
@@ -108,6 +109,16 @@ export function useWorkspace() {
     }
   }
 
+  async function updateTitles(action: TitleCatalogAction) {
+    if (!stored || busyRef.current) throw new Error('Espera a que termine la operación actual.');
+    busyRef.current = true;
+    try {
+      const receipt = await updateTitleCatalog(stored.revision, action);
+      setStored((previous) => previous ? mergeTitleCatalog(previous, receipt) : previous);
+      return receipt;
+    } finally { busyRef.current = false; }
+  }
+
   async function replaceBudgetResource(projectId: Id, budgetId: Id, sourceId: Id, destinationId: Id,
     factor: string, preview?: BudgetPreview) {
     if (!stored || busyRef.current) throw new Error('Espera a que termine la operación actual.');
@@ -164,7 +175,8 @@ export function useWorkspace() {
   }
 
   return { stored, savedProjects, dirty, busy, notice, mutate, save, reload, registerAnalysis, exportExcel,
-    recalculations, replaceBudgetResource, importBudgetResources, clearRecalculation };
+    recalculations, replaceBudgetResource, importBudgetResources, clearRecalculation,
+    titleCatalog: { entries: stored?.data.catalogs?.titles?.entries ?? emptyTitles, update: updateTitles } };
 }
 
 interface Calculation {

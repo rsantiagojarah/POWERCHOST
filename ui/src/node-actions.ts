@@ -13,6 +13,22 @@ export interface NodeActions {
   select: (id: Id) => void;
 }
 
+export function insertTitle(actions: NodeActions, name: string, parentId: Id | null): string | void {
+  if (actions.budget.status !== 'draft') return 'Selecciona una revisión en borrador.';
+  if (!name.trim()) return 'Completa la descripción del título.';
+  if (parentId && !actions.sub.nodes.some((node) => node.id === parentId && node.kind === 'title')) {
+    return 'El título superior ya no existe.';
+  }
+  const id = newId();
+  actions.editBudget((budget) => {
+    const target = budget.sub_budgets.find((sub) => sub.id === actions.sub.id);
+    if (budget.status !== 'draft' || !target || (parentId && !target.nodes.some((node) => node.id === parentId && node.kind === 'title'))) return;
+    target.nodes.push({ id, kind: 'title', code: nextCode(budget, target.nodes, parentId), name: name.trim(),
+      parent_id: parentId, unit: '', quantity: '0', analysis_id: null, measurements: [] });
+  });
+  actions.select(id);
+}
+
 export function analysisUnitKey(unit: string): string {
   return unit.trim().replace(/[A-Z]/g, (letter) => letter.toLowerCase());
 }

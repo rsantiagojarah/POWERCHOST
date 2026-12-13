@@ -17,6 +17,7 @@ export function prepareProjectCatalogs(catalogs?: ProjectCatalogs): ProjectCatal
   const locations = catalogs?.locations ?? [];
   const codes = new Set(locations.map(({ code }) => code));
   return {
+    ...catalogs,
     clients: catalogs?.clients ?? [],
     locations: catalogs?.locations_seeded ? locations : [...locations, ...officialLocations.filter(({ code }) => !codes.has(code))],
     locations_seeded: true,
