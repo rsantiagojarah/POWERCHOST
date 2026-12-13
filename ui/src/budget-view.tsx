@@ -15,6 +15,7 @@ import { moveNode, subtree } from './structure';
 import type { RecalculationSnapshot } from './workspace';
 import type { TitleCatalogService } from './title-catalog';
 import { useTitleInsertion } from './title-insertion';
+import { useNodeLevel } from './node-level-tools';
 
 interface BudgetViewProps {
   budget: Budget;
@@ -64,6 +65,7 @@ export function BudgetView({
   const actions = { budget, sub, open, edit: editSub, editBudget, select };
 
   const { addTitle, titleDialog } = useTitleInsertion(actions, selected, titleCatalog, setInsertedId);
+  const { changeLevel, levelVersion, levelTools } = useNodeLevel(actions, selected, setInsertedId);
 
   function changeSub(id: Id) {
     if (id === sub.id || !selectSub) return;
@@ -135,11 +137,13 @@ export function BudgetView({
             <button disabled={!editable || !subtitleParent} title={subtitleParent ? `Insertar dentro de ${subtitleParent.name}` : 'Selecciona un título o una partida dentro de un título.'}
               onClick={() => addTitle(true)}>＋ Subtítulo</button>
             <button disabled={!editable} onClick={() => setInsertion({ subId: sub.id, anchorId: selected?.id })}>＋ Partida</button>
+            {levelTools}
             <div className="tool-separator" />
             <button disabled={!editable || !selected} onClick={() => selected && edit(selected)}>Editar</button>
             <button disabled={!editable || !selected} onClick={() => selected && removeNode(actions, selected)}>Quitar</button>
           </aside>
           <BudgetGrid key={sub.id} nodes={sub.nodes} totals={published?.totals.nodes} issues={published?.issues} selected={selected?.id} reveal={insertedId}
+            revealVersion={levelVersion} changeLevel={editable ? changeLevel : undefined}
             currency={budget.currency} select={select} edit={edit} editQuantity={editable ? applyQuantity : undefined}
             inspectMeasures={(node) => { select(node.id); setDetails('measure'); }}
             inspectAnalysis={(node) => { select(node.id); setDetails('apu'); setInspected(node.id); }} copy={copy} paste={paste} />

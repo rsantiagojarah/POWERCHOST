@@ -15,6 +15,8 @@ interface GridProps {
   issues?: BudgetIssue[];
   selected?: Id;
   reveal?: Id;
+  revealVersion?: number;
+  changeLevel?: (inward: boolean) => boolean;
   currency: string;
   select: (id: Id) => void;
   edit: (node: BudgetNode) => void;
@@ -41,7 +43,7 @@ function scrollToRow(area: HTMLDivElement, index: number) {
 }
 
 export function BudgetGrid({
-  nodes, totals, issues, selected, reveal, currency, select, edit, editQuantity, inspectMeasures, inspectAnalysis, copy, paste,
+  nodes, totals, issues, selected, reveal, revealVersion, changeLevel, currency, select, edit, editQuantity, inspectMeasures, inspectAnalysis, copy, paste,
 }: GridProps) {
   const scrollArea = useRef<HTMLDivElement>(null);
   const revealed = useRef<Id>(undefined);
@@ -64,10 +66,11 @@ export function BudgetGrid({
 
   useEffect(() => {
     const area = scrollArea.current;
-    if (!area || !reveal || reveal !== selected || reveal === revealed.current) return;
+    const key = `${reveal}:${revealVersion ?? 0}`;
+    if (!area || !reveal || reveal !== selected || key === revealed.current) return;
     const index = rows.findIndex((row) => row.node.id === reveal);
     if (index >= 0) {
-      revealed.current = reveal;
+      revealed.current = key;
       scrollToRow(area, index);
       return;
     }
@@ -79,7 +82,7 @@ export function BudgetGrid({
       next.delete(id);
     }
     if (next.size !== collapsed.size) setCollapsed(next);
-  }, [collapsed, nodes, reveal, rows, selected]);
+  }, [collapsed, nodes, reveal, revealVersion, rows, selected]);
 
   function toggle(id: Id) {
     setCollapsed((previous) => {
@@ -97,6 +100,14 @@ export function BudgetGrid({
 
   function keyboard(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return;
+    if (event.altKey && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+      if (changeLevel) { event.preventDefault(); changeLevel(event.key === 'ArrowRight'); }
+      return;
+    }
+    if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey && changeLevel) {
+      if (changeLevel(!event.shiftKey)) event.preventDefault();
+      return;
+    }
     if ((event.ctrlKey || event.metaKey) && ['c', 'v'].includes(event.key.toLowerCase())) {
       event.preventDefault();
       if (event.key.toLowerCase() === 'c') copy();
