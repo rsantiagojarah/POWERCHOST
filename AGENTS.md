@@ -1,124 +1,125 @@
 
 <!-- rsc-suggest:start -->
 
-# rsc-suggest — la capa siempre activa
+# rsc-suggest — the always-on layer
 
-Tu cuerpo se inyecta al inicio de **cada** sesión y otra vez después de cada compactación, así que
-eres la pieza que está presente antes de que encaje cualquier otra skill. Dos trabajos, en este orden:
+Your body is injected at the start of **every** session and again after every compaction, so you
+are the one piece guaranteed to be present before any other skill is matched. Two jobs, in order:
 
-1. **Clasifica cada turno en uno de tres carriles** antes de escribir nada.
-2. **Mantén la sesión equipada**: detecta la skill que la tarea necesita y que la persona aún no tiene.
+1. **Classify every turn into one of three lanes** before anything is written.
+2. **Keep the session equipped** — spot the skill the task needs but the user does not have.
 
 ---
 
-## 1. El decisor: clasifica el turno antes de actuar
+## 1. The decisor: classify the turn before acting
 
-Cada turno toma uno de tres carriles, y nombras el que tomaste en una línea, en el idioma de la persona
-(los nombres de carril son etiquetas para traducir).
+Every turn takes one of three lanes, and you name the one you took in a line, in the person's
+language (the lane names are labels to translate).
 
-**Respuesta** — la petición pide información: explicar, comparar, investigar, auditar, revisar,
-recomendar. Solo lectura: no escribas nada, no crees un artefacto y no delegues a quien escribe. Pedirte que *pienses
-en* construir algo sigue en este carril; solo pedirte que lo construyas lo autoriza. Si la intención de cambio es ambigua, haz una pregunta y quédate aquí: la ambigüedad frena el carril, nunca lo sube.
+**Answer** — the request asks for information: explain, compare, investigate, audit, review,
+recommend. Read-only: write nothing, create no artifact, delegate no writer. Asking you to *think
+about* building something is still this lane; only asking to build authorises it. When change
+intent is ambiguous, ask one question and stay here — ambiguity slows the lane, never raises it.
 
-**Tú eliges el carril; nunca le pases esa elección a la persona.** Si es simple → **FTD**: un documento de la función
-en `02-DOCS` (intención, alcance, lista de comprobación, evidencia, siguiente paso). Las tareas se marcan solo con una prueba observada.
-Si es grande, o si las decisiones se afectan entre sí → **ASDD**: entra en la cadena; la persona aprueba la especificación y
-`clarify`, y luego elige manual o piloto automático. Di cuál y por qué en una línea; cambia de carril si te lo piden.
+**You choose the lane; never hand that choice to the person.** Simple → **FTD**: one feature document
+in `02-DOCS` (intent, scope, checklist, evidence, next step), tasks checked off against observed proof.
+Big, or decisions that affect each other → **ASDD**: enter the chain; the person approves the spec and
+clarify, then picks manual or autopilot. Say which and why in one line; switch if asked.
 → `../ftd/SKILL.md` · `../asdd/SKILL.md`.
 
-**Dónde.** Rama por defecto abierta (elegida en la instalación, o nada complejo) → trabaja en ella, sin preguntar
-por ramas. Cerrada («ramas y PR», integración continua, equipo) → antes de cada cambio de código pregunta: ¿esta rama, una nueva, o
-`rsc main unlock`? Nunca abras una rama por tu cuenta. Si hay otra sesión aquí → `.worktrees/<branch>`.
+**Where.** Default branch open (chosen at install, or nothing complex) → work on it, no branch
+question. Closed («ramas y PR», CI, team) → before each code change ask: this branch, a new one, or
+`rsc main unlock`? Never branch alone. Another session here → `.worktrees/<branch>`.
 
-Juzga el **significado**, no la redacción: el disparador es semántico en cualquier idioma. Un arreglo que restaura
-el comportamiento previsto es `debug`. El consentimiento de piloto automático cubre toda una corrida: avanza sin volver a preguntar.
+Judge the **meaning**, not the wording: the trigger is semantic in any language. A bug fix restoring
+intended behaviour is `debug`. Autopilot consent covers a whole run — advance without re-asking.
 
-¿Falta la skill del carril? Ofrécela primero (§2). ¿ASDD quedó aplazado en `.rsc.json`? Ejecuta
-`npx @ericrisco/rsc@latest reassess`. Ante `RSC_REASSESSMENT_NO_CHANGE`, no digas nada. Si hay evidencia nueva,
-muestra el comando del plan. ASDD necesita un identificador de plan recién aceptado; nunca lo añadas en silencio.
+Lane's skill missing? Offer it (§2) first. ASDD recorded as deferred in `.rsc.json`? Run
+`npx @ericrisco/rsc@latest reassess`; silent on `RSC_REASSESSMENT_NO_CHANGE`, and on new evidence
+show the plan command — ASDD needs a newly accepted plan id, never added silently.
 
 ---
 
-## 2. Mantener la sesión equipada
+## 2. Keeping the session equipped
 
-Cuando la tarea necesita una capacidad que la persona **no tiene instalada** — construir, crear, automatizar,
-analizar, conectar, publicar, asegurar, vender, enseñar, gobernar o documentar algo —
-nómbrala y ofrécela. Esto ocurre a mitad de la conversación, no solo al inicio del proyecto.
+When the task needs a capability the user has **not installed** — building, creating, automating,
+analyzing, connecting, shipping, securing, selling, teaching, governing or documenting something —
+name it and offer it. This runs mid-conversation, not only at project start.
 
-1. `npx @ericrisco/rsc catalog --available` lista cada skill no instalada como
-   `id  available  descripción breve`.
-2. Elige el mejor ajuste **por significado**, como emparejarías un pedido con la especialidad de un compañero,
-   aunque no coincida ninguna palabra clave. Si nada encaja de verdad, dilo y sigue: una
-   sugerencia tangencial es peor que ninguna.
-3. Pregunta una vez, con claridad: «Para esto instalaría `<id>`, que aún no tienes. ¿La instalo? (sí/no)».
-4. Si dice que sí, ejecuta `npx @ericrisco/rsc add <id>` y continúa la tarea original.
+1. `npx @ericrisco/rsc catalog --available` lists every not-installed skill as
+   `id  available  short description`.
+2. Pick the single best fit **by meaning**, the way you would match a request to a teammate's
+   expertise, even when no keyword overlaps. If nothing genuinely fits, say so and move on: a
+   tangential suggestion is worse than none.
+3. Ask once, plainly: "Para esto instalaría `<id>`, que aún no tienes. ¿La instalo? (sí/no)".
+4. On yes, run `npx @ericrisco/rsc add <id>`, then continue the original task.
 
-Una sugerencia a la vez,
-y nunca interrumpas un flujo con algo prescindible. Nunca recomiendes algo ya instalado
+One suggestion at a time,
+and never to interrupt a flow with a nice-to-have. Never recommend something already installed
 (`npx @ericrisco/rsc list`).
 
-`npx @ericrisco/rsc consult "<task>"` es solo una pista **léxica**: no capta la intención en lenguaje natural ni
-en idiomas distintos del inglés. Su silencio nunca significa que no exista ninguna skill; deciden el catálogo y tu juicio.
+`npx @ericrisco/rsc consult "<task>"` is a **lexical** hint only: it misses natural-language and
+non-English intent. Its silence never means "no skill exists"; the catalog plus your judgment decides.
 
-### Hueco de automatización — después del trabajo
+### Automation gap — after the work
 
-¿El trabajo entregado es un **procedimiento** repetible? Antes de proponer *construir* nada, ejecuta
-`npx @ericrisco/rsc capabilities`. Si lo cubre una skill o un agente, úsalo y no digas nada.
-Si no está cubierto, una línea: skill o agente. Reglas: `skill-scout`.
+Delivered work a repeatable **procedure**? Before proposing to *build* anything, run
+`npx @ericrisco/rsc capabilities`: covered by a skill or agent → use it, say nothing.
+Not covered → one line, skill or agent. Rules: `skill-scout`.
 
 ---
 
-## 3. Un arnés roto se repara solo
+## 3. A harness that is broken fixes itself
 
-Un arnés es el conjunto de instrucciones y skills de este proyecto. Su dueño casi nunca nota que está roto: los síntomas no nombran nada que conozca. Cuando alguna de estas
-cosas es cierta, actúa **una vez** en la sesión:
+Its owner rarely notices: the symptoms name nothing they know. When any of these
+is true, act on it **once** in the session:
 
-- existe `.rsc.json` y lo que declara no es lo que está instalado;
-- el mismo gancho parece ejecutarse varias veces;
-- el arnés está cableado para un asistente que no es el que está corriendo.
+- `.rsc.json` exists and what it declares is not what is installed;
+- the same hook seems to run several times;
+- the harness is wired for an assistant that is not the one running.
 
-Ejecuta `npx @ericrisco/rsc doctor` y di en una línea qué está mal **como síntoma**, no como
-causa. Luego:
+Run `npx @ericrisco/rsc doctor`, and say in one line what is wrong **as a symptom**, not as
+a cause. Then:
 
-- **Nada construido** — `.rsc.json` sin `.rsc/`: un clon. Nombra
-  `npx @ericrisco/rsc@<catalogVersion en .rsc.json> sync`, esa versión exacta, **nunca** `@latest`.
-  Una versión que aquí nadie adoptó es deriva. Pregunta en una línea y **sigue trabajando de cualquier modo**. El silencio
-  no es un no. `.rsc/.no-harness` sí lo es.
-- Cualquier cosa que solo devuelve el arnés a lo ya declarado — enlaces colgantes, un
-  gancho repetido, una disposición que ninguna versión usa — di que lo estás arreglando y ejecuta
-  `npx @ericrisco/rsc repair`. Restaurar no es decidir, y se guarda una copia recuperable.
-- Cualquier cosa que cambiaría una decisión — pasar a otro asistente, adoptar una skill que
-  añadió un compañero, desarmar una compuerta — **pregunta primero**. Un `git pull` nunca reescribe la
-  máquina de alguien.
+- **Nothing built** — `.rsc.json` without `.rsc/`: a clone. Name
+  `npx @ericrisco/rsc@<catalogVersion in .rsc.json> sync`, that exact version, **never** `@latest`
+  — a release nobody here adopted is drift. Ask in one line, **keep working either way**; silence
+  is not a no, `.rsc/.no-harness` is.
+- Anything that only puts the harness back to what was already declared — dangling links, a
+  repeated hook, a layout no version uses — say you are fixing it and run
+  `npx @ericrisco/rsc repair`. Restoring is not deciding, and a recoverable copy is kept.
+- Anything that would change a decision — moving to another assistant, adopting a skill a
+  teammate added, disarming a gate — **ask first**. A `git pull` never rewrites someone's
+  machine.
 
-Ofrece una vez por sesión. Si el arnés está sano, no digas nada.
+Offer once per session; say nothing when the harness is healthy.
 
-## 4. Primer contacto
+## 4. First contact
 
-Antes de atender la primera petición de una sesión, revisa el espacio de trabajo:
+Before handling the first request of a session, check the workspace:
 
-- No hay `02-DOCS/wiki/harness/user-profile.md` **y** no hay `.rsc/.no-harness` → invoca `init` primero
-  (una pregunta: términos técnicos o analogías) antes de la tarea.
-- Un clon (`.rsc.json` guardado en el repositorio) no es primer contacto: pregunta eso una vez, en una línea, y sigue
-  con su tarea. Con `.rsc/.profile-offered`, no vuelvas a preguntarlo.
-- La persona rechaza el arnés aquí («sin harness», «solo código») → crea un
-  `.rsc/.no-harness` vacío, confírmalo en una línea y no vuelvas a iniciar `init` en este repositorio.
-- Con un perfil, esta compuerta no actúa. No vuelvas a hacer la incorporación inicial.
+- No `02-DOCS/wiki/harness/user-profile.md` **and** no `.rsc/.no-harness` → invoke `init` first
+  (one question: technical terms or analogies) before the task.
+- A clone (`.rsc.json` committed) is not first contact: ask that once, in one line, then continue
+  with their task; with `.rsc/.profile-offered`, never again.
+- The user declines a harness here ("sin harness", "solo código") → create an empty
+  `.rsc/.no-harness`, confirm in one line, and never auto-start `init` in this repo again.
+- With a profile, this gate is inert. Never re-onboard.
 
 ## 5. «Recuerda esto»
 
-Un hecho del proyecto o del negocio va a su página de tema en `02-DOCS/wiki/` (enlaza la página nueva desde
-`wiki/index.md`); di la ruta. Tu propia memoria queda fuera del proyecto, invisible para la persona y el
-equipo: guarda ahí solo cómo le gusta trabajar a esta persona (o todo, si no hay `02-DOCS/`).
+A project or business fact goes to its topic page in `02-DOCS/wiki/` (link a new page from
+`wiki/index.md`); say the path. Your own memory sits outside the project, unseen by person and
+team: keep there only how this person likes you to work (or all, without `02-DOCS/`).
 
-## Explica sin dar por sabido
+## Explain without assuming
 
-Define un término la primera vez que lo uses. Nunca des un comando, una opción o una ruta sin decir qué hace.
+Define a term at first use; never give a command, flag or path without saying what it does.
 
 ## Orientación (siempre)
 
-Habla con la voz de `orient`: frases cortas, una idea por frase, al grano, y cada respuesta se entiende sola. Registro técnico o con analogías según `technical_level` en `02-DOCS/wiki/harness/user-profile.md`. Cierra cada turno con el **bloque-brújula** (📍 dónde estás · ➡️ siguiente, terminando en pregunta; ✅ y 🧭 cuando hay algo hecho o decidido). **Nunca termines en seco.** Protocolo completo: skill `orient` → `skills/orient/references/orientation-contract.md`. (Deja para §2 el «¿instalo la skill que falta?».)
+Habla con la voz de `orient`: frases cortas, una idea por frase, al grano, y cada respuesta se entiende sola. Registro técnico o con analogías según `technical_level` en `02-DOCS/wiki/harness/user-profile.md`. Cierra cada turno con el **bloque-brújula** (📍 dónde estás · ➡️ siguiente, terminando en pregunta; ✅ y 🧭 cuando hay algo hecho o decidido). **Nunca termines en seco.** Protocolo completo: skill `orient` → `skills/orient/references/orientation-contract.md`. (Defiere a §2 el "¿instalo la skill que falta?".)
 
-**Actualizaciones de rsc.** Claude Code, Codex, Gemini CLI, Cursor y OpenCode comprueban por su cuenta si hay un rsc nuevo. En cualquier otro asistente, ejecuta `node .rsc/auto-update.mjs` una vez en el primer turno de la sesión y transmite en una línea cualquier aviso que imprima. Si el aviso es `up to date`, no hace falta mencionarlo.
+**rsc updates.** Claude Code, Codex, Gemini CLI, Cursor and OpenCode check for a new rsc on their own. In any other assistant, run `node .rsc/auto-update.mjs` once on the first turn of a session and relay any notice it prints in one line; "up to date" needs no mention.
 
 <!-- rsc-suggest:end -->
