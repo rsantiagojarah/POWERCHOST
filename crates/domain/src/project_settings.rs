@@ -3,7 +3,7 @@ use std::collections::HashSet;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 
-use crate::{decimal::positive, hierarchy::index_by_id, Workspace};
+use crate::{decimal::positive, hierarchy::index_by_id, TitleCatalog, Workspace};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -12,6 +12,7 @@ pub struct ProjectCatalogs {
     pub locations: Vec<ProjectLocation>,
     pub locations_seeded: bool,
     pub currencies: Vec<ProjectCurrency>,
+    pub titles: TitleCatalog,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -72,6 +73,7 @@ impl Default for ProjectSettings {
 }
 
 pub(crate) fn validate(workspace: &Workspace) -> Result<(), String> {
+    crate::validate_title_catalog(&workspace.catalogs.titles)?;
     let clients = index_by_id(&workspace.catalogs.clients, |entry| &entry.id, "Clientes")?;
     let locations = index_by_id(
         &workspace.catalogs.locations,

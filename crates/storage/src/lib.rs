@@ -6,6 +6,7 @@ mod read;
 mod register;
 mod schema;
 mod tags;
+mod title_catalog;
 mod write;
 
 use std::{path::Path, time::Duration};
@@ -15,6 +16,7 @@ use rusqlite::{params, Connection, Row, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 
 pub use extensions::Extension;
+pub use title_catalog::TitleCatalogReceipt;
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub struct StoredWorkspace {

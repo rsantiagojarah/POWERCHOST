@@ -3,6 +3,7 @@
 mod advanced;
 mod commands;
 mod resource_import;
+mod title_catalog;
 
 use advanced::{formulas, programming};
 use commands::{
@@ -35,6 +36,7 @@ fn main() {
             load_workspace,
             save_workspace,
             register_catalog_analysis,
+            title_catalog::update_title_catalog,
             calculate_budget,
             preview_budget,
             preview_analysis,

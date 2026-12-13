@@ -113,6 +113,9 @@ pub(crate) fn preserve_legacy_data(
     if candidate.catalogs == ProjectCatalogs::default() {
         candidate.catalogs = previous.catalogs.clone();
     }
+    if candidate.catalogs.titles == Default::default() {
+        candidate.catalogs.titles = previous.catalogs.titles.clone();
+    }
     // Current forms always supply the built-in currencies, even when deleting custom entries.
     if candidate.catalogs.currencies.is_empty() {
         candidate.catalogs.currencies = previous.catalogs.currencies.clone();
