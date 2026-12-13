@@ -47,13 +47,26 @@ export function subtree(nodes: BudgetNode[], id: Id): BudgetNode[] {
   return nodes.filter((node) => selected.has(node.id));
 }
 
-export function moveNode(nodes: BudgetNode[], id: Id, direction: number) {
-  const index = nodes.findIndex((node) => node.id === id);
-  if (index < 0) return;
-  const parent = nodes[index].parent_id ?? null;
-  let neighbor = index + direction;
-  while (nodes[neighbor] && (nodes[neighbor].parent_id ?? null) !== parent) neighbor += direction;
-  if (nodes[neighbor]) [nodes[neighbor], nodes[index]] = [nodes[index], nodes[neighbor]];
+export function orderNeighbor(nodes: BudgetNode[], id: Id, direction: number): BudgetNode | undefined {
+  if (direction !== -1 && direction !== 1) return undefined;
+  const selected = nodes.find((node) => node.id === id);
+  if (!selected) return undefined;
+  const siblings = nodes.filter((node) => (node.parent_id ?? null) === (selected.parent_id ?? null));
+  return siblings[siblings.indexOf(selected) + direction];
+}
+
+export function moveNode(nodes: BudgetNode[], id: Id, direction: number): boolean {
+  const neighbor = orderNeighbor(nodes, id, direction);
+  if (!neighbor) return false;
+  const ordered = visibleTree(nodes, new Set()).map(({ node }) => node);
+  const ids = new Set(subtree(nodes, id).map((node) => node.id));
+  const block = ordered.filter((node) => ids.has(node.id));
+  const remaining = ordered.filter((node) => !ids.has(node.id));
+  const position = remaining.findIndex((node) => node.id === neighbor.id) +
+    (direction === 1 ? subtree(remaining, neighbor.id).length : 0);
+  const result = [...remaining.slice(0, position), ...block, ...remaining.slice(position)];
+  for (let index = 0; index < result.length; index++) nodes[index] = result[index];
+  return true;
 }
 
 export function duplicateAnalysis(analysis: Analysis, name = analysis.name): Analysis {

@@ -11,7 +11,7 @@ import { MeasurementEditor } from './measurement-editor';
 import { amount, type Budget, type BudgetIssue, type BudgetNode, type BudgetPreview, type BudgetTotals, type EditBudget,
   type Id, type Resource, type SubBudget } from './model';
 import { insertAnalysisItem, nodeEditor, pasteNodes, removeNode, type EditSubBudget } from './node-actions';
-import { moveNode, subtree } from './structure';
+import { subtree } from './structure';
 import type { RecalculationSnapshot } from './workspace';
 import type { TitleCatalogService } from './title-catalog';
 import { useTitleInsertion } from './title-insertion';
@@ -65,7 +65,7 @@ export function BudgetView({
   const actions = { budget, sub, open, edit: editSub, editBudget, select };
 
   const { addTitle, titleDialog } = useTitleInsertion(actions, selected, titleCatalog, setInsertedId);
-  const { changeLevel, levelVersion, levelTools } = useNodeLevel(actions, selected, setInsertedId);
+  const { changeLevel, changeOrder, canUp, canDown, levelVersion, levelTools } = useNodeLevel(actions, selected, setInsertedId);
 
   function changeSub(id: Id) {
     if (id === sub.id || !selectSub) return;
@@ -77,10 +77,6 @@ export function BudgetView({
 
   function edit(node: BudgetNode) {
     if (editable) nodeEditor(actions, budget.analyses, selected, node);
-  }
-
-  function order(direction: number) {
-    if (selected && editable) editSub((current) => moveNode(current.nodes, selected.id, direction));
   }
 
   function copy() {
@@ -143,13 +139,13 @@ export function BudgetView({
             <button disabled={!editable || !selected} onClick={() => selected && removeNode(actions, selected)}>Quitar</button>
           </aside>
           <BudgetGrid key={sub.id} nodes={sub.nodes} totals={published?.totals.nodes} issues={published?.issues} selected={selected?.id} reveal={insertedId}
-            revealVersion={levelVersion} changeLevel={editable ? changeLevel : undefined}
+            revealVersion={levelVersion} changeLevel={editable ? changeLevel : undefined} changeOrder={editable ? changeOrder : undefined}
             currency={budget.currency} select={select} edit={edit} editQuantity={editable ? applyQuantity : undefined}
             inspectMeasures={(node) => { select(node.id); setDetails('measure'); }}
             inspectAnalysis={(node) => { select(node.id); setDetails('apu'); setInspected(node.id); }} copy={copy} paste={paste} />
           <aside className="row-tools" aria-label="Acciones con filas">
-            <button disabled={!editable || !selected} onClick={() => order(-1)}>↑ Subir</button>
-            <button disabled={!editable || !selected} onClick={() => order(1)}>↓ Bajar</button>
+            <button disabled={!canUp} title="Alt+Arriba" aria-keyshortcuts="Alt+ArrowUp" onClick={() => changeOrder(-1)}>↑ Subir</button>
+            <button disabled={!canDown} title="Alt+Abajo" aria-keyshortcuts="Alt+ArrowDown" onClick={() => changeOrder(1)}>↓ Bajar</button>
             <div className="tool-separator" />
             <button disabled={!selected} onClick={copy}>Copiar</button>
             <button disabled={!canPaste} onClick={paste}>Pegar</button>

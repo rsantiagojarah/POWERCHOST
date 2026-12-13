@@ -17,6 +17,7 @@ interface GridProps {
   reveal?: Id;
   revealVersion?: number;
   changeLevel?: (inward: boolean) => boolean;
+  changeOrder?: (direction: number) => boolean;
   currency: string;
   select: (id: Id) => void;
   edit: (node: BudgetNode) => void;
@@ -43,7 +44,7 @@ function scrollToRow(area: HTMLDivElement, index: number) {
 }
 
 export function BudgetGrid({
-  nodes, totals, issues, selected, reveal, revealVersion, changeLevel, currency, select, edit, editQuantity, inspectMeasures, inspectAnalysis, copy, paste,
+  nodes, totals, issues, selected, reveal, revealVersion, changeLevel, changeOrder, currency, select, edit, editQuantity, inspectMeasures, inspectAnalysis, copy, paste,
 }: GridProps) {
   const scrollArea = useRef<HTMLDivElement>(null);
   const revealed = useRef<Id>(undefined);
@@ -100,6 +101,10 @@ export function BudgetGrid({
 
   function keyboard(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return;
+    if (event.altKey && ['ArrowUp', 'ArrowDown'].includes(event.key)) {
+      if (changeOrder) { event.preventDefault(); changeOrder(event.key === 'ArrowUp' ? -1 : 1); }
+      return;
+    }
     if (event.altKey && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
       if (changeLevel) { event.preventDefault(); changeLevel(event.key === 'ArrowRight'); }
       return;

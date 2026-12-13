@@ -1,5 +1,12 @@
 import type { Budget, BudgetNode, Id } from './model';
-import { subtree, visibleTree } from './structure';
+import { moveNode, subtree, visibleTree } from './structure';
+
+export function moveNodeOrder(budget: Budget, subId: Id, id: Id, direction: number): boolean {
+  const sub = budget.sub_budgets.find((entry) => entry.id === subId);
+  if (budget.status !== 'draft' || !sub || !moveNode(sub.nodes, id, direction)) return false;
+  sub.nodes = numberNodes(budget, subId, sub.nodes);
+  return true;
+}
 
 export function levelDestination(nodes: BudgetNode[], id: Id, inward: boolean): Id | null | undefined {
   const selected = nodes.find((node) => node.id === id);
@@ -27,11 +34,16 @@ export function changeNodeLevel(budget: Budget, subId: Id, id: Id, inward: boole
   const anchor = inward ? destination! : selected.parent_id!;
   const position = remaining.findIndex((node) => node.id === anchor) + subtree(remaining, anchor).length;
   remaining.splice(position, 0, ...block);
+  sub.nodes = numberNodes(budget, subId, remaining);
+  return true;
+}
+
+function numberNodes(budget: Budget, subId: Id, nodes: BudgetNode[]): BudgetNode[] {
   const reserved = new Set(budget.consecutive_items ? budget.sub_budgets.filter((entry) => entry.id !== subId)
     .flatMap(({ nodes }) => nodes.filter((node) => !node.parent_id).map((node) => node.code.toLowerCase())) : []);
   const sequences = new Map<Id | null, bigint>();
   const codes = new Map<Id, string>();
-  sub.nodes = remaining.map((node) => {
+  return nodes.map((node) => {
     const parent = node.parent_id ?? null;
     let number = sequences.get(parent) ?? 1n;
     const suffix = () => String(number).padStart(2, '0');
@@ -41,5 +53,4 @@ export function changeNodeLevel(budget: Budget, subId: Id, id: Id, inward: boole
     codes.set(node.id, code);
     return { ...node, code };
   });
-  return true;
 }
