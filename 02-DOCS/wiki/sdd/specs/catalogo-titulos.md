@@ -4,7 +4,7 @@ title: Catálogo común de títulos y subtítulos
 description: Biblioteca reutilizable con inserción independiente y creación manual.
 timestamp: 2026-12-12
 branch: main
-status: approved-in-autopilot
+status: implemented
 ---
 
 # Catálogo común de títulos y subtítulos
