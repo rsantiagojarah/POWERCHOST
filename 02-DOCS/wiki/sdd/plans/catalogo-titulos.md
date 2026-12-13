@@ -88,4 +88,7 @@ Previsión de riesgo calculada con rsc para dominio, almacenamiento, comando y b
 5. Escritura simultánea: revisión esperada y transacción; error visible y borrador intacto.
 
 ## Entrega y reversión
+
+Correctivo técnico de T004: el control de dependencias detectó tres avisos previos de serde_json 1.0.154. Se actualiza esa dependencia a 1.0.157, versión correctiva indicada por RustSec, sin cambiar interfaces ni funcionalidades. Cargo también reajusta la referencia de cssparser-macros a syn 2.0.119, compatible con su requisito >=2,<4; no cambia la versión de otro paquete. El control fue rojo antes de la actualización; se repite junto con todas las pruebas Rust y el ejecutable. No cambia el alcance del catálogo.
+
 La entrega autorizada es local: ejecutable actualizado y abierto tras cierre seguro de la aplicación. No se publica ni hace push sin petición. Se conservan los cambios previos del espacio de trabajo. No se altera el esquema de tablas. Para revertir, conservar la base y el ejecutable anteriores al reemplazo; los títulos insertados son copias normales y los presupuestos existentes no se migran.
