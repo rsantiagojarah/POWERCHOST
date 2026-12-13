@@ -1,5 +1,7 @@
 # Documentación de PowerChost
 
+- [Catálogo común de títulos y subtítulos](sdd/specs/catalogo-titulos.md)
+- [Punto de continuación del catálogo de títulos](sdd/sessions/2026-12-12-catalogo-titulos.md)
 - [Selección inmediata del presupuesto](ftd/seleccion-presupuesto-inmediata.md)
 - [Insertar subtítulos en el presupuesto](ftd/insertar-subtitulos.md)
 - [Herramientas del APU a la izquierda](ftd/herramientas-apu-izquierda.md)
