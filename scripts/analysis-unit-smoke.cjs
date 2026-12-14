@@ -113,6 +113,7 @@ function expectedBudget(baseline, analysisUnit, linkedUnit) {
 
 async function stageAnalysisUnitEdit(page, projectName) {
   await button(page, 'Principal').click();
+  await button(page, projectName).click();
   await button(page, `Abrir presupuesto de ${projectName}`).click();
   const baseline = await readBudget(page, projectName);
   await editSharedUnit(page, 'm²', 'M3', true);

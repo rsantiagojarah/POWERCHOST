@@ -44,10 +44,10 @@
 .principal-screen .main-content { padding: 16px 20px 12px; }
 .principal-screen .panel { border-radius: 10px 10px 0 0; overflow: hidden; }
 .principal-screen .panel-title { min-height: 30px; padding: 5px 11px; background: #33373e; color: #f0f1f4; }
-.principal-screen .works-panel > .panel-title { min-height: 37px; background: #363a42; color: #fff; }
-.principal-screen .works-panel > .panel-title h2 { font-size: 18px; font-weight: 600; }
-.principal-screen .works-panel > .panel-title > span { margin-left: auto; color: #d2d8e1; font-size: 12px; }
-.principal-screen .sub-budgets-panel > .panel-title h2 { font-size: 16px; }
+.principal-screen .works-panel .browser-main > .panel-title { min-height: 37px; background: #363a42; color: #fff; }
+.principal-screen .works-panel .browser-main > .panel-title h2 { font-size: 18px; font-weight: 600; }
+.principal-screen .works-panel .browser-main > .panel-title > span { margin-left: auto; color: #d2d8e1; font-size: 12px; }
+.principal-screen .sub-budgets-panel .panel-title h2 { font-size: 16px; }
 .principal-screen .project-folders > .panel-title { min-height: 27px; }
 .principal-screen .view-tools { padding: 3px 7px; gap: 4px; background: #22262c; }
 .principal-screen .view-tools button, .app-shell .title-actions button, .principal-screen .project-side-tools button {
@@ -81,5 +81,5 @@
   .app-shell .titlebar { padding: 5px 16px; }
   .app-shell .work-title { font-size: 11px; }
   .principal-screen .main-content { padding: 10px 12px; }
-  .principal-screen .work-browser { grid-template-rows: minmax(220px, 1.6fr) minmax(165px, 1fr); }
+  .principal-screen .work-browser { grid-template-rows: minmax(240px, 1.8fr) minmax(150px, 1fr); }
 }

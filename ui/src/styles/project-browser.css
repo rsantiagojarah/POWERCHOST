@@ -1,7 +1,7 @@
 .work-browser {
   display: grid;
   grid-template-columns: clamp(180px, 17vw, 280px) minmax(0, 1fr);
-  grid-template-rows: minmax(220px, 1.8fr) minmax(165px, 1fr);
+  grid-template-rows: minmax(240px, 2.1fr) minmax(150px, 1fr);
   gap: 18px 20px;
   height: 100%;
   min-height: 420px;
@@ -30,19 +30,21 @@
 .project-search { display: flex; align-items: center; gap: 7px; margin-left: auto; color: var(--muted); }
 .project-search input { width: 210px; min-width: 90px; }
 .tool-symbol { font-size: 17px; line-height: 1; color: #8bc39c; vertical-align: -1px; }
-.project-list-area { display: grid; grid-template-columns: minmax(0, 1fr) 110px; flex: 1; min-height: 0; }
-.project-side-tools { display: flex; flex-direction: column; align-self: start; gap: 5px; padding: 12px 6px; border-left: 1px solid var(--border); background: #252a33; }
+.browser-section { display: grid; grid-template-columns: minmax(0, 1fr) 110px; min-height: 0; min-width: 0; }
+.browser-main { height: 100%; }
+.project-side-tools { display: flex; flex-direction: column; align-self: start; gap: 5px; margin-top: 69px; padding: 10px 6px; border: 1px solid var(--border); border-left: 0; border-radius: 0 13px 13px 0; background: #252a33; }
 .project-side-tools button { text-align: left; white-space: normal; }
 .projects-grid { table-layout: fixed; }
 .projects-grid .project-code { width: 62px; }
 .projects-grid .project-client { width: 16%; }
 .projects-grid .project-amount { width: 155px; }
-.projects-grid .project-open { width: 59px; }
 .projects-grid td { overflow: hidden; text-overflow: ellipsis; }
 .project-name { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .document-symbol { display: inline-block; width: 10px; height: 13px; margin-right: 7px; border: 1px solid currentColor; background: transparent; opacity: .65; vertical-align: -2px; }
 .project-costs { display: flex; flex: 0 0 auto; align-items: start; justify-content: space-between; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--border); background: #22262c; }
-.project-costs > span { min-width: 0; color: var(--muted); font-size: 12px; }
+.project-revision-context { flex: 1; min-width: 0; }
+.project-revision-context > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); font-size: 12px; }
+.project-costs .revision-tools { padding: 0 0 5px; border: 0; background: transparent; }
 .project-costs dl { flex: 0 0 250px; margin: 0; }
 .project-costs dl > div { display: flex; justify-content: space-between; gap: 24px; min-height: 21px; }
 .project-costs dt { color: var(--muted); }
@@ -50,12 +52,19 @@
 .project-costs dl > div:last-child { border-top: 1px solid var(--border); margin-top: 3px; padding-top: 3px; font-weight: 600; }
 .revision-tools label { display: flex; align-items: center; gap: 5px; flex: 1 1 185px; min-width: 0; color: var(--muted); }
 .revision-tools select { flex: 1 1 auto; min-width: 0; }
+.sub-budgets-grid { table-layout: fixed; }
+.sub-budgets-grid .sub-code { width: 60px; }
+.sub-budgets-grid .sub-amount { width: 140px; }
+.sub-budgets-grid td { overflow: hidden; text-overflow: ellipsis; }
+.sub-budget-name { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 1100px) {
   .work-browser { gap: 12px; grid-template-columns: 180px minmax(0, 1fr); }
-  .project-list-area { grid-template-columns: minmax(0, 1fr) 90px; }
+  .browser-section { grid-template-columns: minmax(0, 1fr) 90px; }
   .project-search input { width: 150px; }
   .projects-grid .project-client { width: 85px; }
   .projects-grid .project-amount { width: 135px; }
   .project-costs { padding: 6px 9px; }
   .project-costs dl { flex-basis: 220px; }
+  .sub-budgets-grid .sub-code { width: 48px; }
+  .sub-budgets-grid .sub-amount { width: 120px; }
 }

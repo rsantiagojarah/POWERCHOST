@@ -66,6 +66,7 @@ async function seed(page) {
 
 async function enterWork(page, name) {
   await button(page, 'Principal').click();
+  await button(page, name).click();
   await button(page, `Abrir presupuesto de ${name}`).click();
 }
 
