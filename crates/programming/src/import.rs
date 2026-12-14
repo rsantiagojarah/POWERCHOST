@@ -139,6 +139,38 @@ fn schedule_task(expected: &ExpectedTask, task: ImportedTask) -> Result<Schedule
     })
 }
 
+/// Checks a stored schedule against its original item set, even when that basis is now stale.
+pub fn validate_schedule(schedule: &Schedule, expected_ids: &[String]) -> Result<(), String> {
+    let expected: HashSet<_> = expected_ids.iter().map(String::as_str).collect();
+    if expected.is_empty() || expected.len() != expected_ids.len() || expected.contains("") {
+        return Err("La base de programación necesita partidas con identificadores únicos.".into());
+    }
+    let mut seen = HashSet::new();
+    for task in &schedule.tasks {
+        if !expected.contains(task.node_id.as_str()) || !seen.insert(task.node_id.as_str()) {
+            return Err("La programación contiene partidas ajenas o duplicadas.".into());
+        }
+        schedule_task(
+            &ExpectedTask {
+                marker: String::new(),
+                node_id: task.node_id.clone(),
+                code: task.node_id.clone(),
+            },
+            ImportedTask {
+                marker: String::new(),
+                start: task.start.clone(),
+                finish: task.finish.clone(),
+                duration_minutes: task.duration_minutes,
+                days: task.days.clone(),
+            },
+        )?;
+    }
+    if seen.len() != expected.len() {
+        return Err("La programación no incluye todas las partidas de su base guardada.".into());
+    }
+    Ok(())
+}
+
 fn iso_date(value: &str) -> Option<NaiveDate> {
     if value.len() != 10 {
         return None;

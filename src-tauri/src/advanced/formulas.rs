@@ -16,6 +16,17 @@ pub struct FormulaEntry {
     definition: FormulaDefinition,
 }
 
+pub(crate) fn validate_entries(entries: &[FormulaEntry]) -> Result<(), String> {
+    let mut ids = HashSet::new();
+    if entries
+        .iter()
+        .any(|entry| entry.id.trim().is_empty() || !ids.insert(&entry.id))
+    {
+        return Err("Cada fórmula debe tener un identificador único.".into());
+    }
+    Ok(())
+}
+
 #[derive(Default, Serialize)]
 pub struct Formulas {
     version: u64,
@@ -68,13 +79,7 @@ pub async fn save_formula_definitions(
 ) -> Result<Formulas, String> {
     let database = state.database.clone();
     background(move || {
-        let mut ids = HashSet::new();
-        if entries
-            .iter()
-            .any(|entry| entry.id.trim().is_empty() || !ids.insert(&entry.id))
-        {
-            return Err("Cada fórmula debe tener un identificador único.".into());
-        }
+        validate_entries(&entries)?;
         let version = Store::open(database)?.save_extension(
             &budget_id,
             FEATURE,

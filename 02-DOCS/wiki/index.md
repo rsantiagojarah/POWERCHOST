@@ -1,5 +1,6 @@
 # Documentación de PowerChost
 
+- [Importar y exportar obras PowerChost desde Principal](ftd/principal-importar-exportar.md)
 - [Copiar, cortar, pegar y ordenar desde Principal](ftd/principal-copiar-pegar-ordenar.md)
 - [Hooks de memoria dentro de su límite](ftd/hooks-memoria-rapidos.md)
 - [Selección inmediata de insumos del APU](ftd/seleccion-apu-inmediata.md)

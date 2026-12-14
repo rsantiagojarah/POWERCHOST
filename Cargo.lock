@@ -2670,10 +2670,13 @@ dependencies = [
  "powerchost-programming",
  "powerchost-reports",
  "powerchost-storage",
+ "rust_decimal",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
+ "tempfile",
  "uuid",
 ]
 
@@ -2739,6 +2742,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+ "uuid",
 ]
 
 [[package]]

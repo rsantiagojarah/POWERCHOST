@@ -2,6 +2,7 @@ mod catalog;
 mod closed;
 mod extensions;
 mod project_data;
+mod project_exchange;
 mod read;
 mod register;
 mod schema;
@@ -16,6 +17,7 @@ use rusqlite::{params, Connection, Row, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 
 pub use extensions::Extension;
+pub use project_exchange::{ArchiveExtension, ProjectArchive};
 pub use title_catalog::TitleCatalogReceipt;
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]

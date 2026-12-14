@@ -3,6 +3,7 @@ import { describeError, exportBudget, loadWorkspace, previewBudget, registerCata
   updateTitleCatalog, type BudgetLetterhead } from './bridge';
 import type { Analysis, Budget, BudgetPreview, Id, Mutate, Project, Resource, StoredWorkspace } from './model';
 import { applyResourceImport, type ImportCandidate } from './resource-import';
+import { importProject, exportProject } from './project-exchange';
 import { emptyTitles, mergeTitleCatalog, type TitleCatalogAction } from './title-catalog';
 
 type Notice = { text: string; kind: 'error' | 'success' };
@@ -174,8 +175,27 @@ export function useWorkspace() {
     );
   }
 
+  function importFile(folder: Id, select: (id: Id) => void) {
+    if (!stored || dirty) return;
+    void run('Importando obra…', async () => {
+      const result = await importProject(stored.revision, folder);
+      if (!result) return undefined;
+      setSavedProjects(result.stored.data.projects);
+      setStored(result.stored);
+      setDirty(false);
+      select(result.project_id);
+      return 'Obra importada y guardada en la base actual.';
+    });
+  }
+
+  function exportFile(project: Project) {
+    if (!stored || dirty) return;
+    void run('Exportando obra…', async () =>
+      await exportProject(stored.revision, project) ? 'Obra exportada en formato PowerChost.' : undefined);
+  }
+
   return { stored, savedProjects, dirty, busy, notice, mutate, save, reload, registerAnalysis, exportExcel,
-    recalculations, replaceBudgetResource, importBudgetResources, clearRecalculation,
+    recalculations, replaceBudgetResource, importBudgetResources, clearRecalculation, importFile, exportFile,
     titleCatalog: { entries: stored?.data.catalogs?.titles?.entries ?? emptyTitles, update: updateTitles } };
 }
 

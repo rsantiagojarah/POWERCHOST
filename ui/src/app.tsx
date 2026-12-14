@@ -10,6 +10,7 @@ import { amount, type EditBudget, type Id, type Project } from './model';
 import type { EditSubBudget } from './node-actions';
 import { applyProjectForm, projectEditor, type ProjectActions, type Selection } from './project-actions';
 import { ProjectForm } from './project-form';
+import { ProjectExchangeTools } from './project-exchange';
 import { prepareProjectCatalogs, protectedProjectReferences } from './project-catalog-data';
 import { ProjectNavigation, WorkBrowser } from './project-view';
 import { useBrowserClipboard } from './project-transfer-tools';
@@ -78,7 +79,6 @@ export function App() {
       },
     });
   }
-
   function show(next: WorkPage) {
     if (page !== next) discardFormula(() => setPage(next));
   }
@@ -90,11 +90,9 @@ export function App() {
       else if (project?.folder_id !== id) setSelection({ project: data?.projects.find(({ folder_id }) => folder_id === id)?.id });
     });
   }
-
   function revealFolder(id: Id) {
     if (activeFolder) discardFormula(() => setFolder(id));
   }
-
   function select(value: Selection) {
     discardFormula(() => {
       if (activeFolder && value.project !== project?.id) {
@@ -173,12 +171,14 @@ export function App() {
           <button disabled={!actions || Boolean(workspace.busy) || formulaPending} onClick={() => actions && projectEditor(actions)}>Nueva obra</button>
           <button disabled={Boolean(workspace.busy)} onClick={reload}>Volver a abrir</button>
           <button title="Ctrl+S" disabled={!workspace.dirty || Boolean(workspace.busy)} className="primary" onClick={workspace.save}>Guardar</button>
-          <button disabled={!budget || !totals || provisional || hasPendingUnits || Boolean(recalculation) || Boolean(workspace.busy)}
+          {page === 'works' && <ProjectExchangeTools project={project} dirty={workspace.dirty || formulaPending} disabled={!actions || Boolean(workspace.busy)}
+            importFile={() => workspace.importFile(activeFolder, (id) => select({ project: id }))} exportFile={() => project && workspace.exportFile(project)} />}
+          {page !== 'works' && <button disabled={!budget || !totals || provisional || hasPendingUnits || Boolean(recalculation) || Boolean(workspace.busy)}
             title={recalculation ? recalculateMessage : hasPendingUnits ? 'Usa Recalcular todo para actualizar las unidades antes de exportar.' :
               provisional ? pendingData : undefined}
             onClick={() => budget && workspace.exportExcel(budget, project?.settings ? {
               letterhead_left: project.settings.letterhead_left, letterhead_right: project.settings.letterhead_right,
-            } : undefined)}>Exportar Excel</button>
+            } : undefined)}>Exportar Excel</button>}
       </>} />
       <div className="work-area">
         <WorkTabs page={page} disabled={!actions || Boolean(workspace.busy)} show={show} />

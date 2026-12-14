@@ -2,6 +2,8 @@ mod export;
 mod import;
 mod project_bridge;
 
+pub use import::validate_schedule;
+
 use powerchost_domain::{Budget, BudgetTotals};
 use project_bridge::Bridge;
 use serde::{Deserialize, Serialize};

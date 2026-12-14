@@ -2,6 +2,7 @@
 
 mod advanced;
 mod commands;
+mod project_exchange;
 mod resource_import;
 mod title_catalog;
 
@@ -43,6 +44,9 @@ fn main() {
             replace_resource,
             preview_resource_usage,
             export_budget,
+            project_exchange::export_project_archive,
+            project_exchange::import_project_archive,
+            project_exchange::select_project_archive,
             resource_import::select_resource_import,
             programming::export_project_schedule,
             programming::import_project_schedule,
