@@ -1,7 +1,7 @@
 ---
 author: Ronald Jara
 branch: main
-status: in-progress
+status: done
 ---
 # Importar y exportar obras PowerChost desde Principal
 
@@ -21,7 +21,7 @@ Se asignan identidades nuevas a obra y revisiones; las identidades internas de c
 - [x] AC3: Fórmulas y programación guardadas mantienen su ámbito al importar; datos de módulos inválidos se rechazan y los vínculos externos de Project se reinician.
 - [x] AC4: Archivos truncados, excesivos, de versión desconocida y fallos de escritura no alteran datos ni archivos anteriores. Cancelación y cambios sin guardar respetan el trabajo actual.
 - [x] AC5: Botones solo en Principal, selección/carpeta correcta, importación/exportación real y reapertura en bases aisladas; tipos/build, Rust y revisión independiente.
-- [ ] AC6: Actualizar y abrir la aplicación tras cierre seguro, preservando la base del usuario.
+- [x] AC6: Actualizar y abrir la aplicación tras cierre seguro, preservando la base del usuario.
 
 ## Evidencia
 Clarify, 2026-12-14: se revisaron AC1/AC3 ante el aviso de evidencia repetida. No hay una decisión de producto pendiente ni se reduce el criterio. La demostración anterior omitía variantes de los mismos requisitos: referencias internas y externas presentes/ausentes, y coherencia de base y cronograma incluso cuando están obsoletos. Se amplían los ejemplos negativos y controles válidos. Se conserva la referencia externa si obra/APU existen en destino; la interna se reasigna. Jornada de programación positiva y hasta 24 horas, cantidades no negativas y rendimiento positivo para metrado mayor que cero, como exige la exportación Project existente. Un metrado cero sin APU y su hito son válidos.
@@ -34,7 +34,7 @@ Revisión: tres rondas ordinarias de riesgo tier1. R1 dos hallazgos, R2 tres y R
 
 Estado final comprobado: batería Rust completa verde antes de la corrección decimal focal; después, las 14 pruebas de la aplicación pasan con el parser exacto. Almacenamiento tiene 32 pruebas verdes. Compilación debug, formato Rust y 228 archivos bajo 250 líneas pasan. El guion `node scripts/project-exchange-smoke.cjs` usa selectores simulados, archivos y SQLite reales: exportación seleccionada, cancelación, archivos inválidos y conflictos sin cambios, importación repetida en carpeta seleccionada, fórmulas, revisiones cerradas, selección, bloqueo por cambios pendientes y reapertura. Última ejecución verde: `.rsc/qa/project-exchange-lENc8i`. Regresiones de Principal y transferencias también verdes: `.rsc/qa/principal-distribucion-iVDjMm` y `.rsc/qa/project-transfers-FCHIZy`.
 
-Entrega de producción pendiente: el proceso 12216 seguía abierto al terminar las comprobaciones. Se pidió una vez guardar/cerrar; no llegó respuesta ni se observó cierre. No se reemplazó el ejecutable, no se abrió debug sobre la base real y no se modificó la base del usuario.
+Entrega de producción, 2026-12-14: el usuario confirmó que guardó y cerró y se comprobó que no quedaba proceso PowerChost. Respaldo consistente de SQLite y copia del ejecutable anterior en `.rsc/qa/principal-intercambio-entrega-20261214-130814`, comprobado con quick_check=ok (2 obras, 3 revisiones y 11 insumos). `npm run build:app` terminó correctamente, incluidos tipos y compilación UI. Se abrió producción maximizada, PID 16240, título PowerChost, ventana y Responding=true. SHA256 del ejecutable actualizado: `57F4AD3361DAE32FA654AF1F5C6D96F9DF2BB5A5C5EB53EA0206B6BF44E9C6D1`. Tras abrir, quick_check=ok y el resumen criptográfico de todo el volcado SQL coincide con el respaldo: datos guardados intactos. No se abrió debug sobre la base real.
 
 ## Siguiente
-Cuando se observe el cierre o el usuario confirme que guardó y cerró: respaldar ejecutable y SQLite mediante copia consistente, ejecutar `npm run build:app` para generar el ejecutable con la interfaz embebida, abrir producción y comprobar que responde. Marcar AC6 y estado done solo tras esa entrega. No repetir las pruebas verdes sin un cambio o fallo nuevo.
+Entrega local completada sobre el commit de código `2e3501e`. El usuario puede utilizar Importar y Exportar desde Principal. Sin push solicitado. Los cambios preexistentes de `.rsc.json` y `AGENTS.md` siguen fuera de esta entrega.
