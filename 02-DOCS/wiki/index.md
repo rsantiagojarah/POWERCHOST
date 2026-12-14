@@ -1,5 +1,6 @@
 # Documentación de PowerChost
 
+- [Hooks de memoria dentro de su límite](ftd/hooks-memoria-rapidos.md)
 - [Selección inmediata de insumos del APU](ftd/seleccion-apu-inmediata.md)
 - [Causas y decisiones de depuración](sdd/decisions.md)
 - [Distribución de Principal y sus opciones](ftd/principal-distribucion-opciones.md)
