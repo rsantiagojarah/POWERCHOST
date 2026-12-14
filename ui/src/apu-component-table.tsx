@@ -48,6 +48,13 @@ export function ApuComponentTable({ analysis, budget, resources, totals, issues,
     } else setLocalSelection({ budget: budget.id, analysis: analysis.id, component: id });
   }
 
+  function selectRow(id: string, target: EventTarget | null) {
+    selectComponent(id);
+    if (!(target instanceof Element) || !target.closest('button, input, select, textarea, a, [contenteditable]')) {
+      scroll.current?.focus({ preventScroll: true });
+    }
+  }
+
   function keyboard(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || !analysis.components.length) return;
     const current = analysis.components.findIndex(({ id }) => id === selected);
@@ -95,12 +102,9 @@ export function ApuComponentTable({ analysis, budget, resources, totals, issues,
           );
           return (
             <tr key={component.id} className={selected === component.id ? 'selected' : undefined} aria-selected={selected === component.id}
-              onFocusCapture={() => selectComponent(component.id)} onClick={(event) => {
-                selectComponent(component.id);
-                if (!(event.target instanceof Element) || !event.target.closest('button, input, select, textarea')) {
-                  scroll.current?.focus({ preventScroll: true });
-                }
-              }}>
+              onFocusCapture={() => selectComponent(component.id)} onPointerDown={(event) => {
+                if (event.button === 0 && event.pointerType === 'mouse') selectRow(component.id, event.target);
+              }} onClick={(event) => selectRow(component.id, event.target)}>
               <td className="code" title={resource && `${resource.code} · ${resourceKinds[resource.kind]}`}>{resource?.code ?? '—'}</td>
               <td title={name}>{name}</td><td title={percent ? '%MO' : resource?.unit}>{percent ? '%MO' : resource?.unit ?? '—'}</td>
               <td className="numeric">{crew ? factor('Cuadrilla') : '—'}</td>

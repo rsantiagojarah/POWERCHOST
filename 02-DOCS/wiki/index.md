@@ -1,5 +1,7 @@
 # Documentación de PowerChost
 
+- [Selección inmediata de insumos del APU](ftd/seleccion-apu-inmediata.md)
+- [Causas y decisiones de depuración](sdd/decisions.md)
 - [Distribución de Principal y sus opciones](ftd/principal-distribucion-opciones.md)
 - [Commit de los avances hasta la fecha](ftd/commit-avances-2026-12-12.md)
 - [Catálogo común de títulos y subtítulos](sdd/specs/catalogo-titulos.md)
