@@ -2,10 +2,12 @@ import type { Budget, Id, Project, Resource, SubBudget } from './model';
 import { subBudgetEditor, type ProjectActions } from './project-actions';
 import { SubBudgetAmounts } from './sub-budget-costs';
 import type { RecalculationSnapshot } from './workspace';
+import { SubTransferTools, type BrowserClipboardState } from './project-transfer-tools';
 
-export function ProjectSubBudgets({ actions, active, budget, sub, resources, recalculation, showBudget }: {
+export function ProjectSubBudgets({ actions, active, budget, sub, resources, recalculation, showBudget, clipboard }: {
   actions: ProjectActions; active?: Project; budget?: Budget; sub?: SubBudget; resources: Resource[];
   recalculation?: RecalculationSnapshot; showBudget: () => void;
+  clipboard: BrowserClipboardState;
 }) {
   function selectSub(id: Id) {
     if (active && budget && id !== sub?.id) actions.select({ project: active.id, budget: budget.id, sub: id });
@@ -41,6 +43,8 @@ export function ProjectSubBudgets({ actions, active, budget, sub, resources, rec
       </div>
     </div>
     <aside className="project-side-tools sub-budget-side-tools" aria-label="Acciones del subpresupuesto seleccionado">
+      <SubTransferTools actions={actions} active={active} budget={budget} sub={sub} clipboard={clipboard} />
+      <hr />
       <button disabled={!active || !budget || !sub} aria-label={sub ? `Abrir subpresupuesto ${sub.name}` : 'Abrir subpresupuesto'}
         onClick={() => sub && openSub(sub.id)}>Abrir presupuesto</button>
     </aside>

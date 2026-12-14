@@ -39,11 +39,13 @@ async function verifyWorkCopy(page, originalName) {
     original.budgets[0].analyses.map((analysis) => analysis.code));
 
   await button(page, `Copiar obra ${originalName}`).click();
-  const copyDialog = page.getByRole('dialog', { name: 'Copiar obra' });
+  await button(page, destination).click();
+  await button(page, 'Pegar obra').click();
+  await button(page.getByRole('toolbar', { name: 'Herramientas de proyectos' }), 'Editar datos').click();
+  const copyDialog = page.getByRole('dialog', { name: 'Editar obra' });
   const copyName = 'Copia funcional de la obra';
   await copyDialog.getByLabel('Nombre de la obra', { exact: true }).fill(copyName);
-  await copyDialog.getByLabel('Carpeta de destino', { exact: true }).selectOption({ label: destination });
-  await button(copyDialog, 'Copiar').click();
+  await button(copyDialog, 'Aplicar').click();
   const after = await save(page);
   const copy = after.projects.find((project) => project.name === copyName);
   assert.equal(copy.budgets.length, 2);
@@ -77,6 +79,8 @@ async function verifyWorkCopy(page, originalName) {
   assert.deepEqual(edited.projects.find((project) => project.id === original.id), original);
   const editedCopy = edited.projects.find((project) => project.id === copy.id);
   assert.deepEqual(editedCopy.budgets[1].prices, copy.budgets[1].prices);
+  await button(page, 'Principal').click();
+  await button(page, 'Todas las carpetas').click();
 }
 
 module.exports = { verifyWorkCopy };

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { amount, type Budget, type BudgetTotals, type Id, type Project, type SubBudget } from './model';
-import { budgetEditor, closeBudget, copyProject, projectEditor, subBudgetEditor, type ProjectActions } from './project-actions';
+import { budgetEditor, closeBudget, projectEditor, subBudgetEditor, type ProjectActions } from './project-actions';
 import { ProjectFolders } from './project-folders';
 import { ProjectAmount } from './project-costs';
 import { ProjectSubBudgets } from './project-sub-budgets';
 import type { RecalculationSnapshot } from './workspace';
+import { ProjectTransferTools, type BrowserClipboardState } from './project-transfer-tools';
 import './styles/project-browser.css';
 
 function RevisionSelect({ actions, project, budget }: { actions: ProjectActions; project?: Project; budget?: Budget }) {
@@ -64,9 +65,10 @@ interface WorkBrowserProps {
   totals?: BudgetTotals;
   totalsLabel?: string;
   recalculations: ReadonlyMap<Id, RecalculationSnapshot>;
+  clipboard: BrowserClipboardState;
 }
 
-export function WorkBrowser({ actions, active, budget, sub, showBudget, visibleProjects, folder, filter, revealFolder, totals, totalsLabel, recalculations }: WorkBrowserProps) {
+export function WorkBrowser({ actions, active, budget, sub, showBudget, visibleProjects, folder, filter, revealFolder, totals, totalsLabel, recalculations, clipboard }: WorkBrowserProps) {
   const { select } = actions;
   const [search, setSearch] = useState('');
   const query = search.trim().toLocaleLowerCase();
@@ -121,14 +123,14 @@ export function WorkBrowser({ actions, active, budget, sub, showBudget, visibleP
         </div>
         </div>
         <aside className="project-side-tools" aria-label="Acciones de la obra seleccionada">
-            <button disabled={!active} aria-label={active ? `Copiar obra ${active.name}` : 'Copiar obra'}
-              onClick={() => active && copyProject(actions, active, revealFolder)}>Copiar obra</button>
+            <ProjectTransferTools actions={actions} active={active} folder={folder} clipboard={clipboard} reveal={revealFolder} />
             <button disabled={!active} aria-label={active ? `Abrir presupuesto de ${active.name}` : 'Abrir presupuesto'}
               onClick={() => active && openBudget(active)}>Abrir presupuesto</button>
+            {clipboard.message && <small className="clipboard-status" role="status" title={clipboard.message}>{clipboard.message}</small>}
           </aside>
       </section>
       <ProjectSubBudgets actions={actions} active={active} budget={budget} sub={sub} showBudget={showBudget}
-        resources={actions.data.resources} recalculation={budget ? recalculations.get(budget.id) : undefined} />
+        resources={actions.data.resources} recalculation={budget ? recalculations.get(budget.id) : undefined} clipboard={clipboard} />
     </div>
   );
 }

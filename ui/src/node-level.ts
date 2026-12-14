@@ -38,14 +38,14 @@ export function changeNodeLevel(budget: Budget, subId: Id, id: Id, inward: boole
   return true;
 }
 
-function numberNodes(budget: Budget, subId: Id, nodes: BudgetNode[]): BudgetNode[] {
+export function numberNodes(budget: Budget, subId: Id, nodes: BudgetNode[], rootStart = 1n): BudgetNode[] {
   const reserved = new Set(budget.consecutive_items ? budget.sub_budgets.filter((entry) => entry.id !== subId)
     .flatMap(({ nodes }) => nodes.filter((node) => !node.parent_id).map((node) => node.code.toLowerCase())) : []);
   const sequences = new Map<Id | null, bigint>();
   const codes = new Map<Id, string>();
   return nodes.map((node) => {
     const parent = node.parent_id ?? null;
-    let number = sequences.get(parent) ?? 1n;
+    let number = sequences.get(parent) ?? (parent ? 1n : rootStart);
     const suffix = () => String(number).padStart(2, '0');
     if (!parent) while (reserved.has(suffix())) number++;
     const code = parent ? `${codes.get(parent)}.${suffix()}` : suffix();

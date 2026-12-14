@@ -53,6 +53,7 @@
 .principal-screen .view-tools button, .app-shell .title-actions button, .principal-screen .project-side-tools button {
   min-height: 26px; border-color: transparent; padding: 3px 6px; background: transparent;
 }
+.principal-screen .project-side-tools button { min-width: 0; padding-inline: 3px; font-size: 12px; overflow-wrap: anywhere; }
 .principal-screen .folder-list button { min-height: 27px; padding: 3px 5px; background: transparent; border-color: transparent; }
 .principal-screen .folder-list button[aria-pressed='true'] { background: #253b52; border-color: #52779b; color: #d7eaff; }
 .principal-screen .revision-tools { font-size: 12px; }
@@ -81,5 +82,5 @@
   .app-shell .titlebar { padding: 5px 16px; }
   .app-shell .work-title { font-size: 11px; }
   .principal-screen .main-content { padding: 10px 12px; }
-  .principal-screen .work-browser { grid-template-rows: minmax(240px, 1.8fr) minmax(150px, 1fr); }
+  .principal-screen .work-browser { grid-template-rows: minmax(240px, 1.8fr) minmax(250px, 1fr); }
 }

@@ -45,7 +45,7 @@ function availableCode(used: ReadonlySet<string>, prefix?: string, start = 1n): 
   }
 }
 
-function nextCode(budget: Budget, nodes: BudgetNode[], parentId: Id | null): string {
+export function nextCode(budget: Budget, nodes: BudgetNode[], parentId: Id | null): string {
   const prefix = parentId ? nodes.find((node) => node.id === parentId)?.code : undefined;
   let start = 1n;
   if (!parentId && budget.consecutive_items) {

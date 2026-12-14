@@ -12,6 +12,7 @@ import { applyProjectForm, projectEditor, type ProjectActions, type Selection } 
 import { ProjectForm } from './project-form';
 import { prepareProjectCatalogs, protectedProjectReferences } from './project-catalog-data';
 import { ProjectNavigation, WorkBrowser } from './project-view';
+import { useBrowserClipboard } from './project-transfer-tools';
 import { ScheduleView } from './schedule-view';
 import { useWorkCloseConfirmation } from './work-close-confirmation';
 import { WorkHeader, WorkStatus, WorkTabs, type WorkPage } from './work-navigation';
@@ -27,6 +28,7 @@ function selectedContext(projects: Project[], selection: Selection) {
 
 export function App() {
   const workspace = useWorkspace();
+  const clipboard = useBrowserClipboard();
   const [page, setPage] = useState<WorkPage>('works');
   const [selection, setSelection] = useState<Selection>({});
   const [folder, setFolder] = useState<Id>('');
@@ -64,7 +66,6 @@ export function App() {
       provisional ? `Cálculo provisional. ${pendingData}` :
       workspace.dirty ? 'Cambios sin guardar' : workspace.stored ? 'Base local · SQLite' : 'Conectando con la base local…');
   const totalLabel = recalculation ? 'Total anterior' : provisional ? 'Total provisional' : 'Total';
-
   function discardFormula(proceed: () => void, description = 'Guarda las fórmulas antes de salir si deseas conservar los cambios.') {
     if (!formulaPending) { proceed(); return; }
     setDialog({
@@ -81,7 +82,6 @@ export function App() {
   function show(next: WorkPage) {
     if (page !== next) discardFormula(() => setPage(next));
   }
-
   function filterFolder(id: Id) {
     if (id === activeFolder) return;
     discardFormula(() => {
@@ -191,7 +191,7 @@ export function App() {
           <main className="main-content">
             {page === 'works' && <WorkBrowser actions={actions} active={project} budget={budget} sub={sub} showBudget={() => show('budget')}
               visibleProjects={visibleProjects} folder={activeFolder} filter={filterFolder} revealFolder={revealFolder} recalculations={workspace.recalculations}
-              totals={published?.totals} totalsLabel={recalculation ? 'Importes anteriores' : provisional ? 'Importes provisionales' : undefined} />}
+              totals={published?.totals} totalsLabel={recalculation ? 'Importes anteriores' : provisional ? 'Importes provisionales' : undefined} clipboard={clipboard} />}
             {page === 'budget' && (project && budget && sub ? <BudgetView budget={budget} sub={sub} selected={node}
               resources={actions.data.resources} totals={totals} issues={issues} recalculate={recalculateBudget}
               published={published} recalculation={recalculation} titleCatalog={workspace.titleCatalog}

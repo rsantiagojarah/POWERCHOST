@@ -10,9 +10,11 @@ const snapshot = page => page.evaluate(() => window.__TAURI__.core.invoke('load_
 
 async function secondWork(page) {
   await button(page, 'Copiar obra Obra de disposición').click();
-  const copy = page.getByRole('dialog', { name: 'Copiar obra' });
+  await button(page, 'Pegar obra').click();
+  await button(page.getByRole('toolbar', { name: 'Herramientas de proyectos' }), 'Editar datos').click();
+  const copy = page.getByRole('dialog', { name: 'Editar obra' });
   await copy.getByLabel('Nombre de la obra', { exact: true }).fill('Obra secundaria');
-  await button(copy, 'Copiar').click();
+  await button(copy, 'Aplicar').click();
   await button(page, 'Guardar').click();
   await page.getByText('Cambios guardados en SQLite.', { exact: true }).waitFor();
   await page.evaluate(async () => {
@@ -60,7 +62,7 @@ async function main() {
     assert.equal(await edit.getByLabel('Nombre de la obra', { exact: true }).inputValue(), 'Obra de disposición');
     await button(edit, 'Cancelar').click();
     await button(page, 'Copiar obra Obra de disposición').click();
-    await button(page.getByRole('dialog', { name: 'Copiar obra' }), 'Cancelar').click();
+    assert(await button(page, 'Pegar obra').isEnabled());
     await button(page, 'Obra de disposición').dblclick();
     await page.getByRole('table', { name: 'Partidas del presupuesto' }).getByText('Excavación A', { exact: true }).waitFor();
     await button(page, 'Principal').click();
