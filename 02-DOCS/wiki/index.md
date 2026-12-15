@@ -1,5 +1,7 @@
 # Documentación de PowerChost
 
+- [Deshacer y rehacer en PowerChost](ftd/deshacer-rehacer.md)
+
 - [Sugerencias de índice unificado en la ficha](ftd/indice-unificado-sugerencias.md)
 
 - [Catálogo de índices unificados INEI 2026](sdd/specs/indices-unificados-inei-2026.md)
