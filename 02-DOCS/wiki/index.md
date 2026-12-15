@@ -1,5 +1,7 @@
 # Documentación de PowerChost
 
+- [Catálogo de índices unificados INEI 2026](sdd/specs/indices-unificados-inei-2026.md)
+
 - [Descripción visible en Insertar insumo](ftd/descripcion-visible-insertar-insumo.md)
 
 - [Acciones del cuadro Insertar insumo](sdd/specs/acciones-insertar-insumo.md)
