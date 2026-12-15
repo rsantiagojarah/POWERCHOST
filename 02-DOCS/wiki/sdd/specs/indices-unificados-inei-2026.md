@@ -6,7 +6,7 @@ tags: [sdd, spec, insumos, inei]
 timestamp: 2026-12-15T00:00:00Z
 topic: sdd
 slug: indices-unificados-inei-2026
-status: draft
+status: implemented
 ---
 
 # Catálogo de índices unificados INEI 2026
@@ -55,10 +55,11 @@ El buscador se abre encima de la ficha sin perder los datos ya escritos. Los fil
 - La ficha admite la entrada manual de un código. Al crear o cambiar un índice, debe corresponder a una entrada del catálogo oficial o propia; al editar sin cambiar un código antiguo, se conserva con una indicación de que no pertenece al catálogo vigente.
 - Las entradas propias y oficiales sobreviven al cierre y reapertura de la base de datos. No puede haber códigos duplicados. Una entrada propia usada por un insumo no se elimina.
 - El código 47-1 funciona en los insumos y en la lectura de su código compuesto; no se trunca ni se interpreta como 47.
+- La importación de insumos desde Excel acepta 47-1 en la columna de índice. Al exportar una obra en formato PowerChost, viajan los índices propios necesarios para sus insumos; la importación rechaza un código propio con distinto nombre en la base destino, sin modificar esa base.
 
 ## Cómo lo demuestra
 
-Una prueba comprueba los códigos y nombres contra el Anexo 1, incluyendo 21, 47-1, 80 y 95 y la ausencia de códigos reagrupados. Una prueba funcional abre la ficha, busca y selecciona 47-1, crea un insumo, guarda y reabre la base. Otras pruebas comprueban cancelación, duplicados, las acciones sobre entradas propias, protección de oficiales y de entradas usadas, y conservación de un insumo antiguo. Se registra una captura del buscador en la aplicación.
+Una prueba comprueba los códigos y nombres contra el Anexo 1, incluyendo 21, 47-1, 80 y 95 y la ausencia de códigos reagrupados. Una prueba funcional abre la ficha, busca y selecciona 47-1, crea un insumo, guarda y reabre la base. Otras pruebas comprueban cancelación, duplicados, las acciones sobre entradas propias, protección de oficiales y de entradas usadas, y conservación de un insumo antiguo. Para el intercambio, una prueba con dos bases verifica conservación de un índice propio usado y conflicto atómico; otra prueba negativa usa `96-CEMENTO` para impedir una referencia falsa y `MAT01` con IU heredado `0` para comprobar su normalización. Se registra una captura del buscador en la aplicación.
 
 ## Criterios de aceptación
 
@@ -69,6 +70,7 @@ Una prueba comprueba los códigos y nombres contra el Anexo 1, incluyendo 21, 47
 5. **Nuevo** crea una entrada propia con código único y nombre no vacío; **Modificar datos** actualiza una entrada propia; **Eliminar** exige confirmación y solo elimina una entrada propia sin insumos vinculados. Las entradas oficiales no admiten modificación ni eliminación.
 6. Un insumo anterior con un código no vigente mantiene su valor al editar otros datos y al reabrir la base. El buscador informa que ese código no está vigente si es el valor actual.
 7. Al crear o cambiar un índice manualmente por un código ausente del catálogo, la ficha explica el error y permite corregirlo.
+8. Una fila Excel con índice 47-1 se lee con ese valor, y una obra con un índice propio usado conserva su código y nombre al exportarla e importarla en otra base. Un nombre en conflicto impide la importación sin cambios parciales.
 
 ## Fuera de alcance
 
@@ -84,4 +86,6 @@ Una prueba comprueba los códigos y nombres contra el Anexo 1, incluyendo 21, 47
 
 ## Aprobación
 
-Pendiente de confirmación del usuario o de autorización de ejecución automática para este alcance.
+2026-12-15 — El usuario respondió «sí» a la aprobación del alcance y la implementación completa.
+
+Entrega local 0.1.0: buscador y catálogo comprobados en `target/standalone/PowerChost.exe`; evidencia y pruebas en [verificación](../verifications/indices-unificados-inei-2026-12-15.md).
