@@ -6,7 +6,7 @@ tags: [sdd, spec, insumos, apu]
 timestamp: 2026-12-15T00:00:00Z
 topic: sdd
 slug: acciones-insertar-insumo
-status: draft
+status: implemented
 ---
 
 # Acciones del cuadro Insertar insumo
@@ -98,4 +98,4 @@ La comprobación abre una obra de prueba con un APU, dos insumos, otra revisión
 
 ## Aprobación
 
-Pendiente de aprobación del usuario.
+El usuario aprobó la especificación y la implementación continua el 15 de diciembre de 2026.
