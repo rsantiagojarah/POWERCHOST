@@ -1,5 +1,7 @@
 # Documentación de PowerChost
 
+- [Descripción visible en Insertar insumo](ftd/descripcion-visible-insertar-insumo.md)
+
 - [Acciones del cuadro Insertar insumo](sdd/specs/acciones-insertar-insumo.md)
 - [Plan de acciones del cuadro Insertar insumo](sdd/plans/acciones-insertar-insumo.md)
 - [Consistencia de acciones del cuadro Insertar insumo](sdd/analysis/acciones-insertar-insumo.md)

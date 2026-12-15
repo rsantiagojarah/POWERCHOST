@@ -20,4 +20,4 @@ La prueba de escritorio usa una carpeta aislada. La [captura de la ventana](../i
 
 También pasaron `scripts/resource-import-smoke.cjs`, `scripts/resource-replacement-smoke.cjs`, `scripts/apu-unique-resource-smoke.cjs` y `npm run check:lines` (233 archivos dentro del límite).
 
-La interfaz de producción compiló con `npm --prefix ui run build`. La compilación del ejecutable de producción se detuvo porque la unidad C: no tenía espacio libre. Se retiraron únicamente los archivos incompletos de `target/release` con `cargo clean --release`; el ejecutable de depuración y los datos del proyecto permanecen disponibles.
+La interfaz de producción compiló con `npm --prefix ui run build`. Tras limpiar la compilación de depuración anterior, se generó `target/release/powerchost.exe`. La corrección posterior de dimensiones y descripción queda registrada en [su ficha](../../ftd/descripcion-visible-insertar-insumo.md) y se compiló en `target/next-release/release/powerchost.exe` sin interrumpir la ventana anterior.
