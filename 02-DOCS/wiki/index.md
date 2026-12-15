@@ -3,6 +3,7 @@
 - [Subpartidas dentro del análisis de costos](sdd/specs/subpartidas-apu.md)
 - [Plan de subpartidas](sdd/plans/subpartidas-apu.md)
 - [Consistencia de subpartidas](sdd/analysis/subpartidas-apu.md)
+- [Avance de subpartidas](sdd/progress/subpartidas-apu.md)
 
 - [Deshacer y rehacer en PowerChost](ftd/deshacer-rehacer.md)
 

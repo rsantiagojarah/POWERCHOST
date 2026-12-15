@@ -6,6 +6,7 @@ tags: [sdd, spec, apu, subpartidas]
 timestamp: 2026-12-15T00:00:00Z
 topic: sdd
 slug: subpartidas-apu
+branch: main
 status: approved
 ---
 
