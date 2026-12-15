@@ -1,5 +1,12 @@
 # Documentación de PowerChost
 
+- [Catálogo de índices unificados INEI 2026](sdd/specs/indices-unificados-inei-2026.md)
+- [Plan del catálogo de índices unificados](sdd/plans/indices-unificados-inei-2026.md)
+- [Consistencia del catálogo de índices unificados](sdd/analysis/indices-unificados-inei-2026.md)
+- [Avance del catálogo de índices unificados](sdd/progress/indices-unificados-inei-2026.md)
+- [Verificación del catálogo de índices unificados](sdd/verifications/indices-unificados-inei-2026-12-15.md)
+- [Revisión final del catálogo de índices unificados](sdd/reviews/indices-unificados-inei-2026.md)
+
 - [Descripción visible en Insertar insumo](ftd/descripcion-visible-insertar-insumo.md)
 
 - [Acciones del cuadro Insertar insumo](sdd/specs/acciones-insertar-insumo.md)

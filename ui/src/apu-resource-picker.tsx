@@ -6,6 +6,8 @@ import { resourceCodeColumns } from './resource-code';
 import { readResource, resourceFields } from './resource-fields';
 import { useResourceUsage } from './resource-usage';
 import type { RecalculationSnapshot } from './workspace';
+import type { ProjectCatalogs } from './model';
+import { prepareUnifiedIndexCatalogs } from './unified-indices';
 import { ApuResourceActions, type ApuResourceActionsContext } from './apu-resource-actions';
 import './styles/apu-picker-actions.css';
 
@@ -16,7 +18,7 @@ interface ApuResourcePickerProps {
   usageSnapshot?: RecalculationSnapshot;
   analysis: Analysis;
   open: OpenDialog;
-  insert: (resource: Resource, register?: boolean) => string | void;
+  insert: (resource: Resource, register?: boolean, catalogs?: ProjectCatalogs) => string | void;
   close: () => void;
   children: ReactNode;
   actions: ApuResourceActionsContext;
@@ -71,11 +73,12 @@ export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, ana
     open({
       title: 'Datos del insumo',
       action: 'Crear e insertar',
-      fields: resourceFields(resources),
-      apply(values) {
-        const resource = readResource(values, resources);
+      fields: resourceFields(resources, undefined, actions.data.catalogs),
+      apply(values, selectedCatalogs) {
+        const catalogs = prepareUnifiedIndexCatalogs(selectedCatalogs ?? actions.data.catalogs);
+        const resource = readResource(values, resources, undefined, catalogs);
         if (typeof resource === 'string') return resource;
-        const problem = insert(resource, true);
+        const problem = insert(resource, true, catalogs);
         if (problem) return problem;
         setSelectedId(resource.id);
       },

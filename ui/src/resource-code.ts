@@ -2,7 +2,7 @@ import type { Resource } from './model';
 import { resourceKey } from './analysis-resources';
 
 export function splitResourceCode(code: string): { index: string; identifier: string } | null {
-  const match = code.length === 8 && /^(\d{2})-(\d{5})$/.exec(code);
+  const match = /^(\d{2}(?:-\d)?)-(\d{5})$/.exec(code);
   return match ? { index: match[1], identifier: match[2] } : null;
 }
 
@@ -27,12 +27,13 @@ export function resolveResourceCode(
     return { code: current.code, unified_index: current.unified_index };
   }
 
-  if (!/^\d{1,2}$/.test(index)) return 'El índice unificado debe tener 1 o 2 dígitos.';
+  const indexMatch = /^(\d{1,2})(?:-(\d))?$/.exec(index);
+  if (!indexMatch) return 'El índice unificado debe tener 1 o 2 dígitos, con sufijo opcional.';
   if (identifier && (!/^\d{1,5}$/.test(identifier) || Number(identifier) === 0)) {
     return 'El Id debe tener entre 1 y 5 dígitos y ser mayor a cero.';
   }
 
-  const unifiedIndex = index.padStart(2, '0');
+  const unifiedIndex = `${indexMatch[1].padStart(2, '0')}${indexMatch[2] ? `-${indexMatch[2]}` : ''}`;
   const used = new Set(resources.filter((resource) => resource.id !== current?.id)
     .map(resourceKey));
   const code = identifier ? `${unifiedIndex}-${identifier.padStart(5, '0')}` : firstAvailableCode(unifiedIndex, used);

@@ -2,6 +2,7 @@ mod catalog;
 mod fixture;
 mod project_exchange;
 mod project_exchange_details;
+mod project_exchange_indices;
 mod project_exchange_origin;
 mod project_settings;
 mod title_catalog;

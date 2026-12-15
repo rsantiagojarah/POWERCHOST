@@ -13,6 +13,14 @@ pub struct ProjectCatalogs {
     pub locations_seeded: bool,
     pub currencies: Vec<ProjectCurrency>,
     pub titles: TitleCatalog,
+    pub unified_indices: Vec<UnifiedIndex>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UnifiedIndex {
+    pub code: String,
+    pub name: String,
+    pub source: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -104,6 +112,23 @@ pub(crate) fn validate(workspace: &Workspace) -> Result<(), String> {
             .map(|entry| entry.code.as_str()),
         "Monedas",
     )?;
+    validate_codes(
+        workspace
+            .catalogs
+            .unified_indices
+            .iter()
+            .map(|entry| entry.code.as_str()),
+        "Índices unificados",
+    )?;
+    for index in &workspace.catalogs.unified_indices {
+        if index.name.trim().is_empty() || !matches!(index.source.as_str(), "inei-2026" | "custom")
+        {
+            return Err(format!(
+                "Índice unificado «{}»: completa nombre y origen.",
+                index.code
+            ));
+        }
+    }
     for currency in &workspace.catalogs.currencies {
         if currency.symbol.trim().is_empty() || currency.name.trim().is_empty() {
             return Err(format!(

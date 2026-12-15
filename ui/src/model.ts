@@ -19,9 +19,10 @@ export interface Workspace {
 export interface Client { id: Id; code: string; name: string; }
 export interface ProjectLocation { id: Id; code: string; district: string; province: string; department: string; }
 export interface ProjectCurrency { code: string; symbol: string; name: string; }
+export interface UnifiedIndex { code: string; name: string; source: 'inei-2026' | 'custom'; }
 export interface ProjectCatalogs {
   clients: Client[]; locations: ProjectLocation[]; locations_seeded?: boolean; currencies?: ProjectCurrency[];
-  titles?: TitleCatalog;
+  titles?: TitleCatalog; unified_indices?: UnifiedIndex[];
 }
 
 export interface ProjectSettings {
@@ -194,7 +195,7 @@ export interface AnalysisPreview {
 export interface ComponentTotals extends NodeTotals {}
 
 export type Mutate = (edit: (workspace: Workspace) => void) => void;
-export type EditBudget = (edit: (budget: Budget) => void, newResource?: Resource) => void;
+export type EditBudget = (edit: (budget: Budget) => void, newResource?: Resource, catalogs?: ProjectCatalogs) => void;
 export const newId = () => crypto.randomUUID();
 
 export function createBudget(settings?: ProjectSettings | null): Budget {

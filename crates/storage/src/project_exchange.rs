@@ -43,6 +43,33 @@ impl ProjectArchive {
     }
 }
 
+fn normalize_index(value: &str) -> Option<String> {
+    let value = value.trim();
+    let (base, suffix) = value
+        .split_once('-')
+        .map_or((value, None), |(base, suffix)| (base, Some(suffix)));
+    if !(1..=2).contains(&base.len()) || !base.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    if suffix.is_some_and(|part| part.len() != 1 || !part.bytes().all(|byte| byte.is_ascii_digit()))
+    {
+        return None;
+    }
+    Some(format!(
+        "{:0>2}{}",
+        base,
+        suffix.map_or(String::new(), |part| format!("-{part}"))
+    ))
+}
+
+fn index_from_resource_code(code: &str) -> Option<String> {
+    let (index, identifier) = code.trim().rsplit_once('-')?;
+    if identifier.len() != 5 || !identifier.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    normalize_index(index).filter(|normalized| normalized == index)
+}
+
 impl Store {
     pub fn export_project(
         &self,
@@ -73,12 +100,22 @@ impl Store {
                     .chain(b.prices.iter().map(|p| &p.resource_id))
             })
             .collect();
-        let resources = saved
+        let resources: Vec<Resource> = saved
             .data
             .resources
             .iter()
             .filter(|r| ids.contains(&r.id))
             .cloned()
+            .collect();
+        let used_indices: HashSet<String> = resources
+            .iter()
+            .flat_map(|resource: &Resource| {
+                [
+                    resource.unified_index.as_deref().and_then(normalize_index),
+                    index_from_resource_code(&resource.code),
+                ]
+            })
+            .flatten()
             .collect();
         let settings = project.settings.as_ref();
         let catalogs = ProjectCatalogs {
@@ -105,6 +142,13 @@ impl Store {
                     project.budgets.iter().any(|b| b.currency == c.code)
                         || settings.is_some_and(|s| s.default_currency == c.code)
                 })
+                .collect(),
+            unified_indices: saved
+                .data
+                .catalogs
+                .unified_indices
+                .into_iter()
+                .filter(|index| index.source == "custom" && used_indices.contains(&index.code))
                 .collect(),
             ..Default::default()
         };

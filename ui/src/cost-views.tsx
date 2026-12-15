@@ -8,6 +8,7 @@ import type { ImportCandidate } from './resource-import';
 import { ResourceImportDialog } from './resource-import-dialog';
 import { ResourceReplacementDialog } from './resource-replacement-dialog';
 import { useResourceUsage } from './resource-usage';
+import { prepareUnifiedIndexCatalogs } from './unified-indices';
 
 interface ResourceCatalogProps {
   data: Workspace;
@@ -54,14 +55,16 @@ export function ResourceCatalog({ data, budget, project, usageBudget, usageResou
   function resourceEditor(current?: Resource) {
     open({
       title: current ? 'Editar insumo' : 'Nuevo insumo',
-      fields: resourceFields(resources, current),
-      apply(values) {
-        const resource = readResource(values, resources, current);
+      fields: resourceFields(resources, current, data.catalogs),
+      apply(values, selectedCatalogs) {
+        const catalogs = prepareUnifiedIndexCatalogs(selectedCatalogs ?? data.catalogs);
+        const resource = readResource(values, resources, current, catalogs);
         if (typeof resource === 'string') return resource;
         mutate((workspace) => {
           const entry = workspace.resources.find((item) => item.id === resource.id);
           if (entry) Object.assign(entry, resource);
           else workspace.resources.push(resource);
+          workspace.catalogs = catalogs;
         });
       },
     });

@@ -1,0 +1,19 @@
+.modal.unified-index-picker { width: min(780px, calc(100vw - 32px)); max-height: 92dvh; }
+.unified-index-picker form { display: flex; flex-direction: column; max-height: 92dvh; }
+.unified-index-picker .dialog-body { min-height: 0; }
+.unified-index-source { margin: 0; color: var(--muted); }
+.unified-index-layout { display: grid; grid-template-columns: 145px minmax(0, 1fr); gap: 12px; min-height: 0; }
+.unified-index-actions { display: grid; align-content: start; gap: 7px; }
+.unified-index-actions button { text-align: left; }
+.unified-index-results { min-width: 0; min-height: 0; }
+.unified-index-filters { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 8px; margin-bottom: 7px; }
+.unified-index-filters label { display: grid; gap: 3px; color: var(--muted); }
+.unified-index-filters input { width: 100%; min-width: 0; }
+.unified-index-picker .table-scroll { max-height: min(430px, 55dvh); }
+.unified-index-picker tbody tr { cursor: pointer; }
+.unified-index-picker td small { color: var(--muted); }
+.modal.resource-form { width: min(620px, calc(100vw - 32px)); }
+@media (max-width: 540px) {
+  .unified-index-layout { grid-template-columns: 1fr; }
+  .unified-index-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

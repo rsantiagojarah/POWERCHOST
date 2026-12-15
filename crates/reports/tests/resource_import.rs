@@ -3,6 +3,23 @@ use powerchost_reports::read_resource_import;
 use rust_xlsxwriter::Workbook;
 
 #[test]
+fn accepts_new_2026_special_unified_index_from_excel() {
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("indice-47-1.xlsx");
+    let mut workbook = Workbook::new();
+    let sheet = workbook.add_worksheet();
+    sheet.write_string(1, 0, "Especialista").unwrap();
+    sheet.write_string(1, 1, "HH").unwrap();
+    sheet.write_number(1, 3, 1).unwrap();
+    sheet.write_string(1, 4, "47-1").unwrap();
+    workbook.save(&path).unwrap();
+
+    let result = read_resource_import(&path).unwrap();
+    assert!(result.issues.is_empty(), "{:?}", result.issues);
+    assert_eq!(result.rows[0].unified_index.as_deref(), Some("47-1"));
+}
+
+#[test]
 fn reads_first_sheet_with_physical_columns_and_optional_values() {
     let temp = tempfile::tempdir().unwrap();
     let path = temp.path().join("insumos.xlsx");

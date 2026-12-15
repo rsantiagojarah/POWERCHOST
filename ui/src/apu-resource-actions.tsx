@@ -5,6 +5,7 @@ import { readResource, resourceFields } from './resource-fields';
 import type { ImportCandidate } from './resource-import';
 import { ResourceImportDialog } from './resource-import-dialog';
 import { duplicateResource, resourceMutationBlock, removeUnreferencedResource } from './resource-picker-actions';
+import { prepareUnifiedIndexCatalogs } from './unified-indices';
 import { ResourceReplacementDialog } from './resource-replacement-dialog';
 
 export interface ApuResourceActionsContext {
@@ -42,7 +43,7 @@ export function ApuResourceActions({ context, budget, resources, selected, open,
   function duplicate() {
     if (!selected) return;
     const original = selected;
-    const fields = resourceFields(resources).map((field) => ({
+    const fields = resourceFields(resources, undefined, context.data.catalogs).map((field) => ({
       ...field,
       required: field.name === 'unified_index' && !original.unified_index ? false : field.required,
       value: field.name === 'identifier' ? '' : field.name === 'unified_index' ? original.unified_index :
@@ -51,10 +52,11 @@ export function ApuResourceActions({ context, budget, resources, selected, open,
     }));
     open({
       title: 'Duplicar insumo', action: 'Duplicar', fields,
-      apply(values) {
-        const resource = duplicateResource(original, values, resources);
+      apply(values, selectedCatalogs) {
+        const catalogs = prepareUnifiedIndexCatalogs(selectedCatalogs ?? context.data.catalogs);
+        const resource = duplicateResource(original, values, resources, catalogs);
         if (typeof resource === 'string') return resource;
-        context.mutate((workspace) => { workspace.resources.push(resource); });
+        context.mutate((workspace) => { workspace.resources.push(resource); workspace.catalogs = catalogs; });
         select(resource.id);
       },
     });
@@ -64,16 +66,18 @@ export function ApuResourceActions({ context, budget, resources, selected, open,
     if (!selected || editBlock) return;
     const original = selected;
     open({
-      title: 'Editar insumo', fields: resourceFields(resources, original),
-      apply(values) {
+      title: 'Editar insumo', fields: resourceFields(resources, original, context.data.catalogs),
+      apply(values, selectedCatalogs) {
         const block = resourceMutationBlock(context.data, original.id, 'edit');
         if (block) return block;
-        const resource = readResource(values, resources, original);
+        const catalogs = prepareUnifiedIndexCatalogs(selectedCatalogs ?? context.data.catalogs);
+        const resource = readResource(values, resources, original, catalogs);
         if (typeof resource === 'string') return resource;
         context.mutate((workspace) => {
           if (resourceMutationBlock(workspace, original.id, 'edit')) return;
           const entry = workspace.resources.find(({ id }) => id === original.id);
           if (entry) Object.assign(entry, resource);
+          workspace.catalogs = catalogs;
         });
       },
     });

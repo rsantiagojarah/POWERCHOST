@@ -107,14 +107,14 @@ export function App() {
     openProject: (value) => setProjectForm(value ?? null),
     isRecalculationPending: (id) => workspace.recalculations.has(id),
   } : undefined;
-  const editBudget: EditBudget = (edit, newResource) => workspace.mutate((current) => {
+  const editBudget: EditBudget = (edit, newResource, catalogs) => workspace.mutate((current) => {
     const target = current.projects.find((entry) => entry.id === project?.id)?.budgets.find((entry) => entry.id === budget?.id);
     if (target?.status === 'draft') {
       if (newResource) current.resources.push(newResource);
+      if (catalogs) current.catalogs = catalogs;
       edit(target);
     }
   });
-
   function recalculateBudget() {
     if (hasPendingUnits && budget?.status === 'draft') {
       editBudget((current) => {

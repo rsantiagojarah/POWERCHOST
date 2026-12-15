@@ -14,6 +14,7 @@ import { appendUniqueResource, updateUniqueResource } from './analysis-resources
 import { setResourcePrice } from './resource-fields';
 import { duplicateAnalysis } from './structure';
 import type { RecalculationSnapshot } from './workspace';
+import type { ProjectCatalogs } from './model';
 import './styles/apu.css';
 
 const modes = { quantity: 'Cantidad fija', crew: 'Cuadrilla', percent_labor: '% mano de obra' };
@@ -68,12 +69,12 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
     });
   }
 
-  function editAnalysis(change: (current: Analysis) => void, resource?: Resource) {
+  function editAnalysis(change: (current: Analysis) => void, resource?: Resource, catalogs?: ProjectCatalogs) {
     if (!analysis) return;
     edit((current) => {
       const target = current.analyses.find((item) => item.id === analysis.id);
       if (target) change(target);
-    }, resource);
+    }, resource, catalogs);
   }
 
   function analysisEditor(action: 'create' | 'duplicate' | 'edit') {
@@ -101,12 +102,12 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
     });
   }
 
-  function insertResource(resource: Resource, register?: boolean) {
+  function insertResource(resource: Resource, register?: boolean, catalogs?: ProjectCatalogs) {
     if (!analysis) return 'Selecciona un APU antes de insertar el insumo.';
     const id = newId();
     const problem = appendUniqueResource(structuredClone(analysis), resource, resources, id);
     if (problem) return problem;
-    editAnalysis((target) => { appendUniqueResource(target, resource, resources, id); }, register ? resource : undefined);
+    editAnalysis((target) => { appendUniqueResource(target, resource, resources, id); }, register ? resource : undefined, catalogs);
   }
 
   function componentEditor(current: Component) {

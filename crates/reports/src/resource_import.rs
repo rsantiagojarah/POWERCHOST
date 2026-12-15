@@ -175,12 +175,24 @@ fn unified_index(cell: &Data) -> Result<Option<String>, String> {
     if blank(cell) {
         return Ok(None);
     }
-    let invalid = || "Índice Unificado (E): usa uno o dos dígitos.".to_string();
+    let invalid =
+        || "Índice Unificado (E): usa uno o dos dígitos, o un código como 47-1.".to_string();
     let value = match cell {
         Data::Int(value) if (0..=99).contains(value) => *value as u8,
         Data::Float(value) if (0.0..=99.0).contains(value) && value.fract() == 0.0 => *value as u8,
         Data::String(value) => {
             let text = value.trim();
+            if let Some((base, suffix)) = text.split_once('-') {
+                if !(1..=2).contains(&base.len())
+                    || !base.bytes().all(|byte| byte.is_ascii_digit())
+                    || suffix.len() != 1
+                    || !suffix.bytes().all(|byte| byte.is_ascii_digit())
+                {
+                    return Err(invalid());
+                }
+                let base = base.parse::<u8>().map_err(|_| invalid())?;
+                return Ok(Some(format!("{base:02}-{suffix}")));
+            }
             if text.len() > 2 || !text.bytes().all(|byte| byte.is_ascii_digit()) {
                 return Err(invalid());
             }

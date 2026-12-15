@@ -13,7 +13,7 @@ mod validation;
 pub use budget::{calculate_budget, preview_analysis, preview_budget};
 pub use model::*;
 pub use project_settings::{
-    Client, ProjectCatalogs, ProjectCurrency, ProjectLocation, ProjectSettings,
+    Client, ProjectCatalogs, ProjectCurrency, ProjectLocation, ProjectSettings, UnifiedIndex,
 };
 pub use replacement::replace_resource;
 pub use resource_usage::{preview_resource_usage, ResourceUsage};

@@ -36,6 +36,23 @@ pub(super) fn prepare(
         &archive.catalogs.locations,
         "ubicación",
     )?;
+    for index in &archive.catalogs.unified_indices {
+        if let Some(existing) = data
+            .catalogs
+            .unified_indices
+            .iter()
+            .find(|item| item.code == index.code)
+        {
+            if existing != index {
+                return Err(format!(
+                    "El índice unificado {} tiene datos diferentes en esta base.",
+                    index.code
+                ));
+            }
+        } else {
+            data.catalogs.unified_indices.push(index.clone());
+        }
+    }
     for currency in &archive.catalogs.currencies {
         if let Some(existing) = data
             .catalogs

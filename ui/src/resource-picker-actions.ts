@@ -1,9 +1,10 @@
-import { newId, type Resource, type Workspace } from './model';
+import { newId, type ProjectCatalogs, type Resource, type Workspace } from './model';
 import { resourceKey } from './analysis-resources';
 import { readResource } from './resource-fields';
 
-export function duplicateResource(original: Resource, values: Record<string, string>, resources: Resource[]): Resource | string {
-  if (values.unified_index?.trim()) return readResource(values, resources);
+export function duplicateResource(original: Resource, values: Record<string, string>, resources: Resource[],
+  catalogs?: ProjectCatalogs): Resource | string {
+  if (values.unified_index?.trim()) return readResource(values, resources, undefined, catalogs);
   if (original.unified_index) return 'Indica el índice unificado del insumo.';
   if (values.identifier?.trim()) return 'Indica un índice unificado para asignar un Id manual.';
   const used = new Set(resources.map(resourceKey));
