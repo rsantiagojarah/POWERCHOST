@@ -2,3 +2,9 @@
 
 ## 2026-12-14 — Selección del APU al presionar
 La selección de texto en ApuComponentTable dependía de click: esperaba a soltar el ratón. Con una pulsación física de 80 ms, el escenario pequeño midió p95 104,7 ms y mantuvo la fila anterior mientras se pulsaba. Se aplica la selección en pointerdown del botón primario del ratón y se conserva click para asistencia/táctil. Los controles mantienen su foco nativo. La selección superior ya usaba esa ruta, pero la prueba funcional del APU solo comprobaba el resultado después de click y no detectaba la espera. La nueva prueba comprueba la fila correcta antes de soltar y mide escenarios de 5 y 120 insumos. Evidencia y alcance: [selección inmediata del APU](../ftd/seleccion-apu-inmediata.md).
+
+## 2026-12-15 — Sin espacio al iniciar desarrollo (función: insertar insumo)
+Repro — `npm run dev` tras limpiar la compilación de depuración anterior; Rust informó `no space on device` y `Espacio en disco insuficiente (os error 112)` durante la compilación de Tauri.
+Cause — Las dos compilaciones de producción ocupaban cerca de 3,2 GB y el perfil de desarrollo predeterminado escribía símbolos e incrementales; C: llegó a cero bytes libres.
+Fix — Se limpiaron solo los artefactos fallidos de `target/debug` y la compilación de producción anterior de `target/release`, conservando `target/next-release/release/powerchost.exe`. El perfil de desarrollo usa `debug = 0` e `incremental = false` en `Cargo.toml`. `cargo build --no-default-features` terminó en 0,46 s tras la primera compilación; `npm run dev` lanzó Vite y `target/debug/powerchost.exe` con una base SQLite aislada.
+Why missed — La entrega optimizada conservó dos árboles de compilación de producción y eliminó la caché de desarrollo sin reservar espacio para recompilarla.
