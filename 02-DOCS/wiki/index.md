@@ -1,5 +1,7 @@
 # Documentación de PowerChost
 
+- [Subpartidas dentro del análisis de costos](sdd/specs/subpartidas-apu.md)
+
 - [Deshacer y rehacer en PowerChost](ftd/deshacer-rehacer.md)
 
 - [Sugerencias de índice unificado en la ficha](ftd/indice-unificado-sugerencias.md)
