@@ -126,8 +126,8 @@
 }
 
 .modal.apu-picker {
-  width: min(920px, calc(100vw - 28px));
-  height: min(610px, calc(100dvh - 28px));
+  width: min(1500px, calc(100vw - 12px));
+  height: min(850px, calc(100dvh - 12px));
   max-width: none;
   max-height: none;
 }
