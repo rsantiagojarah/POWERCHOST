@@ -1,5 +1,7 @@
 # Documentación de PowerChost
 
+- [Sugerencias de índice unificado en la ficha](ftd/indice-unificado-sugerencias.md)
+
 - [Catálogo de índices unificados INEI 2026](sdd/specs/indices-unificados-inei-2026.md)
 - [Plan del catálogo de índices unificados](sdd/plans/indices-unificados-inei-2026.md)
 - [Consistencia del catálogo de índices unificados](sdd/analysis/indices-unificados-inei-2026.md)
