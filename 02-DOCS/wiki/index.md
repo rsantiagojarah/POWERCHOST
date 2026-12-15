@@ -1,6 +1,8 @@
 # Documentación de PowerChost
 
 - [Subpartidas dentro del análisis de costos](sdd/specs/subpartidas-apu.md)
+- [Plan de subpartidas](sdd/plans/subpartidas-apu.md)
+- [Consistencia de subpartidas](sdd/analysis/subpartidas-apu.md)
 
 - [Deshacer y rehacer en PowerChost](ftd/deshacer-rehacer.md)
 

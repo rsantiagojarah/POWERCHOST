@@ -6,7 +6,7 @@ tags: [sdd, spec, apu, subpartidas]
 timestamp: 2026-12-15T00:00:00Z
 topic: sdd
 slug: subpartidas-apu
-status: clarified
+status: approved
 ---
 
 # Subpartidas dentro del análisis de costos
@@ -80,3 +80,4 @@ La persona inserta una subpartida con una cantidad y navega a su análisis para 
 ## Clarificaciones
 
 2026-12-15: El usuario confirmó la navegación al APU de la subpartida con doble clic y el retorno al APU principal. El anidamiento y la reutilización figuran en la descripción acordada previamente.
+2026-12-15: El usuario confirmó que una partida existente puede usarse como subpartida y pidió implementar la función de principio a fin.
