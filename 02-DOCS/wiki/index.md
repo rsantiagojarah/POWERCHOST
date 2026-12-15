@@ -1,5 +1,6 @@
 # Documentación de PowerChost
 
+- [Acciones del cuadro Insertar insumo](sdd/specs/acciones-insertar-insumo.md)
 - [Importar y exportar obras PowerChost desde Principal](ftd/principal-importar-exportar.md)
 - [Copiar, cortar, pegar y ordenar desde Principal](ftd/principal-copiar-pegar-ordenar.md)
 - [Hooks de memoria dentro de su límite](ftd/hooks-memoria-rapidos.md)
