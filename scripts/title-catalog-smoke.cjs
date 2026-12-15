@@ -37,6 +37,10 @@ async function main() {
     await button(picker, 'Cancelar').click();
     assert.equal(await page.getByRole('button', { name: 'Metrado de Excavación A', exact: true }).innerText(), '19');
     assert(await button(page, 'Guardar').isEnabled());
+    await page.keyboard.press('Control+z');
+    assert.equal(await button(page, 'Metrado de Excavación A').innerText(), '2');
+    assert(await button(page, 'Guardar').isDisabled());
+    await page.keyboard.press('Control+y');
     await button(page, '＋ Título').click();
     await picker.getByLabel('Código', { exact: true }).fill('99999');
     await picker.getByText('No hay títulos para estos filtros.', { exact: true }).waitFor();

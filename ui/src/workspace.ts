@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { describeError, exportBudget, loadWorkspace, previewBudget, registerCatalogAnalysis, replaceResource, saveWorkspace,
   updateTitleCatalog, type BudgetLetterhead } from './bridge';
-import type { Analysis, Budget, BudgetPreview, Id, Mutate, Project, Resource, StoredWorkspace } from './model';
+import type { Analysis, Budget, BudgetPreview, Id, Mutate, Project, Resource } from './model';
+import { markSaved, mergeCatalog, publish, record, startHistory, step, type Direction, type History, type WorkLocation } from './workspace-history';
 import { applyResourceImport, type ImportCandidate } from './resource-import';
 import { importProject, exportProject } from './project-exchange';
 import { emptyTitles, mergeTitleCatalog, type TitleCatalogAction } from './title-catalog';
@@ -14,14 +15,23 @@ export interface RecalculationSnapshot {
   preview?: BudgetPreview;
 }
 
-export function useWorkspace() {
-  const [stored, setStored] = useState<StoredWorkspace>();
+export function useWorkspace(location: WorkLocation, navigate: (target: WorkLocation) => void) {
+  const [history, setHistory] = useState<History>();
+  const stored = history?.stored;
   const [savedProjects, setSavedProjects] = useState<Project[]>([]);
-  const [dirty, setDirty] = useState(false);
+  const dirty = stored?.data !== history?.saved;
   const [busy, setBusy] = useState('');
   const busyRef = useRef(false);
   const [notice, setNotice] = useState<Notice>();
-  const [recalculations, setRecalculations] = useState<ReadonlyMap<Id, RecalculationSnapshot>>(new Map());
+  const recalculations = history?.pending ?? new Map<Id, RecalculationSnapshot>();
+
+  function travel(direction: Direction) {
+    const target = history?.[direction].at(-1);
+    if (!history || !target || busyRef.current) return;
+    setHistory(step(history, direction, location));
+    setNotice(undefined);
+    navigate(target.location);
+  }
 
   const run = useCallback(async (label: string, operation: () => Promise<string | undefined>) => {
     if (busyRef.current) return;
@@ -43,9 +53,7 @@ export function useWorkspace() {
     void run('Abriendo datos…', async () => {
       const saved = await loadWorkspace();
       setSavedProjects(saved.data.projects);
-      setStored(saved);
-      setDirty(false);
-      setRecalculations(new Map());
+      setHistory(startHistory(saved));
       return undefined;
     });
   }, [run]);
@@ -54,13 +62,12 @@ export function useWorkspace() {
 
   const mutate: Mutate = (edit) => {
     if (!stored || busyRef.current) return;
-    setStored((previous) => {
+    setHistory((previous) => {
       if (!previous) return previous;
-      const data = structuredClone(previous.data);
+      const data = structuredClone(previous.stored.data);
       edit(data);
-      return { revision: previous.revision, data };
+      return record(previous, location, data);
     });
-    setDirty(true);
     setNotice(undefined);
   };
 
@@ -69,14 +76,16 @@ export function useWorkspace() {
     void run('Guardando…', async () => {
       const saved = await saveWorkspace(stored.revision, stored.data);
       setSavedProjects(saved.data.projects);
-      setStored(saved);
-      setDirty(false);
+      setHistory(current => current && markSaved(current, saved));
       return 'Cambios guardados en SQLite.';
     });
   }
 
   async function registerAnalysis(project: Project, budget: Budget, analysis: Analysis): Promise<Analysis> {
     if (!stored || busyRef.current) throw new Error('Espera a que termine la operación actual.');
+    if (analysis.components.some(c => !stored.data.resources.some(r => r.id === c.resource_id))) {
+      throw new Error('Hay insumos que ya no están disponibles. Revisa el análisis antes de registrarlo.');
+    }
     busyRef.current = true;
     setNotice(undefined);
     try {
@@ -93,17 +102,17 @@ export function useWorkspace() {
           origin?.analysis_id === analysis.origin?.analysis_id));
       if (!registered || !savedProject) throw new Error('No se encontró el análisis registrado.');
       setSavedProjects(saved.data.projects);
-      setStored((previous) => {
-        if (!previous) return previous;
-        const data = structuredClone(previous.data);
+      setHistory(current => current && mergeCatalog(current, saved.revision, data => {
         const target = data.projects.find((item) => item.id === project.id);
         const targetBudget = target?.budgets.find((item) => item.id === budget.id);
-        if (target) target.group_number = savedProject.group_number;
-        if (targetBudget && !targetBudget.analyses.some(({ id }) => id === registered.id)) {
-          targetBudget.analyses.push(registered);
-        }
-        return { revision: saved.revision, data };
-      });
+        if (!target || !targetBudget || targetBudget.status !== 'draft') return;
+        if (targetBudget.analyses.some(({ id }) => id === registered.id)) return data;
+        if (registered.components.some(c => !data.resources.some(r => r.id === c.resource_id))) return;
+        const updated = { ...targetBudget, analyses: [...targetBudget.analyses, registered] };
+        const work = { ...target, group_number: savedProject.group_number,
+          budgets: target.budgets.map(b => b === targetBudget ? updated : b) };
+        return { ...data, projects: data.projects.map(p => p === target ? work : p) };
+      }));
       return registered;
     } finally {
       busyRef.current = false;
@@ -115,7 +124,8 @@ export function useWorkspace() {
     busyRef.current = true;
     try {
       const receipt = await updateTitleCatalog(stored.revision, action);
-      setStored((previous) => previous ? mergeTitleCatalog(previous, receipt) : previous);
+      setHistory(current => current && mergeCatalog(current, receipt.revision,
+        data => mergeTitleCatalog({ ...current.stored, data }, receipt).data));
       return receipt;
     } finally { busyRef.current = false; }
   }
@@ -130,17 +140,16 @@ export function useWorkspace() {
     setBusy('Reemplazando insumo…');
     try {
       const analyses = await replaceResource(budget, resources, sourceId, destinationId, factor);
-      setStored((previous) => {
+      setHistory((previous) => {
         if (!previous) return previous;
-        const data = structuredClone(previous.data);
+        const data = structuredClone(previous.stored.data);
         const target = data.projects.find(({ id }) => id === projectId)?.budgets.find(({ id }) => id === budgetId);
         if (!target) return previous;
         target.analyses = analyses;
-        return { ...previous, data };
+        const pending = previous.pending.has(budgetId) ? previous.pending :
+          new Map(previous.pending).set(budgetId, { budget, resources, preview });
+        return record(previous, location, data, pending);
       });
-      setRecalculations((current) => current.has(budgetId) ? current :
-        new Map(current).set(budgetId, { budget, resources, preview }));
-      setDirty(true);
       setNotice(undefined);
     } finally {
       busyRef.current = false;
@@ -154,18 +163,12 @@ export function useWorkspace() {
     const budget = data.projects.find(({ id }) => id === projectId)?.budgets.find(({ id }) => id === budgetId);
     if (budget?.status !== 'draft') throw new Error('Selecciona una revisión en borrador.');
     applyResourceImport(budget, data.resources, rows);
-    setStored({ revision: stored.revision, data });
-    setDirty(true);
+    setHistory(current => current && record(current, location, data));
     setNotice({ text: 'Importación aplicada. Guarda el presupuesto para conservar los cambios.', kind: 'success' });
   }
 
   function clearRecalculation(budgetId: Id) {
-    setRecalculations((current) => {
-      if (!current.has(budgetId)) return current;
-      const next = new Map(current);
-      next.delete(budgetId);
-      return next;
-    });
+    setHistory(current => current && publish(current, budgetId));
   }
 
   function exportExcel(budget: Budget, letterhead?: BudgetLetterhead) {
@@ -181,8 +184,7 @@ export function useWorkspace() {
       const result = await importProject(stored.revision, folder);
       if (!result) return undefined;
       setSavedProjects(result.stored.data.projects);
-      setStored(result.stored);
-      setDirty(false);
+      setHistory({ ...startHistory(result.stored), pending: recalculations });
       select(result.project_id);
       return 'Obra importada y guardada en la base actual.';
     });
@@ -195,6 +197,7 @@ export function useWorkspace() {
   }
 
   return { stored, savedProjects, dirty, busy, notice, mutate, save, reload, registerAnalysis, exportExcel,
+    travel, canUndo: Boolean(history?.past.length), canRedo: Boolean(history?.future.length),
     recalculations, replaceBudgetResource, importBudgetResources, clearRecalculation, importFile, exportFile,
     titleCatalog: { entries: stored?.data.catalogs?.titles?.entries ?? emptyTitles, update: updateTitles } };
 }

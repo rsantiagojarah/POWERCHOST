@@ -1,0 +1,73 @@
+const assert = require('node:assert/strict');
+const { mkdir, mkdtemp } = require('node:fs/promises');
+const { resolve } = require('node:path');
+process.env.POWERCHOST_PLAYWRIGHT_MODULE ||= resolve('.rsc/test-deps/node_modules/playwright');
+const { openDesktop } = require('./desktop-smoke.cjs');
+const { seedLayout } = require('./layout-fixture.cjs');
+const { changeDecimal } = require('./inline-edit.cjs');
+
+async function main() {
+  await mkdir('.rsc/qa', { recursive: true });
+  const directory = await mkdtemp(resolve('.rsc/qa/history-'));
+  const desktop = await openDesktop(directory);
+  try {
+    const { page } = desktop;
+    const button = name => page.getByRole('button', { name, exact: true });
+    const key = chord => page.keyboard.press(chord);
+    const quantity = 'Metrado de Excavación A';
+    const price = 'Precio de Operario de prueba';
+    const save = async () => {
+      await button('Guardar').click();
+      await page.getByText('Cambios guardados en SQLite.').waitFor();
+    };
+    await seedLayout(page);
+    await button('Subpresupuesto').click();
+    await changeDecimal(page, quantity, '12');
+    await key('Control+z');
+    assert.equal(await button(quantity).innerText(), '2');
+    assert(await button('Guardar').isDisabled());
+    assert(await button('Deshacer').isDisabled());
+    await key('Control+y');
+    assert.equal(await button(quantity).innerText(), '12');
+    await changeDecimal(page, price, '20');
+    await page.getByText('Total · PEN 460.00', { exact: true }).waitFor();
+    await key('Control+z');
+    await page.getByText('Total · PEN 230.00', { exact: true }).waitFor();
+    await key('Control+Shift+z');
+    await page.getByText('Total · PEN 460.00', { exact: true }).waitFor();
+    await page.screenshot({ path: resolve(directory, 'historial.png') });
+    await save();
+    await button('Deshacer').click();
+    assert(await button('Guardar').isEnabled());
+    await button('Rehacer').click();
+    assert(await button('Guardar').isDisabled());
+    await button(quantity).dblclick();
+    const editor = page.getByRole('textbox', { name: quantity });
+    await editor.pressSequentially('88');
+    await key('Control+z');
+    assert.equal(await editor.inputValue(), '12');
+    await editor.press('Escape');
+    assert(await button('Guardar').isDisabled());
+    await button('Quitar').click();
+    const dialog = page.getByRole('dialog', { name: 'Quitar del presupuesto' });
+    await key('Control+z');
+    assert(await dialog.isVisible());
+    await dialog.getByRole('button', { name: 'Quitar', exact: true }).click();
+    await button(quantity).waitFor({ state: 'hidden' });
+    await key('Control+z');
+    assert.equal(await button(quantity).innerText(), '12');
+    assert(await button('Guardar').isDisabled());
+    await changeDecimal(page, quantity, '6');
+    assert(await button('Rehacer').isDisabled());
+    await key('Control+z');
+    await key('Control+z');
+    await save();
+    await button('Volver a abrir').click();
+    await page.getByText('Base local · SQLite', { exact: true }).waitFor();
+    assert(await button('Deshacer').isDisabled());
+    assert(await button('Rehacer').isDisabled());
+    await page.getByText('Total · PEN 230.00', { exact: true }).waitFor();
+    console.log('Historial, edición, costos, guardado y reapertura verificados en', directory);
+  } finally { await desktop.close(); }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });

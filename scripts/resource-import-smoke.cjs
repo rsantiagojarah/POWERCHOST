@@ -129,6 +129,13 @@ async function verifyExcelImport(page) {
   await catalogPrice(page, 'Arena de prueba', '55.00');
   await catalogPrice(page, 'Peón nuevo', '0.00');
   await catalogPrice(page, 'Equipo nuevo', '—');
+  await page.keyboard.press('Control+z');
+  await catalogPrice(page, 'Arena de prueba', '50.00');
+  assert.equal(await cell(page, 'Equipo nuevo').count(), 0);
+  assert.equal(await cell(page, 'Peón nuevo').count(), 0);
+  await page.keyboard.press('Control+y');
+  await catalogPrice(page, 'Arena de prueba', '55.00');
+  await catalogPrice(page, 'Peón nuevo', '0.00');
 }
 
 async function main() {

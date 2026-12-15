@@ -201,6 +201,10 @@ async function main() {
     const group = `Gr. Ppto ${origin.group_number}`;
     await registerAndReuse(page, source.code, group);
     codes = await saveCatalogWithoutInserting(page, source.code, group);
+    await page.keyboard.press('Control+z');
+    await item(page, sourceAnalysis).waitFor({ state: 'hidden' });
+    await page.keyboard.press('Control+y');
+    await item(page, sourceAnalysis).waitFor();
     await save(page);
     await verifyBudgetAfterSave(page, source);
   } finally {

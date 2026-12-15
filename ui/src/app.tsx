@@ -6,9 +6,10 @@ import { BudgetToolbar } from './budget-navigation';
 import { CostSummary, ResourceCatalog } from './cost-views';
 import { FormDialog, type DialogRequest } from './dialog';
 import { FormulaView } from './formula-view';
+import { HistoryControls } from './history-controls';
 import { amount, type EditBudget, type Id, type Project } from './model';
 import type { EditSubBudget } from './node-actions';
-import { applyProjectForm, projectEditor, type ProjectActions, type Selection } from './project-actions';
+import { applyProjectForm, projectEditor, selectedContext, type ProjectActions, type Selection } from './project-actions';
 import { ProjectForm } from './project-form';
 import { ProjectExchangeTools } from './project-exchange';
 import { prepareProjectCatalogs, protectedProjectReferences } from './project-catalog-data';
@@ -18,20 +19,18 @@ import { ScheduleView } from './schedule-view';
 import { useWorkCloseConfirmation } from './work-close-confirmation';
 import { WorkHeader, WorkStatus, WorkTabs, type WorkPage } from './work-navigation';
 import { useCalculation, useWorkspace } from './workspace';
-function selectedContext(projects: Project[], selection: Selection) {
-  const project = projects.find((entry) => entry.id === selection.project) ?? projects[0];
-  const budget = project?.budgets.find((entry) => entry.id === selection.budget) ?? project?.budgets[0];
-  const sub = budget?.sub_budgets.find((entry) => entry.id === selection.sub) ?? budget?.sub_budgets[0];
-  const node = sub?.nodes.find((entry) => entry.id === selection.node) ?? sub?.nodes.find((entry) => entry.kind === 'item');
-  return { project, budget, sub, node };
-}
 
 export function App() {
-  const workspace = useWorkspace();
   const clipboard = useBrowserClipboard();
   const [page, setPage] = useState<WorkPage>('works');
   const [selection, setSelection] = useState<Selection>({});
   const [folder, setFolder] = useState<Id>('');
+  const workspace = useWorkspace({ page, selection, folder }, target => {
+    setPage(target.page === 'formula' || target.page === 'schedule' ? 'budget' : target.page);
+    setSelection(target.selection);
+    setFolder(target.folder);
+    clipboard.notify('');
+  });
   const [contextOpen, setContextOpen] = useState(false);
   const [dialog, setDialog] = useState<DialogRequest>();
   const [projectForm, setProjectForm] = useState<Project | null>();
@@ -169,6 +168,7 @@ export function App() {
             disabled={Boolean(workspace.busy)} onClick={() => setContextOpen((value) => !value)}>Obra y revisión</button>}
           <button disabled={!actions || Boolean(workspace.busy) || formulaPending} onClick={() => actions && projectEditor(actions)}>Nueva obra</button>
           <button disabled={Boolean(workspace.busy)} onClick={reload}>Volver a abrir</button>
+          <HistoryControls workspace={workspace} disabled={formulaPending || page === 'formula' || page === 'schedule'} />
           <button title="Ctrl+S" disabled={!workspace.dirty || Boolean(workspace.busy)} className="primary" onClick={workspace.save}>Guardar</button>
           {page === 'works' && <ProjectExchangeTools project={project} dirty={workspace.dirty || formulaPending} disabled={!actions || Boolean(workspace.busy)}
             importFile={() => workspace.importFile(activeFolder, (id) => select({ project: id }))} exportFile={() => project && workspace.exportFile(project)} />}

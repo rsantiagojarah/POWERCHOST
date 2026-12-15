@@ -7,6 +7,14 @@ import { duplicateBudget } from './structure';
 
 export type Selection = { project?: string; budget?: string; sub?: string; node?: string };
 
+export function selectedContext(projects: Project[], selection: Selection) {
+  const project = projects.find((entry) => entry.id === selection.project) ?? projects[0];
+  const budget = project?.budgets.find((entry) => entry.id === selection.budget) ?? project?.budgets[0];
+  const sub = budget?.sub_budgets.find((entry) => entry.id === selection.sub) ?? budget?.sub_budgets[0];
+  const node = sub?.nodes.find((entry) => entry.id === selection.node) ?? sub?.nodes.find((entry) => entry.kind === 'item');
+  return { project, budget, sub, node };
+}
+
 export interface ProjectActions {
   select: (selection: Selection) => void;
   mutate: Mutate;

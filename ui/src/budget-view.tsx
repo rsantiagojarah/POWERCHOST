@@ -86,7 +86,8 @@ export function BudgetView({
     setClipboard({ budget: budget.id, root: selected.id, nodes: subtree(sub.nodes, selected.id) });
   }
 
-  const canPaste = editable && clipboard?.budget === budget.id;
+  const canPaste = editable && clipboard?.budget === budget.id && clipboard.nodes.every(node =>
+    !node.analysis_id || budget.analyses.some(analysis => analysis.id === node.analysis_id));
   function paste() {
     if (!clipboard || !canPaste) return;
     const parent = selected?.kind === 'title' ? selected.id : selected?.parent_id;

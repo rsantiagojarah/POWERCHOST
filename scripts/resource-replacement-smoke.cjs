@@ -3,7 +3,7 @@ const { mkdtemp } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { openDesktop } = require('./desktop-smoke.cjs');
-
+const { changeDecimal } = require('./inline-edit.cjs');
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
 const table = (page, name) => page.getByRole('table', { name, exact: true });
 const text = (scope, value) => scope.getByText(value, { exact: true });
@@ -141,6 +141,11 @@ async function verifyMerge(page, original) {
   const dialog = await chooseReplacement(page, 'Agua', '04-00029', 'Arena gruesa');
   await button(dialog, 'Reemplazar').click();
   await dialog.waitFor({ state: 'hidden' });
+  await page.keyboard.press('Control+z');
+  assert(await button(page, 'Guardar').isDisabled());
+  assert.equal(await page.getByText(/Recálculo pendiente/i).count(), 0);
+  await page.keyboard.press('Control+y');
+  assert(await button(page, 'Guardar').isEnabled());
   await useAmount(page, 'Arena gruesa', /^0\.0560*$/, '2.80');
   await button(page, 'Subpresupuesto').click();
   await row(apu(page), 'Agua').waitFor({ state: 'hidden' });
@@ -197,7 +202,10 @@ async function verifyConversionAndRecalculation(page) {
   await analysisTotal(page, '105.11');
   await unitPrice(page, 'Partida principal', '100.56');
   assert(await button(page, 'Exportar Excel').isDisabled());
+  await changeDecimal(page, 'Metrado de Partida principal', '3');
   await page.keyboard.press('F5');
+  await page.keyboard.press('Control+z');
+  assert.equal(await button(page, 'Metrado de Partida principal').innerText(), '1');
   await unitPrice(page, 'Partida principal', '105.11');
   assert(await button(page, 'Exportar Excel').isEnabled());
   await button(page, 'Insumos').click();
