@@ -2,6 +2,7 @@ import { useId, useRef, useState, type CSSProperties } from 'react';
 import { AnalysisInspection } from './analysis-inspection';
 import type { AnalysisCatalog, AnalysisData } from './analysis-catalog';
 import { AnalysisEditor } from './analysis-editor';
+import type { ApuResourceActionsContext } from './apu-resource-actions';
 import { AnalysisPicker } from './analysis-picker';
 import type { AnalysisPickerFilters } from './analysis-picker-filters';
 import { BudgetGrid } from './budget-grid';
@@ -18,6 +19,7 @@ import { useTitleInsertion } from './title-insertion';
 import { useNodeLevel } from './node-level-tools';
 
 interface BudgetViewProps {
+  resourceActions: ApuResourceActionsContext;
   budget: Budget;
   resources: Resource[];
   sub: SubBudget;
@@ -48,7 +50,7 @@ const MAX_SPLIT = 72;
 const boundedSplit = (value: number) => Math.max(MIN_SPLIT, Math.min(MAX_SPLIT, Math.round(value)));
 
 export function BudgetView({
-  budget, resources, sub, selected, totals, issues, published, recalculation, analysisFilters,
+  budget, resources, resourceActions, sub, selected, totals, issues, published, recalculation, analysisFilters,
   analysisCatalog, titleCatalog, recalculate, select, editBudget, editSub, open, subBudgets, selectSub, showResources, showSummary,
 }: BudgetViewProps) {
   const [details, setDetails] = useState<'apu' | 'measure'>('apu');
@@ -107,6 +109,7 @@ export function BudgetView({
 
   function renderAnalysis(item: BudgetNode) {
     return <AnalysisEditor key={item.id} budget={budget} subId={sub.id} node={item} resources={resources}
+      resourceActions={resourceActions}
       open={open} edit={editBudget} filters={analysisFilters} catalog={analysisCatalog} issues={issues} analysisTotals={totals?.analyses}
       onEditData={editAnalysisData} usageSnapshot={recalculation}
       totals={totals?.analyses.find((analysis) => analysis.id === item.analysis_id)} />;

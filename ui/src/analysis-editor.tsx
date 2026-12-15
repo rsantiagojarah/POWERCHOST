@@ -4,6 +4,7 @@ import { AnalysisPicker, type AnalysisSelection } from './analysis-picker';
 import type { AnalysisPickerFilters } from './analysis-picker-filters';
 import { ApuComponentTable, ApuCostSummary } from './apu-component-table';
 import { ApuResourcePicker } from './apu-resource-picker';
+import type { ApuResourceActionsContext } from './apu-resource-actions';
 import type { OpenDialog } from './dialog';
 import { InlineDecimal } from './inline-decimal';
 import { amount, newId, type Analysis, type AnalysisTotals, type Budget, type BudgetIssue, type BudgetNode,
@@ -18,6 +19,7 @@ import './styles/apu.css';
 const modes = { quantity: 'Cantidad fija', crew: 'Cuadrilla', percent_labor: '% mano de obra' };
 
 interface AnalysisEditorProps {
+  resourceActions: ApuResourceActionsContext;
   budget: Budget;
   catalog: AnalysisCatalog;
   subId: string;
@@ -34,7 +36,7 @@ interface AnalysisEditorProps {
 }
 
 export function AnalysisEditor({ budget, catalog, subId, node, resources, usageSnapshot, totals, analysisTotals, issues, filters,
-  edit, open, onEditData }: AnalysisEditorProps) {
+  edit, open, onEditData, resourceActions }: AnalysisEditorProps) {
   const [pickerAnalysisId, setPickerAnalysisId] = useState<string>();
   const [linkPickerOpen, setLinkPickerOpen] = useState(false);
   const [componentSelection, setComponentSelection] = useState<{ budget: string; analysis: string; component: string }>();
@@ -191,6 +193,7 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
           </div>
           {editable && pickerAnalysisId === analysis.id && (
             <ApuResourcePicker budget={budget} subId={subId} resources={resources} analysis={analysis} usageSnapshot={usageSnapshot}
+              actions={resourceActions}
               open={open} insert={insertResource} close={closePicker}>
               <div className="apu-work-area">
                 <ApuComponentTable analysis={analysis} budget={budget} resources={resources} totals={totals} issues={analysisIssues} scrollToLatest />

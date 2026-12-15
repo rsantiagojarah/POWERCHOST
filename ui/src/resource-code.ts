@@ -1,4 +1,5 @@
 import type { Resource } from './model';
+import { resourceKey } from './analysis-resources';
 
 export function splitResourceCode(code: string): { index: string; identifier: string } | null {
   const match = code.length === 8 && /^(\d{2})-(\d{5})$/.exec(code);
@@ -33,7 +34,7 @@ export function resolveResourceCode(
 
   const unifiedIndex = index.padStart(2, '0');
   const used = new Set(resources.filter((resource) => resource.id !== current?.id)
-    .map((resource) => resource.code));
+    .map(resourceKey));
   const code = identifier ? `${unifiedIndex}-${identifier.padStart(5, '0')}` : firstAvailableCode(unifiedIndex, used);
   if (code === null) return 'No quedan Id disponibles para ese índice unificado.';
   if (used.has(code)) return 'Ya existe un insumo con ese código.';

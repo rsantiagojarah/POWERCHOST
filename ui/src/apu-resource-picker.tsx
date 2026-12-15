@@ -6,6 +6,8 @@ import { resourceCodeColumns } from './resource-code';
 import { readResource, resourceFields } from './resource-fields';
 import { useResourceUsage } from './resource-usage';
 import type { RecalculationSnapshot } from './workspace';
+import { ApuResourceActions, type ApuResourceActionsContext } from './apu-resource-actions';
+import './styles/apu-picker-actions.css';
 
 interface ApuResourcePickerProps {
   budget: Budget;
@@ -17,6 +19,7 @@ interface ApuResourcePickerProps {
   insert: (resource: Resource, register?: boolean) => string | void;
   close: () => void;
   children: ReactNode;
+  actions: ApuResourceActionsContext;
 }
 
 function normalize(value: string) {
@@ -27,7 +30,7 @@ function usageAmount(value: string | null | undefined) {
   return value === null ? <span className="apu-pending">???</span> : amount(value);
 }
 
-export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, analysis, open, insert, close, children }: ApuResourcePickerProps) {
+export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, analysis, open, insert, close, children, actions }: ApuResourcePickerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const identifier = useRef<HTMLInputElement>(null);
   const title = useId();
@@ -47,7 +50,9 @@ export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, ana
     .filter(({ resource, index }) => (!kind || resource.kind === kind) &&
       normalize(resource.code).includes(codeQuery) && normalize(resource.name).includes(descriptionQuery) &&
       normalize(index).includes(indexQuery) && normalize(resource.unit).includes(unitQuery));
-  const selected = visible.find(({ resource }) => resource.id === selectedId)?.resource;
+  const selected = resources.find(({ id }) => id === selectedId);
+  const selectedHidden = Boolean(selected && !visible.some(({ resource }) => resource.id === selected.id));
+  const displayed = selectedHidden && selected ? [{ resource: selected, ...resourceCodeColumns(selected) }, ...visible] : visible;
   const includedCodes = analysisResourceCodes(analysis, resources);
   const alreadyIncluded = Boolean(selected && includedCodes.has(resourceKey(selected)));
 
@@ -72,11 +77,6 @@ export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, ana
         if (typeof resource === 'string') return resource;
         const problem = insert(resource, true);
         if (problem) return problem;
-        setCode('');
-        setDescription('');
-        setKind('');
-        setUnifiedIndex('');
-        setUnit('');
         setSelectedId(resource.id);
       },
     });
@@ -90,6 +90,10 @@ export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, ana
         close();
       }}
       onKeyDown={(event) => {
+        if (event.target instanceof Element && event.target.closest('dialog') !== event.currentTarget) {
+          if (event.ctrlKey && event.key.toLowerCase() === 'n') { event.preventDefault(); event.stopPropagation(); }
+          return;
+        }
         if (!event.ctrlKey || event.key.toLowerCase() !== 'n') return;
         event.preventDefault();
         event.stopPropagation();
@@ -98,6 +102,8 @@ export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, ana
       <header className="panel-title"><h2 id={title}>Insertar insumo</h2>
         <span>{usageSnapshot ? 'Recálculo pendiente' : 'Cantidades del subpresupuesto activo'}</span>
       </header>
+      <ApuResourceActions context={actions} budget={budget} resources={resources} selected={selected}
+        open={open} createResource={createResource} select={setSelectedId} selectedHidden={selectedHidden} />
       <div className="table-scroll apu-picker-catalog">
         <table aria-label="Resultados de insumos">
           <colgroup>
@@ -114,23 +120,24 @@ export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, ana
               </select></label></td>
               <td><label>Descripción <input type="search" value={description} onChange={(event) => setDescription(event.target.value)} /></label></td>
               <td><label>Unidad <input type="search" value={unit} onChange={(event) => setUnit(event.target.value)} /></label></td>
-              <td colSpan={3} className="apu-picker-create"><button type="button" aria-keyshortcuts="Control+N" title="Ctrl+N" onClick={createResource}>Nuevo insumo</button></td>
+              <td colSpan={3} />
             </tr>
             <tr><th scope="col"><abbr title="Índice unificado">IU</abbr></th><th scope="col">Id</th><th scope="col">Tipo</th>
             <th scope="col">Nombre del insumo</th><th scope="col">Unidad</th>
             <th scope="col" className="numeric">Cantidad</th><th scope="col" className="numeric">Precio ({budget.currency})</th>
             <th scope="col" className="numeric">Parcial ({budget.currency})</th></tr></thead>
-          <tbody>{visible.map(({ resource, index, identifier }) => {
+          <tbody>{displayed.map(({ resource, index, identifier }) => {
             const contribution = usage?.rows?.get(resource.id);
             const included = includedCodes.has(resourceKey(resource));
             return (
-              <tr key={resource.id} className={resource.id === selected?.id ? 'selected' : undefined}
+              <tr key={resource.id} className={resource.id === selected?.id ? `selected${selectedHidden ? ' apu-picker-pinned' : ''}` : undefined}
                 onClick={() => setSelectedId(resource.id)} onDoubleClick={() => { if (!included) acceptResource(resource); }}>
                 <td className="code">{index}</td>
                 <td className="code" title={resource.code}>{identifier}</td>
                 <td>{resourceKinds[resource.kind]}</td>
                 <td title={resource.name}><div className="apu-picker-name"><button type="button" className="text-button" aria-pressed={resource.id === selected?.id}
                   onClick={() => setSelectedId(resource.id)}>{resource.name}</button>
+                  {selectedHidden && resource.id === selected?.id && <span className="apu-picker-pinned-label">Fuera de filtros</span>}
                   {included && <span className="resource-already-included">Ya incluido</span>}</div></td>
                 <td>{resource.unit}</td>
                 <td className="numeric">{usageAmount(contribution?.quantity)}</td>
@@ -140,7 +147,7 @@ export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, ana
             );
           })}</tbody>
         </table>
-        {!visible.length && <p className="empty compact">No hay insumos que coincidan con los filtros.</p>}
+        {!visible.length && <p className="empty compact">{selectedHidden ? 'No hay más insumos que coincidan con los filtros.' : 'No hay insumos que coincidan con los filtros.'}</p>}
         {!usage && <p className="empty compact" role="status">Calculando el uso de insumos…</p>}
         {usage?.error && <p className="empty compact apu-pending" role="alert">No se pudo calcular el uso de insumos. {usage.error}</p>}
       </div>

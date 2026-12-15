@@ -18,7 +18,6 @@ import { ScheduleView } from './schedule-view';
 import { useWorkCloseConfirmation } from './work-close-confirmation';
 import { WorkHeader, WorkStatus, WorkTabs, type WorkPage } from './work-navigation';
 import { useCalculation, useWorkspace } from './workspace';
-
 function selectedContext(projects: Project[], selection: Selection) {
   const project = projects.find((entry) => entry.id === selection.project) ?? projects[0];
   const budget = project?.budgets.find((entry) => entry.id === selection.budget) ?? project?.budgets[0];
@@ -193,6 +192,7 @@ export function App() {
               visibleProjects={visibleProjects} folder={activeFolder} filter={filterFolder} revealFolder={revealFolder} recalculations={workspace.recalculations}
               totals={published?.totals} totalsLabel={recalculation ? 'Importes anteriores' : provisional ? 'Importes provisionales' : undefined} clipboard={clipboard} />}
             {page === 'budget' && (project && budget && sub ? <BudgetView budget={budget} sub={sub} selected={node}
+              resourceActions={{ data: actions.data, project, mutate: workspace.mutate, onImportResources: (rows) => workspace.importBudgetResources(project.id, budget.id, rows), onReplaceResource: (source, destination, factor) => workspace.replaceBudgetResource(project.id, budget.id, source, destination, factor, calculation?.preview) }}
               resources={actions.data.resources} totals={totals} issues={issues} recalculate={recalculateBudget}
               published={published} recalculation={recalculation} titleCatalog={workspace.titleCatalog}
               analysisCatalog={{ project, projects: workspace.savedProjects,
