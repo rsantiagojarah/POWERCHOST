@@ -40,6 +40,8 @@ async function main() {
 
     await button(picker, 'Nuevo insumo').click();
     const creation = page.getByRole('dialog', { name: 'Datos del insumo' });
+    await creation.getByLabel('Índice unificado').fill('95');
+    await creation.getByText('Equipamiento permanente de obra', { exact: true }).first().waitFor();
     await creation.getByLabel('Índice unificado').fill('02');
     await creation.getByLabel('Descripción').fill('Arena de prueba');
     await creation.getByLabel('Unidad').fill('m3');

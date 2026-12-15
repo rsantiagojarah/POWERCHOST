@@ -1,0 +1,9 @@
+.unified-index-inline { position: relative; min-width: 0; }
+.unified-index-name { margin: 5px 0 0; color: var(--accent); font-size: .9rem; }
+.unified-index-suggestions { position: absolute; z-index: 50; top: calc(100% + 3px); left: 0; right: 0;
+  max-height: 250px; overflow: auto; padding: 4px; background: var(--surface); border: 1px solid var(--accent);
+  border-radius: 4px; box-shadow: 0 12px 28px #0009; }
+.unified-index-suggestions button { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px;
+  width: 100%; text-align: left; border: 0; border-radius: 3px; background: transparent; color: inherit; }
+.unified-index-suggestions button:hover, .unified-index-suggestions button.selected { background: #2f4758; }
+.unified-index-suggestions p { margin: 6px; color: var(--muted); }

@@ -3,8 +3,10 @@ import { describeError } from './bridge';
 import { readDecimal } from './inline-decimal';
 import { UnitPicker } from './unit-picker';
 import { UnifiedIndexPicker } from './unified-index-picker';
+import { UnifiedIndexInput } from './unified-index-input';
 import type { UnitChoice } from './units';
 import type { ProjectCatalogs, Resource } from './model';
+import { normalizeUnifiedIndex } from './unified-indices';
 
 export interface Option {
   value: string;
@@ -81,6 +83,11 @@ export function FormDialog({ request, close }: { request: DialogRequest; close: 
         setError(`Completa ${field.label.toLocaleLowerCase('es')}.`);
         return;
       }
+      if (field.unifiedIndexLookup && value && !normalizeUnifiedIndex(value)
+        && value !== field.unifiedIndexLookup.persistedIndex?.trim()) {
+        setError('Selecciona un índice de las sugerencias o del buscador para usar su código.');
+        return;
+      }
       if (value && field.decimals !== undefined) {
         const parsed = readDecimal(value, field.decimals);
         if (parsed === null) {
@@ -126,7 +133,15 @@ export function FormDialog({ request, close }: { request: DialogRequest; close: 
                   onChange: (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setUnitValue(field.name, event.target.value),
                 } : { defaultValue: value }),
               };
-              const input = field.options ? (
+              const input = field.unifiedIndexLookup ? (
+                <UnifiedIndexInput id={inputProps.id} name={field.name} value={value}
+                  catalogs={indexCatalogs ?? field.unifiedIndexLookup.catalogs} disabled={pending}
+                  required={field.required !== false} onChange={(next) => setUnitValue(field.name, next)}
+                  onLookup={() => setIndexLookup({ fieldName: field.name, value,
+                    catalogs: indexCatalogs ?? field.unifiedIndexLookup!.catalogs,
+                    resources: field.unifiedIndexLookup!.resources,
+                    persistedIndex: field.unifiedIndexLookup!.persistedIndex })} />
+              ) : field.options ? (
                 <select {...inputProps}>
                   {field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
@@ -137,16 +152,11 @@ export function FormDialog({ request, close }: { request: DialogRequest; close: 
               return (
                 <div className="form-control" key={field.name}>
                   <label htmlFor={inputProps.id}>{field.label}</label>
-                  {field.unitChoices || field.unifiedIndexLookup ? (
+                  {field.unifiedIndexLookup ? input : field.unitChoices ? (
                     <div className="unit-field">
                       {input}
                       {field.unitChoices && <button type="button" disabled={pending}
                         onClick={() => openUnits(field, value)}>Buscar unidad</button>}
-                      {field.unifiedIndexLookup && <button type="button" disabled={pending}
-                        onClick={() => setIndexLookup({ fieldName: field.name, value,
-                          catalogs: indexCatalogs ?? field.unifiedIndexLookup!.catalogs,
-                          resources: field.unifiedIndexLookup!.resources,
-                          persistedIndex: field.unifiedIndexLookup!.persistedIndex })}>Buscar índice unificado</button>}
                     </div>
                   ) : input}
                 </div>

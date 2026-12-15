@@ -18,6 +18,9 @@ async function main() {
       const saved = await invoke('load_workspace');
       saved.data.resources.push({ id: 'legacy-index', code: '22-00001', unified_index: '22',
         name: 'Cemento heredado', unit: 'kg', kind: 'material' });
+      saved.data.resources.push({ id: 'legacy-text-index', code: 'ANT-00001', unified_index: 'ANT',
+        name: 'Insumo antiguo', unit: 'kg', kind: 'material' });
+      saved.data.catalogs.unified_indices.push({ code: '00', name: 'Recursos asignados', source: 'custom' });
       await invoke('save_workspace', { expected_revision: saved.revision, data: saved.data });
     });
     await button(page, 'Volver a abrir').click();
@@ -25,10 +28,37 @@ async function main() {
     await button(page, 'Insumos').click();
     await button(page, 'Nuevo insumo').click();
     let form = page.getByRole('dialog', { name: 'Nuevo insumo', exact: true });
+    const indexField = form.getByLabel('Índice unificado');
+    await indexField.fill('0');
+    await indexField.press('Enter');
+    assert.equal(await indexField.inputValue(), '00');
+    await indexField.fill('95');
+    await form.locator('.unified-index-name').getByText('Equipamiento permanente de obra', { exact: true }).waitFor();
+    await page.screenshot({ path: resolve(directory, 'sugerencias-indice-unificado.png') });
+    await indexField.fill('pintura');
+    const suggestions = form.getByRole('listbox', { name: 'Sugerencias de índices unificados' });
+    assert.equal(await suggestions.getByRole('option').count(), 3);
+    await indexField.press('Tab');
+    assert.equal(await form.getByRole('button', { name: 'Buscar índice unificado' }).evaluate((el) =>
+      el === document.activeElement), true);
+    await suggestions.waitFor();
+    await button(form, 'Buscar índice unificado').press('Escape');
+    assert.equal(await page.getByRole('dialog', { name: 'Nuevo insumo', exact: true }).count(), 1);
+    await indexField.focus();
+    await indexField.fill('pintur');
+    await indexField.fill('pintura');
+    await suggestions.getByRole('option', { name: /86.*Pintura esmalte y epóxica/ }).click();
+    assert.equal(await indexField.inputValue(), '86');
+    await indexField.fill('aceite');
+    await indexField.press('ArrowDown');
+    await indexField.press('Enter');
+    assert.equal(await indexField.inputValue(), '01');
+    await indexField.fill('petroleo');
+    assert.equal(await suggestions.getByRole('option', { name: /53.*Petróleo diésel/ }).count(), 1);
     await button(form, 'Buscar índice unificado').click();
     let picker = page.getByRole('dialog', { name: 'Buscador de índices unificados' });
     assert.match(await picker.innerText(), /016-2026/);
-    assert.equal(await picker.getByRole('row').count(), 79);
+    assert.equal(await picker.getByRole('row').count(), 80);
     await page.screenshot({ path: resolve(directory, 'buscador-indices-unificados.png') });
     assert.equal(await button(picker, 'Modificar datos').isDisabled(), true);
     assert.equal(await button(picker, 'Eliminar').isDisabled(), true);
@@ -51,6 +81,11 @@ async function main() {
 
     await button(page, 'Nuevo insumo').click();
     form = page.getByRole('dialog', { name: 'Nuevo insumo', exact: true });
+    await form.getByLabel('Índice unificado').fill('pintura');
+    await form.getByLabel('Descripción').fill('Entrada de prueba');
+    await form.getByLabel('Unidad').fill('kg');
+    await button(form, 'Aplicar').click();
+    assert.match(await form.getByRole('alert').innerText(), /Selecciona un índice/);
     await form.getByLabel('Índice unificado').fill('04');
     await button(form, 'Buscar índice unificado').click();
     picker = page.getByRole('dialog', { name: 'Buscador de índices unificados' });
@@ -74,7 +109,7 @@ async function main() {
     await page.getByText('Cambios guardados en SQLite.').waitFor();
     await button(page, 'Volver a abrir').click();
     const stored = await page.evaluate(() => window.__TAURI__.core.invoke('load_workspace'));
-    assert.equal(stored.data.catalogs.unified_indices.length, 79);
+    assert.equal(stored.data.catalogs.unified_indices.length, 80);
     assert.equal(stored.data.catalogs.unified_indices.find(({ code }) => code === '96')?.name, 'Índice local de prueba');
     assert.equal(stored.data.resources.find(({ name }) => name === 'Especialista de prueba')?.code, '47-1-00001');
     assert.equal(stored.data.resources.find(({ name }) => name === 'Equipo propio de prueba')?.unified_index, '96');
@@ -107,6 +142,11 @@ async function main() {
     await button(picker, 'Cancelar').click();
     await form.getByLabel('Descripción').fill('Cemento heredado editado');
     await button(form, 'Aplicar').click();
+    await button(page, 'Editar Insumo antiguo').click();
+    form = page.getByRole('dialog', { name: 'Editar insumo', exact: true });
+    assert.equal(await form.getByLabel('Índice unificado').inputValue(), 'ANT');
+    await form.getByLabel('Descripción').fill('Insumo antiguo editado');
+    await button(form, 'Aplicar').click();
     await button(page, 'Guardar').click();
     await page.getByText('Cambios guardados en SQLite.').waitFor();
     await button(page, 'Volver a abrir').click();
@@ -114,6 +154,7 @@ async function main() {
     assert.equal(final.data.catalogs.unified_indices.find(({ code }) => code === '96')?.name, 'Índice local corregido');
     assert.equal(final.data.catalogs.unified_indices.some(({ code }) => code === '97'), false);
     assert.equal(final.data.resources.find(({ id }) => id === 'legacy-index')?.code, '22-00001');
+    assert.equal(final.data.resources.find(({ id }) => id === 'legacy-text-index')?.name, 'Insumo antiguo editado');
     await page.screenshot({ path: resolve(directory, 'indices-unificados.png') });
     console.log(`Catálogo IU 2026, selección y persistencia comprobados. Evidencia: ${directory}`);
   } finally { await desktop.close(); }
