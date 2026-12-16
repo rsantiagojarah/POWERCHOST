@@ -58,6 +58,28 @@ pub async fn register_catalog_analysis(
     .await
 }
 
+#[tauri::command(rename_all = "snake_case")]
+pub async fn register_catalog_analysis_graph(
+    state: State<'_, AppState>,
+    expected_revision: u64,
+    project: Project,
+    budget_id: String,
+    analyses: Vec<Analysis>,
+    catalogs: Option<ProjectCatalogs>,
+) -> Result<StoredWorkspace, String> {
+    let database = state.database.clone();
+    background(move || {
+        Store::open(database)?.register_analysis_graph(
+            expected_revision,
+            &project,
+            &budget_id,
+            &analyses,
+            catalogs.as_ref(),
+        )
+    })
+    .await
+}
+
 #[tauri::command]
 pub async fn calculate_budget(
     budget: Budget,

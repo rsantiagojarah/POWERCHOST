@@ -133,6 +133,7 @@ export interface AnalysisOrigin {
 export interface Component {
   id: Id;
   resource_id: Id;
+  sub_analysis_id?: Id | null;
   mode: 'quantity' | 'crew' | 'percent_labor';
   factor: Decimal;
 }

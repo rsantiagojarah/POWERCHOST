@@ -1,4 +1,6 @@
 mod analysis;
+mod analysis_graph;
+mod analysis_preview;
 mod budget;
 mod decimal;
 mod hierarchy;
@@ -7,10 +9,13 @@ mod project_settings;
 mod replacement;
 mod resource_usage;
 mod resources;
+mod resources_direct;
 mod title_catalog;
 mod validation;
+mod wide_quantity;
 
-pub use budget::{calculate_budget, preview_analysis, preview_budget};
+pub use analysis_preview::preview_analysis;
+pub use budget::{calculate_budget, preview_budget};
 pub use model::*;
 pub use project_settings::{
     Client, ProjectCatalogs, ProjectCurrency, ProjectLocation, ProjectSettings, UnifiedIndex,

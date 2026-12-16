@@ -37,7 +37,9 @@ pub fn preview_resource_usage(
             quantity: row
                 .quantity
                 .map(|quantity| quantity.normalize().to_string()),
-            partial: row.amount.map(|amount| money(rounded_money(amount))),
+            partial: row
+                .rounded_amount
+                .or_else(|| row.amount.map(|amount| money(rounded_money(amount)))),
         })
         .collect())
 }
@@ -50,11 +52,12 @@ fn scoped_budget(budget: &Budget, sub_budget_id: &str) -> Result<Budget, String>
         .ok_or_else(|| {
             format!("El subpresupuesto «{sub_budget_id}» no pertenece al presupuesto.")
         })?;
-    let used_analyses: HashSet<_> = sub_budget
+    let roots: HashSet<_> = sub_budget
         .nodes
         .iter()
         .filter_map(|node| node.analysis_id.as_deref())
         .collect();
+    let used_analyses = crate::analysis_graph::reachable(&budget.analyses, roots.into_iter());
     let analyses: Vec<_> = budget
         .analyses
         .iter()

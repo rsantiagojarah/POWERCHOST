@@ -156,7 +156,10 @@ pub struct AnalysisOrigin {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Component {
     pub id: String,
+    #[serde(default)]
     pub resource_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sub_analysis_id: Option<String>,
     pub mode: ComponentMode,
     /// La cadena vacía indica un aporte pendiente de ingreso.
     pub factor: String,

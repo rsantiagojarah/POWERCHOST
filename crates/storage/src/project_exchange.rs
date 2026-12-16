@@ -28,8 +28,13 @@ pub struct ArchiveExtension {
 
 impl ProjectArchive {
     pub fn validate(&self) -> Result<(), String> {
-        if self.format != "powerchost.project" || self.version != 1 {
-            return Err("El archivo no es una obra PowerChost compatible (versión 1).".into());
+        if self.format != "powerchost.project" || !matches!(self.version, 1 | 2) {
+            return Err(
+                "El archivo no es una obra PowerChost compatible (versiones 1 y 2).".into(),
+            );
+        }
+        if self.version == 1 && has_sub_analyses(&self.project) {
+            return Err("Las subpartidas requieren un archivo de obra versión 2.".into());
         }
         let mut project = self.project.clone();
         project.folder_id = None;
@@ -41,6 +46,16 @@ impl ProjectArchive {
         })?;
         modules::validate(self)
     }
+}
+
+fn has_sub_analyses(project: &Project) -> bool {
+    project.budgets.iter().any(|b| {
+        b.analyses.iter().any(|a| {
+            a.components
+                .iter()
+                .any(|component| component.sub_analysis_id.is_some())
+        })
+    })
 }
 
 fn normalize_index(value: &str) -> Option<String> {
@@ -153,9 +168,10 @@ impl Store {
             ..Default::default()
         };
         let extensions = modules::read(&tx, &project)?;
+        let version = if has_sub_analyses(&project) { 2 } else { 1 };
         let archive = ProjectArchive {
             format: "powerchost.project".into(),
-            version: 1,
+            version,
             project,
             resources,
             catalogs,

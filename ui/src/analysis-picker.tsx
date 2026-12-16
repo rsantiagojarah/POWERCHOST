@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { analysisGroup, catalogEntries, catalogKey, copyCatalogAnalysis, filterCatalog, localCatalogAnalysis,
+import { analysisGroup, catalogEntries, catalogKey, copyCatalogGraph, filterCatalog, localCatalogAnalysis,
   type AnalysisCatalog, type AnalysisData, type CatalogEntry } from './analysis-catalog';
 import type { AnalysisFilter, AnalysisPickerFilters } from './analysis-picker-filters';
 import { openAnalysisData, openNewAnalysis } from './analysis-picker-forms';
@@ -31,14 +31,15 @@ interface AnalysisPickerProps {
   open: OpenDialog;
   onAccept: (choice: AnalysisSelection | null, options?: AnalysisInsertion) => void;
   onEditData: (id: Id, data: AnalysisData) => void;
+  onAddDraft: (analysis: Analysis) => void;
   onClose: () => void;
 }
 
 export function AnalysisPicker({ budget, catalog, resources, filters, totals, issues, unit, selectedId: initialSelection,
-  mode, canInsertBefore, open, onAccept, onEditData, onClose }: AnalysisPickerProps) {
+  mode, canInsertBefore, open, onAccept, onEditData, onAddDraft, onClose }: AnalysisPickerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const registering = useRef(false);
-  const retryCopies = useRef(new Map<string, Analysis>());
+  const retryCopies = useRef(new Map<string, { root: Analysis; descendants: Analysis[] }>());
   const title = useId();
   const [keepOpen, setKeepOpen] = useState(false);
   const [preparedKey, setPreparedKey] = useState<string>();
@@ -78,7 +79,18 @@ export function AnalysisPicker({ budget, catalog, resources, filters, totals, is
 
   function editDraft(source?: Analysis) {
     setError('');
+    if (source && selected && !selected.local && source.components.some(c => c.sub_analysis_id)) {
+      setError('Para duplicar este análisis, primero incorpóralo con sus subpartidas.');
+      return;
+    }
     openNewAnalysis(form, unit, source, async (analysis) => {
+      // A local subpartida may still be unsaved. Keep the duplicate in the
+      // same draft and retain its shared child links until the user saves.
+      if (source && selected?.local && source.components.some(c => c.sub_analysis_id)) {
+        onAddDraft(analysis);
+        selectPrepared(analysis);
+        return;
+      }
       selectPrepared(await catalog.register(analysis));
     });
   }
@@ -105,9 +117,9 @@ export function AnalysisPicker({ budget, catalog, resources, filters, totals, is
     setPending(true);
     setError('');
     try {
-      const copy = retryCopies.current.get(entry.key) ?? copyCatalogAnalysis(entry);
+      const copy = retryCopies.current.get(entry.key) ?? copyCatalogGraph(entry);
       retryCopies.current.set(entry.key, copy);
-      const analysis = await catalog.register(copy);
+      const analysis = await catalog.register(copy.root, copy.descendants);
       retryCopies.current.delete(entry.key);
       if (!matchesUnit(analysis)) {
         setError(`La copia local usa la unidad ${analysis.unit}.`);

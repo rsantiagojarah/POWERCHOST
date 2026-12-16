@@ -2,6 +2,7 @@ import type { Budget, Id, Project, SubBudget, Workspace } from './model';
 import { cloneNodes, duplicateAnalysis, duplicateBudget, visibleTree } from './structure';
 import { numberNodes } from './node-level';
 import { nextCode } from './node-actions';
+import { reachableAnalyses } from './subanalysis';
 export type BrowserClipboard = { kind: 'project'; mode: 'copy'; project: Project } |
   { kind: 'project'; mode: 'cut'; id: Id; name: string } | { kind: 'sub'; budget: Budget };
 
@@ -14,7 +15,8 @@ function copyName(name: string, entries: { name: string }[]) {
 
 function missingResources(data: Workspace, budgets: Budget[]) {
   const resources = new Set(data.resources.map(entry => entry.id));
-  return budgets.some(budget => budget.analyses.some(analysis => analysis.components.some(component => !resources.has(component.resource_id))));
+  return budgets.some(budget => budget.analyses.some(analysis => analysis.components.some(component =>
+    !component.sub_analysis_id && !resources.has(component.resource_id))));
 }
 
 export function projectPasteError(data: Workspace, clip: BrowserClipboard, folder: Id): string | undefined {
@@ -44,7 +46,7 @@ export function pasteProject(data: Workspace, clip: BrowserClipboard, folder: Id
 }
 
 export function copySub(budget: Budget, sub: SubBudget): BrowserClipboard {
-  const ids = new Set(sub.nodes.map(node => node.analysis_id));
+  const ids = reachableAnalyses(budget.analyses, sub.nodes.flatMap(node => node.analysis_id ? [node.analysis_id] : []));
   return { kind: 'sub', budget: structuredClone({ ...budget, sub_budgets: [sub], analyses: budget.analyses.filter(entry => ids.has(entry.id)) }) };
 }
 
@@ -56,6 +58,8 @@ export function subPasteError(data: Workspace, clip: BrowserClipboard, budget: B
   if (!sub) return 'El subpresupuesto copiado ya no está disponible.';
   const analyses = new Set(clip.budget.analyses.map(entry => entry.id));
   if (sub.nodes.some(node => node.analysis_id && !analyses.has(node.analysis_id))) return 'El subpresupuesto contiene un APU no disponible.';
+  if (clip.budget.analyses.some(analysis => analysis.components.some(component =>
+    component.sub_analysis_id && !analyses.has(component.sub_analysis_id)))) return 'El subpresupuesto contiene una subpartida no disponible.';
   if (missingResources(data, [clip.budget])) return 'Hay insumos del subpresupuesto que ya no están disponibles.';
 }
 
@@ -67,6 +71,9 @@ export function pasteSub(data: Workspace, clip: BrowserClipboard, projectId: Id,
   const source = clip.budget.sub_budgets[0];
   const copies = clip.budget.analyses.map(analysis => ({ ...duplicateAnalysis(analysis), own_code: analysis.own_code ?? '' }));
   const ids = new Map(clip.budget.analyses.map((analysis, index) => [analysis.id, copies[index].id]));
+  for (const analysis of copies) for (const component of analysis.components) {
+    if (component.sub_analysis_id) component.sub_analysis_id = ids.get(component.sub_analysis_id) ?? component.sub_analysis_id;
+  }
   const nodes = cloneNodes(source.nodes).map(node => ({ ...node, analysis_id: ids.get(node.analysis_id ?? '') ?? null }));
   const sub: SubBudget = { id, name: copyName(source.name, budget.sub_budgets), nodes };
   const used = new Set(copies.flatMap(analysis => analysis.components.map(component => component.resource_id)));

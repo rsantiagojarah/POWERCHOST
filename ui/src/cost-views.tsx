@@ -102,6 +102,8 @@ export function ResourceCatalog({ data, budget, project, usageBudget, usageResou
           value={query} onChange={(event) => setQuery(event.target.value)} />
         {budget && recalculate && <button type="button" title="F5" onClick={recalculate}>Recalcular todo</button>}
         {subBudget && <span>Consolidado · {subBudget.name}</span>}
+        {subBudget && budget?.analyses.some(a => a.components.some(c => c.sub_analysis_id)) &&
+          <span>El desagregado puede diferir del presupuesto por el redondeo de subpartidas.</span>}
         {recalculationPending && <span className="provisional-amount">Recálculo pendiente</span>}
       </div>
       <div className="table-scroll">

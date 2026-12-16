@@ -78,18 +78,19 @@ pub(crate) fn insert_analysis(
             analysis.origin.as_ref().map(|origin| &origin.analysis_id),
         ])?;
     let mut components = connection.prepare_cached(
-        "INSERT INTO components (budget_id, analysis_id, id, resource_id, mode, factor, position)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        "INSERT INTO components (budget_id, analysis_id, id, resource_id, mode, factor, position, sub_analysis_id)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
     )?;
     for (position, component) in analysis.components.iter().enumerate() {
         components.execute(params![
             budget_id,
             analysis.id,
             component.id,
-            component.resource_id,
+            (!component.resource_id.is_empty()).then_some(&component.resource_id),
             component.mode.tag(),
             component.factor,
             ordinal(position)?,
+            component.sub_analysis_id,
         ])?;
     }
     Ok(())

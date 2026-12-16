@@ -92,6 +92,9 @@ export function duplicateBudget(source: Budget, name: string, copiedIds?: Map<Id
     return { ...analysis, id, code: null, components };
   });
   const mapped = new Map(budget.analyses.map((analysis, index) => [analysis.id, analyses[index].id]));
+  for (const analysis of analyses) for (const component of analysis.components) {
+    if (component.sub_analysis_id) component.sub_analysis_id = mapped.get(component.sub_analysis_id) ?? component.sub_analysis_id;
+  }
   const sub_budgets = budget.sub_budgets.map((sub) => ({
     ...sub, id: newId(), nodes: cloneNodes(sub.nodes).map((node) => ({
       ...node, analysis_id: mapped.get(node.analysis_id ?? '') ?? null,

@@ -129,7 +129,9 @@ pub(super) fn prepare(
                 }
             });
             for component in &mut analysis.components {
-                component.resource_id = resources[&component.resource_id].clone();
+                if component.sub_analysis_id.is_none() {
+                    component.resource_id = resources[&component.resource_id].clone();
+                }
             }
         }
     }

@@ -69,6 +69,7 @@ pub(crate) fn validate_budget<'a>(
         "Subpresupuestos",
     )?;
     let analysis_index = index_by_id(&budget.analyses, |analysis| &analysis.id, "Análisis")?;
+    crate::analysis_graph::order(&budget.analyses)?;
     let allow_pending = matches!(validation, BudgetValidation::AllowPendingInDraft)
         && budget.status == BudgetStatus::Draft;
     let mut node_ids = HashSet::new();
@@ -141,7 +142,9 @@ fn validate_analysis(analysis: &Analysis, resources: &HashMap<&str, usize>) -> R
     let productivity = parse(&analysis.productivity, QUANTITY_SCALE, &field)?;
     index_by_id(&analysis.components, |component| &component.id, &label)?;
     for component in &analysis.components {
-        resource_exists(resources, &component.resource_id, &label)?;
+        if component.sub_analysis_id.is_none() {
+            resource_exists(resources, &component.resource_id, &label)?;
+        }
         if !component.factor.is_empty() {
             let field = format!("{label}, factor del componente «{}»", component.id);
             parse(&component.factor, QUANTITY_SCALE, &field)?;

@@ -4,6 +4,39 @@ use powerchost_formula::{calculate_formula, FormulaDefinition, IndexGroup, Monom
 use rust_decimal::Decimal;
 
 #[test]
+fn nested_subanalysis_is_expanded_to_real_indices() {
+    let (mut budget, resources) = common::budget();
+    budget.prices[0].amount = "10".into();
+    budget.prices[1].amount = "20".into();
+    budget.prices[2].amount = "30".into();
+    let mut child = budget.analyses[0].clone();
+    child.id = "sub-apu".into();
+    budget.analyses[0].components = vec![powerchost_domain::Component {
+        id: "sp".into(),
+        resource_id: String::new(),
+        sub_analysis_id: Some(child.id.clone()),
+        mode: powerchost_domain::ComponentMode::Quantity,
+        factor: "0.5".into(),
+    }];
+    budget.analyses.push(child);
+    let result = calculate_formula(
+        &budget,
+        &resources,
+        &FormulaDefinition {
+            sub_budget_ids: vec!["infraestructura".into()],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let actual: Vec<_> = result
+        .raw
+        .iter()
+        .map(|entry| (entry.index.as_str(), entry.amount.as_str()))
+        .collect();
+    assert_eq!(actual, [("21", "10"), ("39", "15"), ("47", "5")]);
+}
+
+#[test]
 fn drafts_allow_grouping_without_final_monomials() {
     let (budget, resources) = common::budget();
     let definition = FormulaDefinition {

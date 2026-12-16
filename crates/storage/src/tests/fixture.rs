@@ -10,6 +10,7 @@ use crate::{Store, StoredWorkspace};
 pub(super) fn legacy_database(path: &Path, workspace: &Workspace, version: u32) -> StoredWorkspace {
     let mut store = Store::open(path).unwrap();
     let snapshot = store.save(0, workspace).unwrap();
+    downgrade_components(&store);
     if version == 1 {
         store
             .connection
@@ -47,6 +48,23 @@ pub(super) fn legacy_database(path: &Path, workspace: &Workspace, version: u32) 
         .pragma_update(None, "user_version", version)
         .unwrap();
     snapshot
+}
+
+pub(super) fn downgrade_components(store: &Store) {
+    store.connection.execute_batch(
+        "CREATE TABLE components_v4 (
+           budget_id TEXT NOT NULL, analysis_id TEXT NOT NULL, id TEXT NOT NULL,
+           resource_id TEXT NOT NULL REFERENCES resources(id),
+           mode TEXT NOT NULL CHECK (mode IN ('quantity', 'crew', 'percent_labor')),
+           factor TEXT NOT NULL, position INTEGER NOT NULL,
+           PRIMARY KEY (budget_id, analysis_id, id),
+           FOREIGN KEY (budget_id, analysis_id) REFERENCES analyses(budget_id, id)
+         ) STRICT;
+         INSERT INTO components_v4 SELECT budget_id, analysis_id, id, resource_id, mode, factor, position FROM components;
+         DROP TABLE components;
+         ALTER TABLE components_v4 RENAME TO components;
+         CREATE INDEX components_by_resource ON components(resource_id);"
+    ).unwrap();
 }
 
 pub(super) fn workspace() -> Workspace {
@@ -146,6 +164,7 @@ fn budget() -> Budget {
             components: vec![Component {
                 id: "componente-1".into(),
                 resource_id: "recurso-1".into(),
+                sub_analysis_id: None,
                 mode: ComponentMode::Quantity,
                 factor: "1.000000".into(),
             }],

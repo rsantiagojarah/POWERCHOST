@@ -8,6 +8,16 @@ use crate::{
     ComponentTotals, Resource, ResourceKind,
 };
 
+pub(crate) fn empty_analysis_issue(analysis: &Analysis) -> Option<BudgetIssue> {
+    analysis.components.is_empty().then(|| BudgetIssue {
+        analysis_id: analysis.id.clone(),
+        component_id: None,
+        node_id: None,
+        kind: BudgetIssueKind::EmptyAnalysis,
+        quantity: None,
+    })
+}
+
 pub(crate) struct AnalysisCalculation {
     pub totals: AnalysisTotals,
     pub unit_price: Decimal,
@@ -56,9 +66,19 @@ impl PendingInputs {
     }
 }
 
-pub(crate) fn has_pending_inputs(analysis: &Analysis, prices: &HashMap<&str, Decimal>) -> bool {
+pub(crate) fn has_pending_inputs(
+    analysis: &Analysis,
+    prices: &HashMap<&str, Decimal>,
+    children: &HashMap<&str, (Decimal, bool)>,
+) -> bool {
     analysis.components.iter().any(|component| {
-        let price = prices.get(component.resource_id.as_str()).copied();
+        let price = if let Some(child) = component.sub_analysis_id.as_deref() {
+            children
+                .get(child)
+                .and_then(|(price, pending)| (!pending).then_some(*price))
+        } else {
+            prices.get(component.resource_id.as_str()).copied()
+        };
         PendingInputs::for_component(component, price).any()
     })
 }
@@ -69,6 +89,7 @@ pub(crate) fn calculate_analysis(
     resources: &[Resource],
     resource_index: &HashMap<&str, usize>,
     prices: &HashMap<&str, Decimal>,
+    children: &HashMap<&str, (Decimal, bool)>,
     allow_pending: bool,
 ) -> Result<AnalysisCalculation, String> {
     let field = format!("APU «{}»", analysis.name);
@@ -78,6 +99,36 @@ pub(crate) fn calculate_analysis(
     let mut issues = Vec::new();
 
     for component in &analysis.components {
+        if let Some(child) = component.sub_analysis_id.as_deref() {
+            let child_value = children.get(child);
+            let pending =
+                component.factor.is_empty() || child_value.is_none_or(|(_, pending)| *pending);
+            if pending {
+                if !allow_pending {
+                    return Err(format!("{field}: falta completar la subpartida «{child}»."));
+                }
+                issues.push(issue(
+                    analysis,
+                    component,
+                    if component.factor.is_empty() {
+                        BudgetIssueKind::Factor
+                    } else {
+                        BudgetIssueKind::Price
+                    },
+                    (!component.factor.is_empty()).then(|| component.factor.clone()),
+                ));
+                contributions.push(Contribution::Pending);
+                continue;
+            }
+            let quantity = parse(&component.factor, QUANTITY_SCALE, &field)?;
+            let price = child_value.expect("validado").0;
+            contributions.push(Contribution::Ready {
+                quantity,
+                price,
+                partial: rounded_money(multiply(quantity, price, &field)?),
+            });
+            continue;
+        }
         let resource = &resources[resource_index[component.resource_id.as_str()]];
         let price = prices.get(resource.id.as_str()).copied();
         let pending = PendingInputs::for_component(component, price);

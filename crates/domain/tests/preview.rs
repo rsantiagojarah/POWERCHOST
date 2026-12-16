@@ -218,6 +218,7 @@ fn price(resource: &str, amount: &str) -> Price {
 
 fn component(id: &str, resource: &str, mode: ComponentMode, factor: &str) -> Component {
     Component {
+        sub_analysis_id: None,
         id: id.into(),
         resource_id: resource.into(),
         mode,

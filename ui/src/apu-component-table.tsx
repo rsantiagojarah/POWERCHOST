@@ -10,11 +10,14 @@ interface ApuComponentTableProps {
   budget: Budget;
   resources: Resource[];
   totals?: AnalysisTotals;
+  analysisTotals?: AnalysisTotals[];
+  allIssues?: BudgetIssue[];
   issues?: BudgetIssue[];
   onFactor?: (component: Component, value: string) => void;
   onPrice?: (resource: Resource, value: string) => void;
   onEdit?: (component: Component) => void;
   onRemove?: (component: Component) => void;
+  onOpenSubanalysis?: (id: string) => void;
   selection?: { componentId?: string; onChange: (component: Component) => void };
   scrollToLatest?: boolean;
 }
@@ -23,8 +26,8 @@ function displayQuantity(value: string) {
   return amount(value, 4);
 }
 
-export function ApuComponentTable({ analysis, budget, resources, totals, issues, onFactor,
-  onPrice, onEdit, onRemove, selection, scrollToLatest }: ApuComponentTableProps) {
+export function ApuComponentTable({ analysis, budget, resources, totals, analysisTotals, allIssues, issues, onFactor,
+  onPrice, onEdit, onRemove, onOpenSubanalysis, selection, scrollToLatest }: ApuComponentTableProps) {
   const scroll = useRef<HTMLDivElement>(null);
   const [localSelection, setLocalSelection] = useState<{ budget: string; analysis: string; component: string }>();
   const selected = selection ? selection.componentId :
@@ -58,6 +61,9 @@ export function ApuComponentTable({ analysis, budget, resources, totals, issues,
   function keyboard(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget || !analysis.components.length) return;
     const current = analysis.components.findIndex(({ id }) => id === selected);
+    if (event.key === 'Enter' && current >= 0 && analysis.components[current].sub_analysis_id && onOpenSubanalysis) {
+      event.preventDefault(); onOpenSubanalysis(analysis.components[current].sub_analysis_id!); return;
+    }
     let index: number;
     if (event.key === 'Home') index = 0;
     else if (event.key === 'End') index = analysis.components.length - 1;
@@ -89,8 +95,11 @@ export function ApuComponentTable({ analysis, budget, resources, totals, issues,
         </tr></thead>
         <tbody>{analysis.components.map((component) => {
           const resource = catalog.get(component.resource_id);
+          const child = budget.analyses.find(item => item.id === component.sub_analysis_id);
           const result = results.get(component.id);
-          const name = resource?.name ?? 'Insumo no disponible';
+          const childPrice = child && !allIssues?.some(issue => issue.analysis_id === child.id && issue.kind !== 'quantity')
+            ? analysisTotals?.find(entry => entry.id === child.id)?.unit_price : undefined;
+          const name = child?.name ?? resource?.name ?? 'Insumo no disponible';
           const crew = component.mode === 'crew';
           const percent = component.mode === 'percent_labor';
           const price = prices.get(component.resource_id) ?? '';
@@ -104,12 +113,15 @@ export function ApuComponentTable({ analysis, budget, resources, totals, issues,
             <tr key={component.id} className={selected === component.id ? 'selected' : undefined} aria-selected={selected === component.id}
               onFocusCapture={() => selectComponent(component.id)} onPointerDown={(event) => {
                 if (event.button === 0 && event.pointerType === 'mouse') selectRow(component.id, event.target);
-              }} onClick={(event) => selectRow(component.id, event.target)}>
-              <td className="code" title={resource && `${resource.code} · ${resourceKinds[resource.kind]}`}>{resource?.code ?? '—'}</td>
-              <td title={name}>{name}</td><td title={percent ? '%MO' : resource?.unit}>{percent ? '%MO' : resource?.unit ?? '—'}</td>
+              }} onClick={(event) => selectRow(component.id, event.target)}
+              onDoubleClick={(event) => { if (component.sub_analysis_id && !(event.target as Element).closest('input,button'))
+                onOpenSubanalysis?.(component.sub_analysis_id); }}>
+              <td className="code" title={child ? 'Subpartida' : resource && `${resource.code} · ${resourceKinds[resource.kind]}`}>
+                {child ? `SP ${child.code ?? ''}` : resource?.code ?? '—'}</td>
+              <td title={child ? `${name} · doble clic para abrir` : name}>{name}</td><td title={percent ? '%MO' : child?.unit ?? resource?.unit}>{percent ? '%MO' : child?.unit ?? resource?.unit ?? '—'}</td>
               <td className="numeric">{crew ? factor('Cuadrilla') : '—'}</td>
               <td className="numeric" title={crew ? amount(calculatedQuantity, 4) : undefined}>{crew ? amount(calculatedQuantity, 4) : factor(percent ? 'Porcentaje' : 'Cantidad')}</td>
-              <td className={`numeric${!percent && !price ? ' apu-pending' : ''}`} title={percent ? amount(result?.unit_price) : undefined}>{percent ? amount(result?.unit_price) : (
+              <td className={`numeric${!percent && !child && !price ? ' apu-pending' : ''}`} title={percent ? amount(result?.unit_price) : undefined}>{percent || child ? amount(result?.unit_price ?? childPrice) : (
                 <InlineDecimal label={budget.direct_administration ? `Precio base sin IGV de ${name}` : `Precio de ${name}`}
                   value={price} decimals={2} allowEmpty onCommit={onPrice && resource && ((value) => onPrice(resource, value))}
                   format={(value) => amount(budget.direct_administration ? result?.unit_price : value)} />
@@ -143,9 +155,9 @@ export function ApuCostSummary({ analysis, currency, resources, totals, issues }
 }) {
   const catalog = new Map(resources.map((resource) => [resource.id, resource.kind]));
   const results = new Map(totals?.components.map((component) => [component.id, component.partial]));
-  const costs = new Map<Resource['kind'], bigint>();
+  const costs = new Map<Resource['kind'] | 'subanalysis', bigint>();
   for (const component of analysis.components) {
-    const kind = catalog.get(component.resource_id);
+    const kind = component.sub_analysis_id ? 'subanalysis' : catalog.get(component.resource_id);
     const partial = results.get(component.id);
     if (kind && partial !== undefined) costs.set(kind, (costs.get(kind) ?? 0n) + cents(partial));
   }
@@ -157,6 +169,8 @@ export function ApuCostSummary({ analysis, currency, resources, totals, issues }
         {Object.entries(resourceKinds).map(([kind, label]) => (
           <div key={kind}><dt>{label}</dt><dd className="numeric">{moneyFromCents(costs.get(kind as Resource['kind']))}</dd></div>
         ))}
+        {analysis.components.some(c => c.sub_analysis_id) && <div><dt>Subpartidas</dt>
+          <dd className="numeric">{moneyFromCents(costs.get('subanalysis'))}</dd></div>}
         <div className="apu-cost-total"><dt>Precio unitario</dt><dd className="numeric">{amount(totals?.unit_price)}</dd></div>
       </dl>
       {issues?.length ? <p className="apu-pending">Cálculo parcial</p> : null}

@@ -205,6 +205,7 @@ export function BudgetView({
           mode="insert" filters={analysisFilters}
           selectedId={insertionAnchor?.analysis_id} canInsertBefore={Boolean(insertionAnchor)} open={open}
           onEditData={editAnalysisData}
+          onAddDraft={(analysis) => editBudget(current => { current.analyses.push(analysis); })}
           onClose={() => setInsertion(undefined)} onAccept={(choice, options) => {
             if (choice) {
               const target = options?.before ? insertion.anchorId : insertion.cursorId ?? insertion.anchorId;

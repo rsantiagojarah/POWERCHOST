@@ -31,14 +31,15 @@ pub(super) fn read_analyses(
 ) -> rusqlite::Result<HashMap<String, Vec<Analysis>>> {
     let components = collect_rows(
         connection,
-        "SELECT budget_id, analysis_id, id, resource_id, mode, factor FROM components
+        "SELECT budget_id, analysis_id, id, resource_id, mode, factor, sub_analysis_id FROM components
          ORDER BY budget_id, analysis_id, position",
         |row| {
             Ok((
                 (row.get(0)?, row.get(1)?),
                 Component {
                     id: row.get(2)?,
-                    resource_id: row.get(3)?,
+                    resource_id: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
+                    sub_analysis_id: row.get(6)?,
                     mode: read_tag(row, 4)?,
                     factor: row.get(5)?,
                 },

@@ -2,13 +2,13 @@ use std::collections::{HashMap, HashSet};
 
 use rust_decimal::Decimal;
 
-use crate::analysis::{calculate_analysis, has_pending_inputs};
+use crate::analysis::{calculate_analysis, empty_analysis_issue, has_pending_inputs};
 use crate::decimal::{add, money, multiply, parse, percent, rounded_money, QUANTITY_SCALE};
 use crate::hierarchy::Hierarchy;
 use crate::validation::{resource_index, validate_budget, BudgetValidation};
 use crate::{
-    Analysis, AnalysisPreview, Budget, BudgetIssue, BudgetIssueKind, BudgetPreview, BudgetTotals,
-    Measurement, MeasurementKind, Node, NodeKind, NodeTotals, Resource,
+    Budget, BudgetIssue, BudgetIssueKind, BudgetPreview, BudgetTotals, Measurement,
+    MeasurementKind, Node, NodeKind, NodeTotals, Resource,
 };
 
 pub fn calculate_budget(budget: &Budget, resources: &[Resource]) -> Result<BudgetTotals, String> {
@@ -17,49 +17,6 @@ pub fn calculate_budget(budget: &Budget, resources: &[Resource]) -> Result<Budge
 
 pub fn preview_budget(budget: &Budget, resources: &[Resource]) -> Result<BudgetPreview, String> {
     calculate(budget, resources, true)
-}
-
-/// Permite consultar también un análisis que aún no está vinculado a ninguna partida.
-pub fn preview_analysis(
-    budget: &Budget,
-    resources: &[Resource],
-    analysis_id: &str,
-) -> Result<AnalysisPreview, String> {
-    let analysis = budget
-        .analyses
-        .iter()
-        .find(|analysis| analysis.id == analysis_id)
-        .ok_or_else(|| format!("No existe el análisis «{analysis_id}» en este presupuesto."))?;
-    let resource_index = resource_index(resources)?;
-    let inputs = validate_budget(
-        budget,
-        &resource_index,
-        BudgetValidation::AllowPendingInDraft,
-    )?;
-    let result = calculate_analysis(
-        analysis,
-        inputs.workday,
-        resources,
-        &resource_index,
-        &inputs.prices,
-        true,
-    )?;
-    let mut issues = result.issues;
-    issues.extend(empty_analysis_issue(analysis));
-    Ok(AnalysisPreview {
-        totals: result.totals,
-        issues,
-    })
-}
-
-fn empty_analysis_issue(analysis: &Analysis) -> Option<BudgetIssue> {
-    analysis.components.is_empty().then(|| BudgetIssue {
-        analysis_id: analysis.id.clone(),
-        component_id: None,
-        node_id: None,
-        kind: BudgetIssueKind::EmptyAnalysis,
-        quantity: None,
-    })
 }
 
 fn calculate(
@@ -74,13 +31,15 @@ fn calculate(
         BudgetValidation::RequireComplete
     };
     let inputs = validate_budget(budget, &resource_index, validation)?;
-    let linked_analyses: HashSet<_> = budget
+    let roots: HashSet<_> = budget
         .sub_budgets
         .iter()
         .flat_map(|sub_budget| &sub_budget.nodes)
         .filter_map(|node| node.analysis_id.as_deref())
         .collect();
-    let mut analyses = Vec::with_capacity(budget.analyses.len());
+    let linked_analyses = crate::analysis_graph::reachable(&budget.analyses, roots.into_iter());
+    let mut calculated = HashMap::new();
+    let mut children = HashMap::new();
     let mut unit_prices = HashMap::with_capacity(budget.analyses.len());
     let mut issues: Vec<_> = budget
         .sub_budgets
@@ -95,9 +54,10 @@ fn calculate(
             quantity: None,
         })
         .collect();
-    for analysis in &budget.analyses {
+    for position in crate::analysis_graph::order(&budget.analyses)? {
+        let analysis = &budget.analyses[position];
         let is_linked = linked_analyses.contains(analysis.id.as_str());
-        if !is_linked && has_pending_inputs(analysis, &inputs.prices) {
+        if !is_linked && has_pending_inputs(analysis, &inputs.prices, &children) {
             continue;
         }
         if allow_pending && is_linked {
@@ -109,12 +69,25 @@ fn calculate(
             resources,
             &resource_index,
             &inputs.prices,
+            &children,
             allow_pending && is_linked,
         )?;
         unit_prices.insert(analysis.id.as_str(), result.unit_price);
-        analyses.push(result.totals);
+        children.insert(
+            analysis.id.as_str(),
+            (
+                result.unit_price,
+                !result.issues.is_empty() || analysis.components.is_empty(),
+            ),
+        );
+        calculated.insert(analysis.id.as_str(), result.totals);
         issues.extend(result.issues);
     }
+    let analyses = budget
+        .analyses
+        .iter()
+        .filter_map(|a| calculated.remove(a.id.as_str()))
+        .collect();
 
     let mut nodes = Vec::new();
     let mut direct_cost = Decimal::ZERO;

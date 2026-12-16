@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { describeError, exportBudget, loadWorkspace, previewBudget, registerCatalogAnalysis, replaceResource, saveWorkspace,
+import { describeError, exportBudget, loadWorkspace, previewBudget, registerCatalogAnalysis, registerCatalogAnalysisGraph, replaceResource, saveWorkspace,
   updateTitleCatalog, type BudgetLetterhead } from './bridge';
 import type { Analysis, Budget, BudgetPreview, Id, Mutate, Project, Resource } from './model';
 import { markSaved, mergeCatalog, publish, record, startHistory, step, type Direction, type History, type WorkLocation } from './workspace-history';
@@ -81,9 +81,10 @@ export function useWorkspace(location: WorkLocation, navigate: (target: WorkLoca
     });
   }
 
-  async function registerAnalysis(project: Project, budget: Budget, analysis: Analysis): Promise<Analysis> {
+  async function registerAnalysis(project: Project, budget: Budget, analysis: Analysis, descendants: Analysis[] = []): Promise<Analysis> {
     if (!stored || busyRef.current) throw new Error('Espera a que termine la operación actual.');
-    if (analysis.components.some(c => !stored.data.resources.some(r => r.id === c.resource_id))) {
+    const resourceIds = new Set(stored.data.resources.map(r => r.id));
+    if ([analysis, ...descendants].some(a => a.components.some(c => !c.sub_analysis_id && !resourceIds.has(c.resource_id)))) {
       throw new Error('Hay insumos que ya no están disponibles. Revisa el análisis antes de registrarlo.');
     }
     busyRef.current = true;
@@ -94,7 +95,8 @@ export function useWorkspace(location: WorkLocation, navigate: (target: WorkLoca
         sub_budgets: budget.sub_budgets.map((sub) => ({ ...sub, nodes: [] })),
       }] };
       const catalogs = project.group_number == null ? stored.data.catalogs : undefined;
-      const saved = await registerCatalogAnalysis(stored.revision, scope, budget.id, analysis, catalogs);
+      const saved = descendants.length ? await registerCatalogAnalysisGraph(stored.revision, scope, budget.id, [analysis, ...descendants], catalogs) :
+        await registerCatalogAnalysis(stored.revision, scope, budget.id, analysis, catalogs);
       const savedProject = saved.data.projects.find((item) => item.id === project.id);
       const entries = savedProject?.budgets.find((item) => item.id === budget.id)?.analyses ?? [];
       const registered = entries.find((item) => item.id === analysis.id) ??
@@ -106,9 +108,15 @@ export function useWorkspace(location: WorkLocation, navigate: (target: WorkLoca
         const target = data.projects.find((item) => item.id === project.id);
         const targetBudget = target?.budgets.find((item) => item.id === budget.id);
         if (!target || !targetBudget || targetBudget.status !== 'draft') return;
-        if (targetBudget.analyses.some(({ id }) => id === registered.id)) return data;
-        if (registered.components.some(c => !data.resources.some(r => r.id === c.resource_id))) return;
-        const updated = { ...targetBudget, analyses: [...targetBudget.analyses, registered] };
+        const selectedIds = new Set([registered.id, ...descendants.map(a => a.id)]);
+        const existingIds = new Set(targetBudget.analyses.map(a => a.id));
+        const additions = entries.filter(a => selectedIds.has(a.id) && !existingIds.has(a.id));
+        if (!additions.length) return data;
+        const availableResources = new Set(data.resources.map(r => r.id));
+        if (additions.some(a => a.components.some(c => !c.sub_analysis_id && !availableResources.has(c.resource_id)))) return;
+        const available = new Set([...targetBudget.analyses, ...additions].map(a => a.id));
+        if (additions.some(a => a.components.some(c => c.sub_analysis_id && !available.has(c.sub_analysis_id)))) return;
+        const updated = { ...targetBudget, analyses: [...targetBudget.analyses, ...additions] };
         const work = { ...target, group_number: savedProject.group_number,
           budgets: target.budgets.map(b => b === targetBudget ? updated : b) };
         return { ...data, projects: data.projects.map(p => p === target ? work : p) };

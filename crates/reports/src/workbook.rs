@@ -1,6 +1,6 @@
-use powerchost_domain::{
-    consolidate_resources, effective_resource_prices, Budget, BudgetTotals, NodeKind, Resource,
-};
+use powerchost_domain::{Budget, BudgetTotals, NodeKind, Resource};
+mod resource_sheet;
+pub use resource_sheet::resources_sheet;
 use rust_xlsxwriter::{Format, Worksheet, XlsxError};
 use std::collections::HashMap;
 
@@ -142,6 +142,7 @@ pub fn analyses_sheet(
         .iter()
         .map(|resource| (resource.id.as_str(), resource))
         .collect();
+    let definitions: HashMap<_, _> = budget.analyses.iter().map(|a| (a.id.as_str(), a)).collect();
     let mut row = 1;
     for analysis in &budget.analyses {
         let Some(calculated) = analysis_totals.get(analysis.id.as_str()) else {
@@ -157,71 +158,27 @@ pub fn analyses_sheet(
             .map(|component| (component.id.as_str(), component))
             .collect();
         for component in &analysis.components {
-            let resource = resources
-                .get(component.resource_id.as_str())
-                .ok_or("Falta un insumo del análisis.")?;
+            let (name, unit) = if let Some(id) = component.sub_analysis_id.as_deref() {
+                let sub = definitions
+                    .get(id)
+                    .ok_or("Falta el análisis de una subpartida.")?;
+                (format!("SP · {}", sub.name), sub.unit.as_str())
+            } else {
+                let resource = resources
+                    .get(component.resource_id.as_str())
+                    .ok_or("Falta un insumo del análisis.")?;
+                (resource.name.clone(), resource.unit.as_str())
+            };
             let value = components
                 .get(component.id.as_str())
                 .ok_or("Falta el cálculo de un insumo.")?;
-            text(sheet, row, 1, &resource.name)?;
-            text(sheet, row, 2, &resource.unit)?;
+            text(sheet, row, 1, &name)?;
+            text(sheet, row, 2, unit)?;
             number(sheet, row, 3, &value.quantity, &quantity)?;
             number(sheet, row, 4, &value.unit_price, &money)?;
             number(sheet, row, 5, &value.partial, &money)?;
             row += 1;
         }
-    }
-    Ok(())
-}
-
-pub fn resources_sheet(
-    sheet: &mut Worksheet,
-    budget: &Budget,
-    resources: &[Resource],
-    totals: &BudgetTotals,
-) -> Result<(), String> {
-    header(
-        sheet,
-        "Insumos",
-        &[
-            "Código",
-            "Insumo",
-            "Und.",
-            "IU",
-            "Cantidad",
-            "Precio de revisión",
-            "Importe",
-        ],
-        &[16, 48, 12, 10, 17, 18, 17],
-    )?;
-    let money = Format::new().set_num_format("#,##0.00");
-    let quantity = Format::new().set_num_format("#,##0.######");
-    let prices = effective_resource_prices(budget)?;
-    let usages = consolidate_resources(budget, totals)?;
-    let usages: HashMap<_, _> = usages
-        .iter()
-        .map(|item| (item.resource_id.as_str(), item))
-        .collect();
-    let mut row = 1;
-    for resource in resources {
-        let Some(usage) = usages.get(resource.id.as_str()) else {
-            continue;
-        };
-        text(sheet, row, 0, &resource.code)?;
-        text(sheet, row, 1, &resource.name)?;
-        text(sheet, row, 2, &resource.unit)?;
-        text(
-            sheet,
-            row,
-            3,
-            resource.unified_index.as_deref().unwrap_or(""),
-        )?;
-        number(sheet, row, 4, &usage.quantity.to_string(), &quantity)?;
-        if let Some(price) = prices.get(resource.id.as_str()) {
-            number(sheet, row, 5, &price.to_string(), &money)?;
-        }
-        number(sheet, row, 6, &usage.amount.to_string(), &money)?;
-        row += 1;
     }
     Ok(())
 }

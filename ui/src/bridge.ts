@@ -43,6 +43,10 @@ export const registerCatalogAnalysis = (expected_revision: number, project: Proj
   catalogs?: ProjectCatalogs) =>
   invoke<StoredWorkspace>('register_catalog_analysis', { expected_revision, project, budget_id, analysis, catalogs });
 
+export const registerCatalogAnalysisGraph = (expected_revision: number, project: Project, budget_id: Id, analyses: Analysis[],
+  catalogs?: ProjectCatalogs) =>
+  invoke<StoredWorkspace>('register_catalog_analysis_graph', { expected_revision, project, budget_id, analyses, catalogs });
+
 export const previewBudget = (budget: Budget, resources: Resource[]) =>
   invoke<BudgetPreview>('preview_budget', { budget, resources });
 

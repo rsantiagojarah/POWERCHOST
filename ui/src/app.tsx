@@ -196,7 +196,7 @@ export function App() {
               resources={actions.data.resources} totals={totals} issues={issues} recalculate={recalculateBudget}
               published={published} recalculation={recalculation} titleCatalog={workspace.titleCatalog}
               analysisCatalog={{ project, projects: workspace.savedProjects,
-                register: (analysis) => workspace.registerAnalysis(project, budget, analysis) }}
+                register: (analysis, descendants) => workspace.registerAnalysis(project, budget, analysis, descendants) }}
               editBudget={editBudget} editSub={editSub} open={setDialog} analysisFilters={analysisFilters}
               select={(id) => select({ project: project.id, budget: budget.id, sub: sub.id, node: id })}
               subBudgets={budget.sub_budgets} selectSub={(id: Id) => select({ project: project.id, budget: budget.id, sub: id })}

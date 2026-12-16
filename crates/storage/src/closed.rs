@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-use powerchost_domain::{calculate_budget, BudgetStatus, Workspace};
+use powerchost_domain::{calculate_budget, consolidate_resources, BudgetStatus, Workspace};
 
 pub(crate) fn protect(previous: &Workspace, candidate: &Workspace) -> Result<(), String> {
     let budgets: HashMap<_, _> = candidate
@@ -55,12 +55,21 @@ pub(crate) fn protect(previous: &Workspace, candidate: &Workspace) -> Result<(),
 
     for (_, budget) in budgets.values() {
         if budget.status == BudgetStatus::Closed && !locked_budgets.contains(budget.id.as_str()) {
-            calculate_budget(budget, &candidate.resources).map_err(|error| {
+            let totals = calculate_budget(budget, &candidate.resources).map_err(|error| {
                 format!(
                     "No se pudo cerrar el presupuesto «{}». {error}",
                     budget.name
                 )
             })?;
+            if budget
+                .analyses
+                .iter()
+                .any(|a| a.components.iter().any(|c| c.sub_analysis_id.is_some()))
+            {
+                consolidate_resources(budget, &totals).map_err(|error| {
+                    format!("No se pudo cerrar el presupuesto «{}»: no se puede consolidar sus insumos. {error}", budget.name)
+                })?;
+            }
         }
     }
 

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use rust_decimal::Decimal;
 
-use crate::decimal::{add, multiply};
+use crate::wide_quantity::WideQuantity;
 use crate::{Budget, BudgetTotals, ComponentMode};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -10,6 +10,7 @@ pub struct ResourceContribution {
     pub resource_id: String,
     pub quantity: Decimal,
     pub amount: Decimal,
+    pub rounded_amount: Option<String>,
 }
 
 pub(crate) type PendingContributions<'a> = HashMap<(&'a str, &'a str), Option<&'a str>>;
@@ -18,6 +19,13 @@ pub(crate) struct ResourceAmounts {
     pub resource_id: String,
     pub quantity: Option<Decimal>,
     pub amount: Option<Decimal>,
+    pub rounded_amount: Option<String>,
+}
+
+struct WideAmounts {
+    resource_id: String,
+    quantity: Option<WideQuantity>,
+    amount: Option<WideQuantity>,
 }
 
 /// Consolida los aportes unitarios por insumo según las partidas que los usan.
@@ -36,6 +44,7 @@ pub fn consolidate_resources(
                 resource_id: entry.resource_id,
                 quantity,
                 amount,
+                rounded_amount: entry.rounded_amount,
             }),
             _ => Err(format!(
                 "El cálculo del insumo «{}» está incompleto.",
@@ -50,6 +59,22 @@ pub(crate) fn resource_amounts(
     totals: &BudgetTotals,
     pending: &PendingContributions<'_>,
 ) -> Result<Vec<ResourceAmounts>, String> {
+    let reachable = crate::analysis_graph::reachable(
+        &budget.analyses,
+        budget.sub_budgets.iter().flat_map(|sub| {
+            sub.nodes
+                .iter()
+                .filter_map(|node| node.analysis_id.as_deref())
+        }),
+    );
+    if budget
+        .analyses
+        .iter()
+        .filter(|a| reachable.contains(a.id.as_str()))
+        .all(|a| a.components.iter().all(|c| c.sub_analysis_id.is_none()))
+    {
+        return crate::resources_direct::resource_amounts(budget, totals, pending);
+    }
     let analyses: HashMap<_, _> = budget
         .analyses
         .iter()
@@ -67,6 +92,8 @@ pub(crate) fn resource_amounts(
         .collect();
     let mut contributions = Vec::new();
     let mut resource_positions = HashMap::new();
+    let mut scales: HashMap<&str, Option<WideQuantity>> = HashMap::new();
+    let mut roots = Vec::new();
 
     for node in budget
         .sub_budgets
@@ -76,13 +103,13 @@ pub(crate) fn resource_amounts(
         let Some(analysis_id) = node.analysis_id.as_deref() else {
             continue;
         };
-        let Some(analysis) = analyses.get(analysis_id) else {
+        if !analyses.contains_key(analysis_id) {
             return Err(format!(
                 "Partida «{}»: no existe el análisis «{analysis_id}».",
                 node.code
             ));
-        };
-        let result = calculated.get(analysis_id).ok_or_else(|| {
+        }
+        calculated.get(analysis_id).ok_or_else(|| {
             format!(
                 "Partida «{}»: falta calcular el análisis «{analysis_id}».",
                 node.code
@@ -94,40 +121,76 @@ pub(crate) fn resource_amounts(
         let quantity = (!quantity.is_empty())
             .then(|| calculated_decimal(quantity, "Metrado de la partida"))
             .transpose()?;
+        roots.push(analysis_id);
+        add_contribution(
+            scales
+                .entry(analysis_id)
+                .or_insert_with(|| Some(WideQuantity::zero())),
+            quantity.map(WideQuantity::from_decimal).as_ref(),
+            Some("1"),
+            "Metrado del análisis",
+        )?;
+    }
+
+    for id in crate::analysis_graph::parent_first(&budget.analyses, &roots)? {
+        let analysis = analyses[id];
+        let result = calculated
+            .get(id)
+            .ok_or_else(|| incomplete_analysis(&analysis.name))?;
+        let quantity = scales
+            .remove(id)
+            .unwrap_or_else(|| Some(WideQuantity::zero()));
         let mut values = result.components.iter().peekable();
         for component in &analysis.components {
             let value = values.next_if(|value| value.id == component.id);
-            let (unit_quantity, unit_amount) =
-                if let Some(&known_quantity) = pending.get(&(analysis_id, component.id.as_str())) {
-                    (known_quantity, (known_quantity == Some("0")).then_some("0"))
-                } else if let Some(value) = value {
-                    (Some(value.quantity.as_str()), Some(value.partial.as_str()))
+            let (unit_quantity, unit_amount) = if let Some(&known_quantity) =
+                pending.get(&(analysis.id.as_str(), component.id.as_str()))
+            {
+                (known_quantity, (known_quantity == Some("0")).then_some("0"))
+            } else if let Some(value) = value {
+                (Some(value.quantity.as_str()), Some(value.partial.as_str()))
+            } else {
+                return Err(if values.peek().is_some() {
+                    format!(
+                        "APU «{}»: los aportes calculados no corresponden al análisis.",
+                        analysis.name
+                    )
                 } else {
-                    return Err(if values.peek().is_some() {
-                        format!(
-                            "APU «{}»: los aportes calculados no corresponden al análisis.",
-                            analysis.name
-                        )
-                    } else {
-                        incomplete_analysis(&analysis.name)
-                    });
-                };
+                    incomplete_analysis(&analysis.name)
+                });
+            };
+            if let Some(child_id) = component.sub_analysis_id.as_deref() {
+                add_contribution(
+                    scales
+                        .entry(child_id)
+                        .or_insert_with(|| Some(WideQuantity::zero())),
+                    quantity.as_ref(),
+                    unit_quantity,
+                    "Cantidad de subpartida",
+                )?;
+                continue;
+            }
             let position = *resource_positions
                 .entry(component.resource_id.as_str())
                 .or_insert_with(|| {
                     let position = contributions.len();
-                    contributions.push(ResourceAmounts {
+                    contributions.push(WideAmounts {
                         resource_id: component.resource_id.clone(),
-                        quantity: Some(Decimal::ZERO),
-                        amount: Some(Decimal::ZERO),
+                        quantity: Some(WideQuantity::zero()),
+                        amount: Some(WideQuantity::zero()),
                     });
                     position
                 });
             let entry = &mut contributions[position];
             let field = format!("Consolidado del insumo «{}»", entry.resource_id);
-            add_contribution(&mut entry.amount, quantity, unit_amount, &field)?;
+            add_contribution(&mut entry.amount, quantity.as_ref(), unit_amount, &field)?;
             if component.mode != ComponentMode::PercentLabor {
-                add_contribution(&mut entry.quantity, quantity, unit_quantity, &field)?;
+                add_contribution(
+                    &mut entry.quantity,
+                    quantity.as_ref(),
+                    unit_quantity,
+                    &field,
+                )?;
             }
         }
         if values.next().is_some() {
@@ -135,7 +198,18 @@ pub(crate) fn resource_amounts(
         }
     }
 
-    Ok(contributions)
+    contributions
+        .into_iter()
+        .map(|entry| {
+            let field = format!("Consolidado del insumo «{}»", entry.resource_id);
+            Ok(ResourceAmounts {
+                resource_id: entry.resource_id,
+                quantity: entry.quantity.map(|v| v.as_decimal(&field)).transpose()?,
+                rounded_amount: entry.amount.as_ref().map(|v| v.money()).transpose()?,
+                amount: entry.amount.map(|v| v.as_decimal(&field)).transpose()?,
+            })
+        })
+        .collect()
 }
 
 fn incomplete_analysis(name: &str) -> String {
@@ -143,18 +217,18 @@ fn incomplete_analysis(name: &str) -> String {
 }
 
 fn add_contribution(
-    total: &mut Option<Decimal>,
-    quantity: Option<Decimal>,
+    total: &mut Option<WideQuantity>,
+    quantity: Option<&WideQuantity>,
     unit_amount: Option<&str>,
     field: &str,
 ) -> Result<(), String> {
     let unit_amount = unit_amount
         .map(|amount| calculated_decimal(amount, field))
-        .transpose()?;
+        .transpose()?
+        .map(WideQuantity::from_decimal);
     match (total.as_mut(), quantity, unit_amount) {
         (Some(total), Some(quantity), Some(unit_amount)) => {
-            let contribution = multiply(quantity, unit_amount, field)?;
-            *total = add(*total, contribution, field)?;
+            total.add_assign(&quantity.multiply(&unit_amount)?)?;
         }
         (_, Some(quantity), None) if quantity.is_zero() => {}
         (_, None, Some(unit_amount)) if unit_amount.is_zero() => {}

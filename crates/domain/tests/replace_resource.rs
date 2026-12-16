@@ -57,6 +57,7 @@ fn fixture() -> (Budget, Vec<Resource>) {
 
 fn component(id: &str, resource_id: &str, mode: ComponentMode, factor: &str) -> Component {
     Component {
+        sub_analysis_id: None,
         id: id.into(),
         resource_id: resource_id.into(),
         mode,

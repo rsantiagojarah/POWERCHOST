@@ -134,6 +134,7 @@ fn migrates_v3_preserving_legacy_text_and_apu_numbers() {
     let path = directory.path().join("v3.sqlite3");
     let mut store = Store::open(&path).unwrap();
     let original = store.save(0, &fixture::workspace()).unwrap();
+    fixture::downgrade_components(&store);
     store
         .connection
         .execute_batch(

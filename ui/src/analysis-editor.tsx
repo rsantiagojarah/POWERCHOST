@@ -13,6 +13,7 @@ import { analysisUnitKey } from './node-actions';
 import { appendUniqueResource, updateUniqueResource } from './analysis-resources';
 import { setResourcePrice } from './resource-fields';
 import { duplicateAnalysis } from './structure';
+import { useSubanalysis } from './subanalysis-controls';
 import type { RecalculationSnapshot } from './workspace';
 import type { ProjectCatalogs } from './model';
 import './styles/apu.css';
@@ -41,10 +42,13 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
   const [pickerAnalysisId, setPickerAnalysisId] = useState<string>();
   const [linkPickerOpen, setLinkPickerOpen] = useState(false);
   const [componentSelection, setComponentSelection] = useState<{ budget: string; analysis: string; component: string }>();
-  const analysis = budget.analyses.find((item) => item.id === node.analysis_id);
+  const nested = useSubanalysis(budget, node.analysis_id, edit, open);
+  const analysis = nested.analysis;
+  const currentTotals = nested.path.length > 1 ? analysisTotals?.find(item => item.id === analysis?.id) : totals;
   const selectedComponent = componentSelection?.budget === budget.id && componentSelection.analysis === analysis?.id ?
     analysis?.components.find((component) => component.id === componentSelection.component) : undefined;
-  const selectedName = selectedComponent && (resources.find((resource) => resource.id === selectedComponent.resource_id)?.name ?? 'Insumo no disponible');
+  const selectedName = selectedComponent && (budget.analyses.find(a => a.id === selectedComponent.sub_analysis_id)?.name ??
+    resources.find((resource) => resource.id === selectedComponent.resource_id)?.name ?? 'Insumo no disponible');
   const editable = budget.status === 'draft';
   const unitPending = Boolean(analysis && analysisUnitKey(analysis.unit) !== analysisUnitKey(node.unit));
   const references = analysis ? budget.sub_budgets.reduce((count, sub) =>
@@ -84,7 +88,7 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
     const title = action === 'duplicate' ? 'Duplicar análisis' : action === 'edit' ? 'Editar análisis' : 'Nuevo análisis';
     open({
       title,
-      description: action === 'edit' && references > 1 ? `Este análisis está vinculado a ${references} partidas.` : node.unit,
+      description: action === 'edit' && references > 1 ? `Este análisis está vinculado a ${references} partidas.` : existing?.unit ?? node.unit,
       fields: [
         { name: 'name', label: 'Nombre del análisis', value: action === 'duplicate' ? `${existing?.name} (copia)` : existing?.name ?? node.name },
         { name: 'productivity', label: 'Rendimiento por jornada', value: existing?.productivity ?? '1', decimals: 6 },
@@ -112,6 +116,11 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
 
   function componentEditor(current: Component) {
     if (!analysis) return;
+    if (current.sub_analysis_id) {
+      open({ title: 'Editar subpartida', fields: [{ name: 'factor', label: 'Cantidad', value: current.factor, decimals: 6, required: false }],
+        apply: ({ factor }) => setFactor(current, factor) });
+      return;
+    }
     open({
       title: 'Editar aporte',
       fields: [
@@ -152,8 +161,11 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
   return (
     <div className="detail-content apu-editor">
       <aside className="apu-actions" aria-label="Herramientas del análisis de costos">
+        {nested.path.length > 1 && <button onClick={nested.back}>← Volver al APU</button>}
         <button className="primary" disabled={!editable || !analysis}
           onClick={() => analysis && setPickerAnalysisId(analysis.id)}>Insertar insumo</button>
+        <button disabled={!editable || !analysis} onClick={nested.insert}>Insertar subpartida</button>
+        <button disabled={!editable || !analysis} onClick={nested.create}>Nueva subpartida</button>
         <button disabled={!editable || !selectedComponent}
           aria-label={selectedName ? `Editar aporte de ${selectedName}` : 'Editar aporte seleccionado'}
           title={selectedName ?? 'Selecciona un insumo en la tabla.'}
@@ -163,9 +175,9 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
           title={selectedName ?? 'Selecciona un insumo en la tabla.'}
           onClick={() => selectedComponent && removeComponent(selectedComponent)}>Quitar</button>
         <hr />
-        <button disabled={!editable} onClick={() => analysisEditor('create')}>Nuevo APU</button>
-        <button disabled={!editable} onClick={() => setLinkPickerOpen(true)}>Vincular APU</button>
-          <button disabled={!editable || !analysis || unitPending}
+        <button disabled={!editable || nested.path.length > 1} onClick={() => analysisEditor('create')}>Nuevo APU</button>
+        <button disabled={!editable || nested.path.length > 1} onClick={() => setLinkPickerOpen(true)}>Vincular APU</button>
+          <button disabled={!editable || !analysis || unitPending || nested.path.length > 1}
             title={unitPending ? 'Usa Recalcular todo para actualizar la unidad de la partida.' : undefined}
             onClick={() => analysisEditor('duplicate')}>Duplicar APU</button>
           <button disabled={!editable || !analysis} onClick={() => analysisEditor('edit')}>Editar APU</button>
@@ -185,20 +197,21 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
             <span className="apu-metric">Jornada <strong className="numeric">{amount(budget.workday_hours, 0)} h</strong></span>
           </div>
           <div className="apu-work-area">
-            <ApuComponentTable analysis={analysis} budget={budget} resources={resources} totals={totals} issues={analysisIssues}
+            <ApuComponentTable analysis={analysis} budget={budget} resources={resources} totals={currentTotals} issues={analysisIssues} analysisTotals={analysisTotals} allIssues={issues}
+              onOpenSubanalysis={nested.enter}
               onFactor={editable ? setFactor : undefined}
               selection={{ componentId: selectedComponent?.id, onChange: (component) =>
                 setComponentSelection({ budget: budget.id, analysis: analysis.id, component: component.id }) }}
               onPrice={editable ? (resource, value) => edit((current) => setResourcePrice(current, resource.id, value)) : undefined} />
-            <ApuCostSummary analysis={analysis} currency={budget.currency} resources={resources} totals={totals} issues={analysisIssues} />
+            <ApuCostSummary analysis={analysis} currency={budget.currency} resources={resources} totals={currentTotals} issues={analysisIssues} />
           </div>
           {editable && pickerAnalysisId === analysis.id && (
             <ApuResourcePicker budget={budget} subId={subId} resources={resources} analysis={analysis} usageSnapshot={usageSnapshot}
               actions={resourceActions}
               open={open} insert={insertResource} close={closePicker}>
               <div className="apu-work-area">
-                <ApuComponentTable analysis={analysis} budget={budget} resources={resources} totals={totals} issues={analysisIssues} scrollToLatest />
-                <ApuCostSummary analysis={analysis} currency={budget.currency} resources={resources} totals={totals} issues={analysisIssues} />
+                <ApuComponentTable analysis={analysis} budget={budget} resources={resources} totals={currentTotals} issues={analysisIssues} scrollToLatest />
+                <ApuCostSummary analysis={analysis} currency={budget.currency} resources={resources} totals={currentTotals} issues={analysisIssues} />
               </div>
             </ApuResourcePicker>
           )}
@@ -207,6 +220,7 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
       {editable && linkPickerOpen && (
         <AnalysisPicker budget={budget} catalog={catalog} resources={resources} totals={analysisTotals} issues={issues} filters={filters}
           mode="link" unit={node.unit} selectedId={node.analysis_id} open={open} onEditData={onEditData}
+          onAddDraft={(analysis) => edit(current => { current.analyses.push(analysis); })}
           onClose={() => setLinkPickerOpen(false)} onAccept={(choice) => {
             link(choice);
             setLinkPickerOpen(false);

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { amount, type Budget, type Id, type Resource } from './model';
 import { useCalculation, type RecalculationSnapshot } from './workspace';
+import { reachableAnalyses } from './subanalysis';
 
 export function SubBudgetAmounts({ budget, subId, resources, recalculation }: {
   budget: Budget; subId: Id; resources: Resource[]; recalculation?: RecalculationSnapshot;
@@ -9,7 +10,7 @@ export function SubBudgetAmounts({ budget, subId, resources, recalculation }: {
   const scoped = useMemo(() => {
     const sub = source.sub_budgets.find(({ id }) => id === subId);
     if (!sub) return undefined;
-    const used = new Set(sub.nodes.map(({ analysis_id }) => analysis_id));
+    const used = reachableAnalyses(source.analyses, sub.nodes.flatMap(({ analysis_id }) => analysis_id ? [analysis_id] : []));
     return { ...source, sub_budgets: [sub], analyses: source.analyses.filter(({ id }) => used.has(id)) };
   }, [source, subId]);
   const { calculation } = useCalculation(scoped, recalculation?.resources ?? resources);

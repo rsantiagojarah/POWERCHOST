@@ -47,6 +47,7 @@ pub fn budget() -> (Budget, Vec<Resource>) {
                 .map(|resource| Component {
                     id: resource.id.clone(),
                     resource_id: resource.id.clone(),
+                    sub_analysis_id: None,
                     mode: ComponentMode::Quantity,
                     factor: "1".into(),
                 })

@@ -1,11 +1,11 @@
+mod graph;
 mod receipt;
-
-use std::collections::HashSet;
 
 use powerchost_domain::{
     validate_workspace, Analysis, Budget, BudgetStatus, Project, ProjectCatalogs, Workspace,
 };
 use rusqlite::{Connection, TransactionBehavior};
+use std::collections::HashSet;
 
 use crate::{
     advance_revision, catalog, check_revision, database_error, load_snapshot, project_data, write,
@@ -218,20 +218,26 @@ fn validate_registration(
     project_id: &str,
     data: &Workspace,
 ) -> Result<(), String> {
-    catalog::validate_origin(analysis, project_id)?;
-    if analysis.name.trim().is_empty() || analysis.unit.trim().is_empty() {
-        return Err("Completa la descripción y la unidad del análisis.".into());
-    }
     let resources: HashSet<_> = data
         .resources
         .iter()
         .map(|resource| resource.id.as_str())
         .collect();
-    if analysis
-        .components
-        .iter()
-        .any(|component| !resources.contains(component.resource_id.as_str()))
-    {
+    validate_registration_with_resources(analysis, project_id, &resources)
+}
+
+fn validate_registration_with_resources(
+    analysis: &Analysis,
+    project_id: &str,
+    resources: &HashSet<&str>,
+) -> Result<(), String> {
+    catalog::validate_origin(analysis, project_id)?;
+    if analysis.name.trim().is_empty() || analysis.unit.trim().is_empty() {
+        return Err("Completa la descripción y la unidad del análisis.".into());
+    }
+    if analysis.components.iter().any(|component| {
+        component.sub_analysis_id.is_none() && !resources.contains(component.resource_id.as_str())
+    }) {
         return Err("Guarda los insumos nuevos antes de registrar este análisis.".into());
     }
     Ok(())

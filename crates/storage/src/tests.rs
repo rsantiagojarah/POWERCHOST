@@ -5,6 +5,7 @@ mod project_exchange_details;
 mod project_exchange_indices;
 mod project_exchange_origin;
 mod project_settings;
+mod sub_analysis;
 mod title_catalog;
 
 use powerchost_domain::{BudgetStatus, Folder, ResourceKind, Workspace};

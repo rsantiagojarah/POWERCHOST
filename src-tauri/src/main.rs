@@ -9,7 +9,8 @@ mod title_catalog;
 use advanced::{formulas, programming};
 use commands::{
     calculate_budget, export_budget, load_workspace, preview_analysis, preview_budget,
-    preview_resource_usage, register_catalog_analysis, replace_resource, save_workspace, AppState,
+    preview_resource_usage, register_catalog_analysis, register_catalog_analysis_graph,
+    replace_resource, save_workspace, AppState,
 };
 use std::path::PathBuf;
 use std::{fs, io};
@@ -37,6 +38,7 @@ fn main() {
             load_workspace,
             save_workspace,
             register_catalog_analysis,
+            register_catalog_analysis_graph,
             title_catalog::update_title_catalog,
             calculate_budget,
             preview_budget,
