@@ -90,7 +90,7 @@ async function enterBudget(page, directory) {
   await fill('Índice unificado', '47');
   await dialog.getByLabel('Tipo', { exact: true }).selectOption('labor');
   await apply();
-  await button('Precio de Operario').click();
+  await page.getByRole('table', { name: 'Catálogo de insumos y precios' }).getByRole('row', { name: /Operario/ }).getByRole('cell').nth(6).dblclick();
   await fill('Precio (PEN)', '10,05');
   await apply();
   await button('Subpresupuesto').click();

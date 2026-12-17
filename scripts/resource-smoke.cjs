@@ -23,7 +23,7 @@ async function createResource(page, resource, price) {
   const dialog = page.getByRole('dialog', { name: 'Nuevo insumo' });
   await fillResource(dialog, resource);
   await action(dialog, 'Aplicar').click();
-  await action(page, `Precio de ${resource.name}`).click();
+  await page.getByRole('table', { name: 'Catálogo de insumos y precios' }).getByRole('row', { name: new RegExp(resource.name) }).getByRole('cell').nth(6).dblclick();
   const pricing = page.getByRole('dialog', { name: 'Precio del insumo' });
   await field(pricing, 'Precio (PEN)').fill(price);
   await action(pricing, 'Aplicar').click();

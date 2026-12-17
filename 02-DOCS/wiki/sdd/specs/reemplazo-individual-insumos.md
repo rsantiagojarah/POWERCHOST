@@ -44,7 +44,7 @@ El responsable del presupuesto realiza el reemplazo cuando ajusta los insumos de
 2. Elegir un destino existente por código o descripción. La ficha muestra las unidades y el precio de destino cuando está registrado.
 3. Indicar un factor mayor que cero. El valor inicial es **1**. La equivalencia se lee como unidades de destino por una unidad de origen, por ejemplo **2 M = 1 KG**.
 4. Confirmar en el grupo y la revisión que muestra la ficha. Cancelar conserva el borrador.
-5. Consultar el APU actualizado. Ejecutar **Recalcular todo** o **F5** para actualizar el presupuesto y el consolidado de insumos. Usar **Guardar** para conservar el reemplazo.
+5. Consultar el APU, el presupuesto y el consolidado ya actualizados. Usar **Guardar** para conservar el reemplazo.
 
 ## Qué resultado obtiene
 
@@ -54,7 +54,7 @@ El responsable del presupuesto realiza el reemplazo cuando ajusta los insumos de
 | Material de cantidad fija y destino presente una sola vez como aporte fijo | Con cantidades conocidas, la fila de destino conserva su posición y recibe su cantidad anterior más la cantidad de origen multiplicada por el factor. El APU muestra una sola fila para el destino. |
 | Mano de obra por cuadrilla, misma unidad y destino ausente | El aporte cambia al insumo de destino. Conserva la cuadrilla y la cantidad derivada, incluso cuando el factor ingresado es distinto de 1. Los aportes dependientes, como herramientas por porcentaje de mano de obra, se recalculan con el nuevo precio. |
 | Precio del destino disponible o pendiente | El APU usa el precio del insumo de destino en la revisión activa. Si falta ese precio, el aporte queda pendiente y el total del APU es provisional. Los registros de precios de ambos insumos se conservan. |
-| Reemplazo confirmado con partidas vinculadas | Cambia la composición del APU y se conservan su código, unidad, rendimiento y vínculos. La grilla y el consolidado muestran los últimos importes calculados y señalan **Recálculo pendiente**. **F5** actualiza las cantidades e importes y conserva la etiqueta provisional cuando falten datos. |
+| Reemplazo confirmado con partidas vinculadas | Cambia la composición del APU y se conservan su código, unidad, rendimiento y vínculos. La grilla y el consolidado muestran enseguida los importes nuevos. Si falta un dato, el cálculo queda provisional. |
 
 ## Qué debe respetar
 
@@ -70,7 +70,7 @@ Registrar en una copia de prueba los códigos de los APU y el total de la grilla
 
 - El reemplazo es una sola operación sobre el borrador. Si alguna aparición del origen queda fuera de las reglas admitidas, PowerChost identifica el APU y el motivo. El borrador completo conserva sus datos para que el usuario pueda resolverlo y volver a intentar.
 - Si el origen coincide con el destino, carece de usos, el factor es inválido o falta una cantidad para fusionar, la ficha informa el motivo. Una cantidad explícita de cero cuenta como ingresada.
-- Si el usuario guarda antes de **F5**, se guarda la composición nueva. Al volver a abrir, la vista se calcula a partir de la composición guardada. En la sesión actual, las acciones que usan importes definitivos requieren resolver el recálculo pendiente y los datos faltantes.
+- Al guardar se conserva la composición nueva. Al volver a abrir, la vista se calcula a partir de esa composición. Las acciones que usan importes definitivos solo esperan si faltan datos.
 
 ## Criterios de aceptación
 

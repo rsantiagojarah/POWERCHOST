@@ -79,6 +79,19 @@
 .main-content > .workspace-view { height: 100%; }
 .view-tools { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; padding: 4px 7px; border-bottom: 1px solid var(--border-soft); }
 .view-tools input[type='search'] { width: min(100%, 300px); }
+.view-tools label.resource-list-option, .resource-list-option { display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
+.resource-catalog { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.resource-column-filters th { padding: 2px 3px; }
+.resource-column-filters input:not([type='checkbox']) { width: 100%; min-width: 0; box-sizing: border-box; }
+.resource-column-filters input:not([type='checkbox']):focus { border-color: var(--accent); outline: 1px solid var(--accent); }
+.resource-list-body { display: grid; grid-template-columns: var(--budget-tools-width, 128px) minmax(0, 1fr); min-height: 0; }
+.resource-list-tools { display: flex; flex-direction: column; gap: 4px; padding: 4px 5px; overflow: auto; border-right: 1px solid var(--border); }
+.resource-list-tools button { flex: 0 0 auto; padding-inline: 5px; text-align: left; white-space: normal; }
+.resource-list-tools .resource-import-options { flex-direction: column; }
+.resource-list-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.resource-list-banner { display: flex; align-items: center; flex-wrap: nowrap; gap: 12px; margin: 0; padding: 3px 8px; border-bottom: 1px solid var(--border-soft); color: var(--muted); font-size: 12px; }
+.resource-list-banner .resource-list-option { flex: 0 0 auto; white-space: nowrap; }
+.resource-list-footer { margin: 0; padding: 4px 8px; border-top: 1px solid var(--border-soft); color: var(--muted); }
 .resource-import-options:not([hidden]) { display: flex; gap: 5px; flex-wrap: wrap; }
 .status-bar { display: flex; justify-content: space-between; align-items: center; gap: 9px; padding: 3px 10px; min-height: 24px; background: #171c24; border-top: 1px solid var(--border); color: var(--muted); }
 .status-bar > span:first-child { max-width: 85%; }

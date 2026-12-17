@@ -23,11 +23,15 @@ async function main() {
     await page.reload();
     await button(page, 'Subpresupuesto').click();
     await button(page, 'Insertar subpartida').click();
-    const form = page.getByRole('dialog', { name: 'Insertar subpartida' });
-    const option = form.getByLabel('Partida o análisis').locator('option').filter({ hasText: 'Partida de arquitectura' });
-    assert.match(await option.innerText(), /\(kg\)/);
-    await option.evaluate(option => { option.selected = true; option.parentElement.dispatchEvent(new Event('change', { bubbles: true })); });
-    await button(form, 'Insertar').click();
+    const picker = page.getByRole('dialog', { name: 'Buscador de análisis de costos' });
+    const unitFilter = picker.getByLabel('Unidad', { exact: true });
+    assert.equal(await unitFilter.isDisabled(), false);
+    await picker.getByLabel('Descripción', { exact: true }).fill('Análisis B');
+    const catalog = picker.getByRole('table', { name: 'Análisis disponibles' });
+    await catalog.getByRole('cell', { name: 'kg', exact: true }).waitFor();
+    await button(picker, 'Análisis B').click();
+    await button(picker, 'Aceptar').click();
+    await picker.waitFor({ state: 'hidden' });
     const row = page.getByRole('table', { name: 'Insumos del análisis de precios unitarios' })
       .getByRole('row').filter({ hasText: 'Análisis B' });
     await row.getByRole('cell', { name: 'kg', exact: true }).waitFor();

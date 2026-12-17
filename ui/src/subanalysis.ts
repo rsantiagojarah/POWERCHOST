@@ -1,4 +1,4 @@
-import type { Analysis, Id } from './model';
+import { newId, type Analysis, type Budget, type Component, type Id } from './model';
 
 export function reachableAnalyses(analyses: readonly Analysis[], roots: readonly Id[]): Set<Id> {
   const byId = new Map(analyses.map(analysis => [analysis.id, analysis]));
@@ -17,6 +17,25 @@ export function reachableAnalyses(analyses: readonly Analysis[], roots: readonly
 
 export function wouldCreateCycle(analyses: readonly Analysis[], parent: Id, child: Id): boolean {
   return parent === child || reachableAnalyses(analyses, [child]).has(parent);
+}
+
+export function subanalysisRejection(analyses: readonly Analysis[], parentId: Id, childId: Id): string | undefined {
+  return wouldCreateCycle(analyses, parentId, childId) ? 'La subpartida crearía una referencia circular.' : undefined;
+}
+
+export function placeSubanalysis(budget: Budget, parentId: Id, child: Analysis, isNew: boolean, beforeId?: Id): boolean {
+  if (budget.status !== 'draft') return false;
+  const parent = budget.analyses.find(analysis => analysis.id === parentId);
+  const present = budget.analyses.some(analysis => analysis.id === child.id);
+  if (!parent || (isNew ? present : !present)) return false;
+  const graph = isNew ? [...budget.analyses, child] : budget.analyses;
+  if (wouldCreateCycle(graph, parentId, child.id)) return false;
+  if (isNew) budget.analyses.push(child);
+  const component: Component = { id: newId(), resource_id: '', sub_analysis_id: child.id, mode: 'quantity', factor: '' };
+  const index = beforeId ? parent.components.findIndex(item => item.id === beforeId) : -1;
+  if (index >= 0) parent.components.splice(index, 0, component);
+  else parent.components.push(component);
+  return true;
 }
 
 export function cycleAncestors(analyses: readonly Analysis[], target: Id): Set<Id> {

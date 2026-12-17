@@ -14,6 +14,8 @@ import { appendUniqueResource, updateUniqueResource } from './analysis-resources
 import { setResourcePrice } from './resource-fields';
 import { duplicateAnalysis } from './structure';
 import { useSubanalysis } from './subanalysis-controls';
+import { placeSubanalysis, subanalysisRejection } from './subanalysis';
+import { PriceSearchDialog } from './price-search-dialog';
 import type { RecalculationSnapshot } from './workspace';
 import type { ProjectCatalogs } from './model';
 import './styles/apu.css';
@@ -41,14 +43,18 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
   edit, open, onEditData, resourceActions }: AnalysisEditorProps) {
   const [pickerAnalysisId, setPickerAnalysisId] = useState<string>();
   const [linkPickerOpen, setLinkPickerOpen] = useState(false);
+  const [subPickerOpen, setSubPickerOpen] = useState(false);
+  const [priceSearchOpen, setPriceSearchOpen] = useState(false);
   const [componentSelection, setComponentSelection] = useState<{ budget: string; analysis: string; component: string }>();
-  const nested = useSubanalysis(budget, node.analysis_id, edit, open);
+  const nested = useSubanalysis(budget, node.analysis_id);
   const analysis = nested.analysis;
   const currentTotals = nested.path.length > 1 ? analysisTotals?.find(item => item.id === analysis?.id) : totals;
   const selectedComponent = componentSelection?.budget === budget.id && componentSelection.analysis === analysis?.id ?
     analysis?.components.find((component) => component.id === componentSelection.component) : undefined;
   const selectedName = selectedComponent && (budget.analyses.find(a => a.id === selectedComponent.sub_analysis_id)?.name ??
     resources.find((resource) => resource.id === selectedComponent.resource_id)?.name ?? 'Insumo no disponible');
+  const selectedResource = selectedComponent?.sub_analysis_id ? undefined :
+    resources.find((resource) => resource.id === selectedComponent?.resource_id);
   const editable = budget.status === 'draft';
   const unitPending = Boolean(analysis && analysisUnitKey(analysis.unit) !== analysisUnitKey(node.unit));
   const references = analysis ? budget.sub_budgets.reduce((count, sub) =>
@@ -81,27 +87,20 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
     }, resource, catalogs);
   }
 
-  function analysisEditor(action: 'create' | 'duplicate' | 'edit') {
-    const existing = action !== 'create' ? analysis : undefined;
-    if (action !== 'create' && !existing) return;
+  function analysisEditor(action: 'duplicate' | 'edit') {
+    if (!analysis) return;
     if (action === 'duplicate' && unitPending) return;
-    const title = action === 'duplicate' ? 'Duplicar análisis' : action === 'edit' ? 'Editar análisis' : 'Nuevo análisis';
     open({
-      title,
-      description: action === 'edit' && references > 1 ? `Este análisis está vinculado a ${references} partidas.` : existing?.unit ?? node.unit,
+      title: action === 'duplicate' ? 'Duplicar análisis' : 'Editar análisis',
+      description: action === 'edit' && references > 1 ? `Este análisis está vinculado a ${references} partidas.` : analysis.unit,
       fields: [
-        { name: 'name', label: 'Nombre del análisis', value: action === 'duplicate' ? `${existing?.name} (copia)` : existing?.name ?? node.name },
-        { name: 'productivity', label: 'Rendimiento por jornada', value: existing?.productivity ?? '1', decimals: 6 },
+        { name: 'name', label: 'Nombre del análisis', value: action === 'duplicate' ? `${analysis.name} (copia)` : analysis.name },
+        { name: 'productivity', label: 'Rendimiento por jornada', value: analysis.productivity, decimals: 6 },
       ],
       apply({ name, productivity }) {
         if (!/[1-9]/.test(productivity)) return 'El rendimiento debe ser mayor que cero.';
-        if (action === 'edit' && existing) {
-          editAnalysis((target) => Object.assign(target, { name, productivity }));
-        } else {
-          const created = existing ? { ...duplicateAnalysis(existing, name), productivity } :
-            { id: newId(), name, unit: node.unit, productivity, components: [] };
-          link({ analysis: created, isNew: true });
-        }
+        if (action === 'edit') editAnalysis((target) => Object.assign(target, { name, productivity }));
+        else link({ analysis: { ...duplicateAnalysis(analysis, name), productivity }, isNew: true });
       },
     });
   }
@@ -164,8 +163,7 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
         {nested.path.length > 1 && <button onClick={nested.back}>← Volver al APU</button>}
         <button className="primary" disabled={!editable || !analysis}
           onClick={() => analysis && setPickerAnalysisId(analysis.id)}>Insertar insumo</button>
-        <button disabled={!editable || !analysis} onClick={nested.insert}>Insertar subpartida</button>
-        <button disabled={!editable || !analysis} onClick={nested.create}>Nueva subpartida</button>
+        <button disabled={!editable || !analysis} onClick={() => setSubPickerOpen(true)}>Insertar subpartida</button>
         <button disabled={!editable || !selectedComponent}
           aria-label={selectedName ? `Editar aporte de ${selectedName}` : 'Editar aporte seleccionado'}
           title={selectedName ?? 'Selecciona un insumo en la tabla.'}
@@ -174,15 +172,17 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
           aria-label={selectedName ? `Quitar ${selectedName}` : 'Quitar insumo seleccionado'}
           title={selectedName ?? 'Selecciona un insumo en la tabla.'}
           onClick={() => selectedComponent && removeComponent(selectedComponent)}>Quitar</button>
+        <button disabled={!editable || !selectedResource}
+          title={selectedResource ? `Buscar precio de ${selectedResource.name}` : 'Selecciona un insumo en la tabla.'}
+          onClick={() => setPriceSearchOpen(true)}>Buscar precio</button>
         <hr />
-        <button disabled={!editable || nested.path.length > 1} onClick={() => analysisEditor('create')}>Nuevo APU</button>
         <button disabled={!editable || nested.path.length > 1} onClick={() => setLinkPickerOpen(true)}>Vincular APU</button>
-          <button disabled={!editable || !analysis || unitPending || nested.path.length > 1}
-            title={unitPending ? 'Usa Recalcular todo para actualizar la unidad de la partida.' : undefined}
-            onClick={() => analysisEditor('duplicate')}>Duplicar APU</button>
-          <button disabled={!editable || !analysis} onClick={() => analysisEditor('edit')}>Editar APU</button>
+        <button disabled={!editable || !analysis || unitPending || nested.path.length > 1}
+          title={unitPending ? 'Usa Recalcular todo para actualizar la unidad de la partida.' : undefined}
+          onClick={() => analysisEditor('duplicate')}>Duplicar APU</button>
+        <button disabled={!editable || !analysis} onClick={() => analysisEditor('edit')}>Editar APU</button>
       </aside>
-      {!analysis ? <p className="empty compact">Crea un análisis o vincula uno existente para calcular el precio unitario.</p> : (
+      {!analysis ? <p className="empty compact">Vincula un análisis para calcular el precio unitario.</p> : (
         <>
           <div className="analysis-title apu-heading">
             <div className="apu-details">
@@ -216,6 +216,23 @@ export function AnalysisEditor({ budget, catalog, subId, node, resources, usageS
             </ApuResourcePicker>
           )}
         </>
+      )}
+      {editable && priceSearchOpen && selectedResource && (
+        <PriceSearchDialog resource={selectedResource} resources={resources} budget={budget}
+          projects={resourceActions.data.projects} catalogs={resourceActions.data.catalogs}
+          onClose={() => setPriceSearchOpen(false)}
+          onAccept={(value) => { edit(current => setResourcePrice(current, selectedResource.id, value)); setPriceSearchOpen(false); }} />
+      )}
+      {editable && subPickerOpen && analysis && (
+        <AnalysisPicker budget={budget} catalog={catalog} resources={resources} totals={analysisTotals} issues={issues}
+          filters={filters} mode="subanalysis" canInsertBefore={Boolean(selectedComponent)} open={open} onEditData={onEditData}
+          acceptError={(candidate) => subanalysisRejection(budget.analyses, analysis.id, candidate.id)}
+          onAddDraft={(draft) => edit(current => { current.analyses.push(draft); })}
+          onClose={() => setSubPickerOpen(false)} onAccept={(choice, options) => {
+            const beforeId = options?.before ? selectedComponent?.id : undefined;
+            if (choice) edit(current => { placeSubanalysis(current, analysis.id, choice.analysis, choice.isNew, beforeId); });
+            if (!options?.keepOpen) setSubPickerOpen(false);
+          }} />
       )}
       {editable && linkPickerOpen && (
         <AnalysisPicker budget={budget} catalog={catalog} resources={resources} totals={analysisTotals} issues={issues} filters={filters}

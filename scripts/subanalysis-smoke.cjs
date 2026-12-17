@@ -7,6 +7,15 @@ const { seedLayout } = require('./layout-fixture.cjs');
 const { changeDecimal } = require('./inline-edit.cjs');
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 
+async function insertSubanalysis(page, name) {
+  await button(page, 'Insertar subpartida').click();
+  const picker = page.getByRole('dialog', { name: 'Buscador de análisis de costos' });
+  await picker.getByLabel('Descripción', { exact: true }).fill(name);
+  await button(picker, name).click();
+  await button(picker, 'Aceptar').click();
+  await picker.waitFor({ state: 'hidden' });
+}
+
 async function main() {
   await mkdir('.rsc/qa', { recursive: true });
   const directory = await mkdtemp(resolve('.rsc/qa/subanalysis-'));
@@ -15,24 +24,18 @@ async function main() {
     const { page } = desktop;
     await seedLayout(page);
     await button(page, 'Subpresupuesto').click();
-    await button(page, 'Insertar subpartida').click();
-    let form = page.getByRole('dialog', { name: 'Insertar subpartida' });
-    const options = await form.getByLabel('Partida o análisis').locator('option').allTextContents();
-    assert(options.some(value => value.includes('Partida de arquitectura')));
-    await form.getByLabel('Partida o análisis').selectOption({ label: options.find(value => value.includes('Partida de arquitectura')) });
-    await form.getByLabel('Cantidad', { exact: true }).fill('0');
-    await button(form, 'Insertar').click();
+    await insertSubanalysis(page, 'Análisis B');
     const table = page.getByRole('table', { name: 'Insumos del análisis de precios unitarios' });
     const row = table.getByRole('row').filter({ hasText: 'Análisis B' });
+    await changeDecimal(page, 'Cantidad de Análisis B', '0');
     await row.locator('td').nth(6).getByText('0.00', { exact: true }).waitFor();
     await page.keyboard.press('Control+z');
+    await row.locator('td').nth(6).getByText('0.00', { exact: true }).waitFor({ state: 'hidden' });
+    await page.keyboard.press('Control+z');
     await row.waitFor({ state: 'hidden' });
-    await button(page, 'Insertar subpartida').click();
-    form = page.getByRole('dialog', { name: 'Insertar subpartida' });
-    await form.getByLabel('Partida o análisis').selectOption({ label: options.find(value => value.includes('Partida de arquitectura')) });
-    await form.getByLabel('Cantidad', { exact: true }).fill('0.5');
-    await button(form, 'Insertar').click();
+    await insertSubanalysis(page, 'Análisis B');
     await row.waitFor();
+    await changeDecimal(page, 'Cantidad de Análisis B', '0.5');
     assert.match(await row.innerText(), /SP/);
     await row.locator('td').nth(5).getByText('20.00', { exact: true }).waitFor();
     await row.getByText('10.00', { exact: true }).waitFor();

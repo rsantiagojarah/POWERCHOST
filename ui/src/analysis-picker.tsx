@@ -26,8 +26,9 @@ interface AnalysisPickerProps {
   issues?: BudgetIssue[];
   unit?: string;
   selectedId?: Id | null;
-  mode: 'insert' | 'link';
+  mode: 'insert' | 'link' | 'subanalysis';
   canInsertBefore?: boolean;
+  acceptError?: (analysis: Analysis) => string | undefined;
   open: OpenDialog;
   onAccept: (choice: AnalysisSelection | null, options?: AnalysisInsertion) => void;
   onEditData: (id: Id, data: AnalysisData) => void;
@@ -36,7 +37,7 @@ interface AnalysisPickerProps {
 }
 
 export function AnalysisPicker({ budget, catalog, resources, filters, totals, issues, unit, selectedId: initialSelection,
-  mode, canInsertBefore, open, onAccept, onEditData, onAddDraft, onClose }: AnalysisPickerProps) {
+  mode, canInsertBefore, acceptError, open, onAccept, onEditData, onAddDraft, onClose }: AnalysisPickerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const registering = useRef(false);
   const retryCopies = useRef(new Map<string, { root: Analysis; descendants: Analysis[] }>());
@@ -53,7 +54,10 @@ export function AnalysisPicker({ budget, catalog, resources, filters, totals, is
   const selected = visible.find((entry) => entry.key === selectedKey) ?? visible[0];
   const form = { budget, project: catalog.project, open };
   const matchesUnit = (analysis: Analysis) => unit === undefined || analysisUnitKey(analysis.unit) === analysisUnitKey(unit);
-  const canAccept = selected && matchesUnit(localCatalogAnalysis(budget, catalog.project, selected) ?? selected.analysis);
+  const chosen = selected ? localCatalogAnalysis(budget, catalog.project, selected) ?? selected.analysis : undefined;
+  const rejection = chosen ? acceptError?.(chosen) : undefined;
+  const canAccept = Boolean(chosen && matchesUnit(chosen) && !rejection);
+  const inserting = mode !== 'link';
   const editable = budget.status === 'draft' && selected?.local ? selected.analysis : undefined;
   const previewBudget = selected?.budget ?? budget;
   const preview = useAnalysisPreview(previewBudget, resources, selected?.analysis.id,
@@ -106,9 +110,10 @@ export function AnalysisPicker({ budget, catalog, resources, filters, totals, is
 
   async function accept(entry: CatalogEntry, before = false) {
     if (registering.current) return;
-    const options = mode === 'insert' ? { keepOpen, before } : undefined;
+    const options = inserting ? { keepOpen, before } : undefined;
     const existing = localCatalogAnalysis(budget, catalog.project, entry);
-    if (!matchesUnit(existing ?? entry.analysis)) return;
+    const candidate = existing ?? entry.analysis;
+    if (!matchesUnit(candidate) || acceptError?.(candidate)) return;
     if (existing) {
       onAccept({ analysis: existing, isNew: false }, options);
       return;
@@ -172,14 +177,15 @@ export function AnalysisPicker({ budget, catalog, resources, filters, totals, is
         projects={catalog.projects} lockedUnit={unit} pending={pending} onFilter={updateFilter}
         onSelect={(key) => { if (!registering.current) setSelectedKey(key); }} onAccept={(entry) => void accept(entry)} />
       <div className="dialog-actions analysis-picker-insertion" role="group" aria-label="Inserción y selección del análisis">
-        {error && <p className="error-text analysis-picker-error" role="alert">{error}</p>}
-        {mode === 'insert' && <label className="analysis-picker-repeat"><input type="checkbox" checked={keepOpen} disabled={pending}
-          onChange={(event) => setKeepOpen(event.target.checked)} /> Insertar varias partidas sin cerrar esta ventana</label>}
+        {(rejection || error) && <p className="error-text analysis-picker-error" role="alert">{rejection || error}</p>}
+        {inserting && <label className="analysis-picker-repeat"><input type="checkbox" checked={keepOpen} disabled={pending}
+          onChange={(event) => setKeepOpen(event.target.checked)} /> {mode === 'subanalysis'
+            ? 'Insertar varias subpartidas sin cerrar esta ventana' : 'Insertar varias partidas sin cerrar esta ventana'}</label>}
         {mode === 'link' && initialSelection && <button type="button" disabled={pending} onClick={() => onAccept(null)}>Quitar vínculo</button>}
         <button type="button" className="primary" disabled={!canAccept || pending} onClick={() => selected && void accept(selected)}>
           {pending ? 'Incorporando…' : 'Aceptar'}
         </button>
-        {mode === 'insert' && <button type="button" disabled={!canAccept || !canInsertBefore || pending}
+        {inserting && <button type="button" disabled={!canAccept || !canInsertBefore || pending}
           onClick={() => selected && void accept(selected, true)}>Insertar Antes De…</button>}
         <button type="button" disabled={pending} onClick={onClose}>Cancelar</button>
       </div>

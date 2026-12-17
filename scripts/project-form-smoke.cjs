@@ -107,7 +107,7 @@ async function verifyDirectAdministration(page) {
   await field(resource, 'Descripción').fill('Material de prueba');
   await field(resource, 'Unidad').fill('UND');
   await button(resource, 'Aplicar').click();
-  await button(page, 'Precio de Material de prueba').click();
+  await page.getByRole('table', { name: 'Catálogo de insumos y precios' }).getByRole('row', { name: /Material de prueba/ }).getByRole('cell').nth(6).dblclick();
   const price = modal(page, 'Precio del insumo');
   await field(price, 'Precio base sin IGV (USD)').fill('100');
   await button(price, 'Aplicar').click();

@@ -113,6 +113,7 @@ async function main() {
     assert.equal(stored.data.catalogs.unified_indices.find(({ code }) => code === '96')?.name, 'Índice local de prueba');
     assert.equal(stored.data.resources.find(({ name }) => name === 'Especialista de prueba')?.code, '47-1-00001');
     assert.equal(stored.data.resources.find(({ name }) => name === 'Equipo propio de prueba')?.unified_index, '96');
+    await page.getByRole('row', { name: /Equipo propio de prueba/ }).click();
     await button(page, 'Editar Equipo propio de prueba').click();
     form = page.getByRole('dialog', { name: 'Editar insumo', exact: true });
     await button(form, 'Buscar índice unificado').click();
@@ -134,6 +135,7 @@ async function main() {
     await picker.getByRole('searchbox', { name: 'Buscar por código' }).fill('96');
     await button(picker, 'Aceptar').click();
     await button(form, 'Aplicar').click();
+    await page.getByRole('row', { name: /Cemento heredado/ }).click();
     await button(page, 'Editar Cemento heredado').click();
     form = page.getByRole('dialog', { name: 'Editar insumo', exact: true });
     await button(form, 'Buscar índice unificado').click();
@@ -142,6 +144,7 @@ async function main() {
     await button(picker, 'Cancelar').click();
     await form.getByLabel('Descripción').fill('Cemento heredado editado');
     await button(form, 'Aplicar').click();
+    await page.getByRole('row', { name: /Insumo antiguo/ }).click();
     await button(page, 'Editar Insumo antiguo').click();
     form = page.getByRole('dialog', { name: 'Editar insumo', exact: true });
     assert.equal(await form.getByLabel('Índice unificado').inputValue(), 'ANT');

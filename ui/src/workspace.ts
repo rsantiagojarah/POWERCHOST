@@ -138,8 +138,7 @@ export function useWorkspace(location: WorkLocation, navigate: (target: WorkLoca
     } finally { busyRef.current = false; }
   }
 
-  async function replaceBudgetResource(projectId: Id, budgetId: Id, sourceId: Id, destinationId: Id,
-    factor: string, preview?: BudgetPreview) {
+  async function replaceBudgetResource(projectId: Id, budgetId: Id, sourceId: Id, destinationId: Id, factor: string) {
     if (!stored || busyRef.current) throw new Error('Espera a que termine la operación actual.');
     const budget = stored.data.projects.find(({ id }) => id === projectId)?.budgets.find(({ id }) => id === budgetId);
     if (budget?.status !== 'draft') throw new Error('Selecciona una revisión en borrador.');
@@ -150,13 +149,12 @@ export function useWorkspace(location: WorkLocation, navigate: (target: WorkLoca
       const analyses = await replaceResource(budget, resources, sourceId, destinationId, factor);
       setHistory((previous) => {
         if (!previous) return previous;
-        const data = structuredClone(previous.stored.data);
+        const published = publish(previous, budgetId);
+        const data = structuredClone(published.stored.data);
         const target = data.projects.find(({ id }) => id === projectId)?.budgets.find(({ id }) => id === budgetId);
         if (!target) return previous;
         target.analyses = analyses;
-        const pending = previous.pending.has(budgetId) ? previous.pending :
-          new Map(previous.pending).set(budgetId, { budget, resources, preview });
-        return record(previous, location, data, pending);
+        return record(published, location, data);
       });
       setNotice(undefined);
     } finally {

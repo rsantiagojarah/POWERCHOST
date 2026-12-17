@@ -128,7 +128,10 @@ async function verifyExcelImport(page) {
   await apply(dialog);
   await catalogPrice(page, 'Arena de prueba', '55.00');
   await catalogPrice(page, 'Peón nuevo', '0.00');
+  assert.equal(await cell(page, 'Equipo nuevo').count(), 0);
+  await page.getByRole('checkbox', { name: 'Insumos con precio en este presupuesto' }).uncheck();
   await catalogPrice(page, 'Equipo nuevo', '—');
+  await page.locator('.resource-list-footer').click();
   await page.keyboard.press('Control+z');
   await catalogPrice(page, 'Arena de prueba', '50.00');
   assert.equal(await cell(page, 'Equipo nuevo').count(), 0);

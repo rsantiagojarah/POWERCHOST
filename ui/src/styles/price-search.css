@@ -1,0 +1,41 @@
+.modal.price-search {
+  width: min(1100px, calc(100vw - 32px));
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+  max-width: none;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.price-search-criteria {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 14px 0;
+}
+
+.price-search-criteria label { display: flex; align-items: center; gap: 6px; }
+.price-search-code { width: 9rem; }
+.price-search-description { width: min(22rem, 36vw); }
+.price-search-unit { width: 5.5rem; }
+.price-search-shortcut { color: var(--muted); }
+.price-search-criteria button { flex: 0 0 auto; }
+
+.price-search-error { margin: 8px 14px 0; }
+.price-search .price-search-results {
+  flex: 0 0 auto;
+  height: auto;
+  max-height: min(320px, 42dvh);
+  margin: 10px 14px 0;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.price-search-results table { width: 100%; min-width: 860px; }
+.price-search-results td { max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.price-search-results tbody tr { cursor: pointer; }
+.price-search .dialog-actions { align-items: center; }
+.price-search .dialog-actions button { flex: 0 0 auto; align-self: center; }
+.price-search-page { margin-right: auto; color: var(--muted); }

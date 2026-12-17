@@ -192,7 +192,7 @@ export function App() {
               visibleProjects={visibleProjects} folder={activeFolder} filter={filterFolder} revealFolder={revealFolder} recalculations={workspace.recalculations}
               totals={published?.totals} totalsLabel={recalculation ? 'Importes anteriores' : provisional ? 'Importes provisionales' : undefined} clipboard={clipboard} />}
             {page === 'budget' && (project && budget && sub ? <BudgetView budget={budget} sub={sub} selected={node}
-              resourceActions={{ data: actions.data, project, mutate: workspace.mutate, onImportResources: (rows) => workspace.importBudgetResources(project.id, budget.id, rows), onReplaceResource: (source, destination, factor) => workspace.replaceBudgetResource(project.id, budget.id, source, destination, factor, calculation?.preview) }}
+              resourceActions={{ data: actions.data, project, mutate: workspace.mutate, onImportResources: (rows) => workspace.importBudgetResources(project.id, budget.id, rows), onReplaceResource: (source, destination, factor) => workspace.replaceBudgetResource(project.id, budget.id, source, destination, factor) }}
               resources={actions.data.resources} totals={totals} issues={issues} recalculate={recalculateBudget}
               published={published} recalculation={recalculation} titleCatalog={workspace.titleCatalog}
               analysisCatalog={{ project, projects: workspace.savedProjects,
@@ -214,7 +214,7 @@ export function App() {
               }}
               onReplaceResource={async (source, destination, factor) => {
                 if (!project || !budget) throw new Error('Selecciona una revisión en borrador.');
-                await workspace.replaceBudgetResource(project.id, budget.id, source, destination, factor, calculation?.preview);
+                await workspace.replaceBudgetResource(project.id, budget.id, source, destination, factor);
               }} editBudget={editBudget} mutate={workspace.mutate} open={setDialog} />}
             {page === 'summary' && (budget ? <CostSummary budget={budget} editBudget={editBudget} open={setDialog}
               totals={published?.totals} /> : <section className="panel empty">Abre un presupuesto para consultar sus costos.</section>)}

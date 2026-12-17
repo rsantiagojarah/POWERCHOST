@@ -83,6 +83,9 @@ async function seed(page) {
 }
 
 async function chooseReplacement(page, sourceName, search, destinationName, factor = '1') {
+  const priced = page.getByRole('checkbox', { name: 'Insumos con precio en este presupuesto' });
+  if (await priced.isChecked()) await priced.uncheck();
+  await catalog(page).getByRole('row', { name: new RegExp(sourceName) }).click();
   await button(page, `Reemplazar ${sourceName}`).click();
   const dialog = page.getByRole('dialog', { name: 'Reemplazar insumo', exact: true });
   await dialog.getByLabel('Buscar insumo de destino', { exact: true }).fill(search);
@@ -146,22 +149,22 @@ async function verifyMerge(page, original) {
   assert.equal(await page.getByText(/Recálculo pendiente/i).count(), 0);
   await page.keyboard.press('Control+y');
   assert(await button(page, 'Guardar').isEnabled());
-  await useAmount(page, 'Arena gruesa', /^0\.0560*$/, '2.80');
+  await useAmount(page, 'Arena gruesa', /^0\.0650*$/, '3.25');
   await button(page, 'Subpresupuesto').click();
   await row(apu(page), 'Agua').waitFor({ state: 'hidden' });
   await row(apu(page), 'Arena gruesa').getByRole('cell', { name: '3.25', exact: true }).waitFor();
   assert.equal(await row(apu(page), 'Arena gruesa').count(), 1);
   await analysisTotal(page, '100.56');
-  await unitPrice(page, 'Partida principal', '100.11');
+  await unitPrice(page, 'Partida principal', '100.56');
   await subtotal(page, 'Partida independiente', '97.31');
-  await page.getByText(/Recálculo pendiente/i).first().waitFor();
-  assert(await button(page, 'Exportar Excel').isDisabled());
+  assert.equal(await page.getByText(/Recálculo pendiente/i).count(), 0);
+  assert(await button(page, 'Exportar Excel').isEnabled());
   await button(page, 'Pie de presupuesto').click();
-  await text(row(table(page, 'Conceptos del pie de presupuesto'), 'Costo directo'), '397.64').waitFor();
+  await text(row(table(page, 'Conceptos del pie de presupuesto'), 'Costo directo'), '398.99').waitFor();
   await button(page, 'Subpresupuesto').click();
   assert.deepEqual(await load(page), original);
   await save(page);
-  await unitPrice(page, 'Partida principal', '100.11');
+  await unitPrice(page, 'Partida principal', '100.56');
   return load(page);
 }
 
@@ -197,11 +200,11 @@ async function verifyConversionAndRecalculation(page) {
   await text(dialog, '2 KG = 1 M3').waitFor();
   await button(dialog, 'Reemplazar').click();
   await dialog.waitFor({ state: 'hidden' });
-  await useAmount(page, 'Arena gruesa', /^0\.0650*$/, '3.25');
+  await useAmount(page, 'Grava de prueba', /^0\.130*$/, '7.80');
   await button(page, 'Subpresupuesto').click();
   await analysisTotal(page, '105.11');
-  await unitPrice(page, 'Partida principal', '100.56');
-  assert(await button(page, 'Exportar Excel').isDisabled());
+  await unitPrice(page, 'Partida principal', '105.11');
+  assert(await button(page, 'Exportar Excel').isEnabled());
   await changeDecimal(page, 'Metrado de Partida principal', '3');
   await page.keyboard.press('F5');
   await page.keyboard.press('Control+z');
@@ -244,7 +247,4 @@ async function main() {
   console.log(`Reemplazo verificado en Tauri y SQLite. Datos temporales: ${directory}`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+main().catch((error) => { console.error(error); process.exitCode = 1; });
