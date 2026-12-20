@@ -1,5 +1,11 @@
 # Causas y decisiones de depuración
 
+## 2026-12-20 — Pie de presupuesto: origen de Importar y ritmo
+El usuario pidió las funciones del pie de PowerCost con el formato visual de PowerChost. Decidió que **Importar** tome el pie de otra obra o revisión de PowerChost. Pidió revisar la especificación antes de programar. Las capturas de referencia quedan en `02-DOCS/wiki/sdd/pie-*-referencia.png`. Especificación: [pie de presupuesto](specs/pie-presupuesto.md).
+
+## 2026-12-20 — Pie de presupuesto: aprobación y trabajo en main
+El usuario aprobó la especificación y pidió trabajar solo en `main`, sin otras ramas. El motor Rust sigue siendo la fuente de los importes del pie, para que Excel, fórmula y calendario lean el mismo total. Plan: [pie de presupuesto](plans/pie-presupuesto.md).
+
 ## 2026-12-14 — Selección del APU al presionar
 La selección de texto en ApuComponentTable dependía de click: esperaba a soltar el ratón. Con una pulsación física de 80 ms, el escenario pequeño midió p95 104,7 ms y mantuvo la fila anterior mientras se pulsaba. Se aplica la selección en pointerdown del botón primario del ratón y se conserva click para asistencia/táctil. Los controles mantienen su foco nativo. La selección superior ya usaba esa ruta, pero la prueba funcional del APU solo comprobaba el resultado después de click y no detectaba la espera. La nueva prueba comprueba la fila correcta antes de soltar y mide escenarios de 5 y 120 insumos. Evidencia y alcance: [selección inmediata del APU](../ftd/seleccion-apu-inmediata.md).
 

@@ -1,5 +1,7 @@
 # Documentación de PowerChost
 
+- [Pie de presupuesto con líneas, fórmulas, asistente y desagregado](sdd/specs/pie-presupuesto.md)
+- [Plan del pie de presupuesto](sdd/plans/pie-presupuesto.md)
 - [Cablear el harness también para Cursor](ftd/harness-cursor.md)
 - [Buscar precio desde el análisis](ftd/buscar-precio.md)
 - [Listado de insumos con precio](ftd/listado-insumos.md)
