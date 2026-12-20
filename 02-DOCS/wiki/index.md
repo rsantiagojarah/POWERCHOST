@@ -4,6 +4,7 @@
 - [Plan del pie de presupuesto](sdd/plans/pie-presupuesto.md)
 - [Consistencia del pie de presupuesto](sdd/analysis/pie-presupuesto.md)
 - [Avance del pie de presupuesto](sdd/progress/pie-presupuesto.md)
+- [Verificación del pie de presupuesto](sdd/verifications/pie-presupuesto-2026-12-20.md)
 - [Cablear el harness también para Cursor](ftd/harness-cursor.md)
 - [Buscar precio desde el análisis](ftd/buscar-precio.md)
 - [Listado de insumos con precio](ftd/listado-insumos.md)

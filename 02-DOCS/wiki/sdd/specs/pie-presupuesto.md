@@ -7,7 +7,7 @@ timestamp: 2026-12-20T19:30:00Z
 topic: sdd
 slug: pie-presupuesto
 branch: main
-status: approved
+status: implemented
 ---
 
 # Pie de presupuesto con líneas, fórmulas, asistente y desagregado

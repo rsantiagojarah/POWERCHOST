@@ -6,7 +6,7 @@ tags: [sdd, plan, pie]
 timestamp: 2026-12-20T19:40:00Z
 topic: sdd
 slug: pie-presupuesto
-status: approved
+status: implemented
 ---
 
 # Plan del pie de presupuesto
