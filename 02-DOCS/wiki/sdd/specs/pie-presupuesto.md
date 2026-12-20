@@ -121,7 +121,13 @@ Una fórmula vacía, una variable inexistente o un ciclo entre líneas deja el p
 
 ### Desagregado
 
-**Ins. Desagregado**, o la casilla **Desagregado** del asistente, convierte la línea en detalle. El porcentaje pasa a automático y el importe pasa a detalle. El importe de la línea es el total del detalle.
+**Ins. Desagregado** inserta una línea independiente debajo de la seleccionada, como en la segunda captura. Conserva la fórmula y el porcentaje anteriores. La nueva variable solo contribuye al total cuando una fórmula la referencia. El asistente permite que gastos generales o utilidad se calculen directamente por desagregado.
+
+La selección de subpresupuesto queda arriba a la izquierda y el alcance a la derecha. A la izquierda de la tabla van el asistente, la importación, las inserciones, eliminar, total en letras e ignorar en polinómica. A la derecha quedan orden, formato y separadores. En detalle, las herramientas pasan a la izquierda de la tabla inferior. Se conserva el tema de POWERCHOST.
+
+El selector de títulos identifica el subpresupuesto o el catálogo de títulos de origen. Los insumos proceden de los precios y análisis de la revisión activa. Buscar Precio permite elegir una referencia con precio de esa revisión. Sobre un insumo ya seleccionado sustituye su vínculo y conserva los datos de cantidad. No cambia el precio de la base. Los análisis se seleccionan entre los de la misma revisión.
+
+El motor toma el precio efectivo del insumo o el precio unitario del análisis cada vez que calcula. Los títulos no aportan importe. Una referencia ausente queda pendiente. Las filas manuales anteriores conservan su precio.
 
 El detalle muestra código, descripción, unidad, número de personas, tiempo, porcentaje de participación, cantidad, precio y parcial. Permite insertar título, insertar insumo, buscar precio, quitar de la lista, vincular con análisis, editar datos, subir y bajar.
 
