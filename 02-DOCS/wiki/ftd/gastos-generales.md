@@ -24,4 +24,4 @@ Ejemplo de GG utiliza datos en memoria. La obra de pavimentación de prueba tien
 Compilación de interfaz y escritorio correcta. Pasaron las ocho pruebas del motor en footer_eval y footer_links y las tres pruebas de escritorio en overhead-smoke, footer-smoke y footer-assistant-smoke. La revisión independiente detectó el redondeo en puntos medios y el cierre con Escape dentro del selector. Ambos se corrigieron y se probaron, incluido el paso de 10.005 % a 10.01 %. Se verificaron la inserción en el grupo elegido, las filas pendientes, la cancelación, los vínculos y la reapertura de SQLite en una carpeta nueva. Revisión de diferencias y límite de líneas correctos.
 
 ## Next
-Para practicar, entrar a Subpresupuesto → Pie de presupuesto → Ejemplo de GG. Para guardar cambios en una revisión, entrar por Gastos generales y usar Guardar.
+La [integración con los catálogos principales](catalogos-desagregado.md) retiró el ejemplo de la interfaz. Entrar a Subpresupuesto → Pie de presupuesto → Gastos generales y usar Guardar.

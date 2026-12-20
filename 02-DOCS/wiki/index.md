@@ -6,6 +6,7 @@
 - [Pie de presupuesto con líneas, fórmulas, asistente y desagregado](sdd/specs/pie-presupuesto.md)
 - [Asistente visual del pie de presupuesto](ftd/asistente-pie.md)
 - [Gastos generales en el pie](ftd/gastos-generales.md)
+- [Catálogos compartidos del desagregado](ftd/catalogos-desagregado.md)
 - [Plan del pie de presupuesto](sdd/plans/pie-presupuesto.md)
 - [Consistencia del pie de presupuesto](sdd/analysis/pie-presupuesto.md)
 - [Avance del pie de presupuesto](sdd/progress/pie-presupuesto.md)
