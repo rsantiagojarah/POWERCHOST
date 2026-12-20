@@ -29,7 +29,7 @@ Añadir el destino `cursor` con rsc 4.2.8: reglas en `.cursor/`, hooks de Cursor
 
 `npx @ericrisco/rsc@4.2.8 risk`: tier 1, classes default y docs. Revisión independiente r1: 0 findings, APPROVE. Consolidate: reported 0, unique 0. Ledger: nothing to record. Informe: `.rsc/qa/harness-cursor-review-r1.md`.
 
-No se ejecutó la compilación ni la suite de PowerChost: no cambió código, motor ni dependencias. No se hizo commit.
+No se ejecutó la compilación ni la suite de PowerChost: no cambió código, motor ni dependencias.
 
 ## Next
-Recargar Cursor para que lea las reglas y los hooks nuevos. El commit queda a petición del usuario.
+Recargar Cursor para que lea las reglas y los hooks nuevos. El commit de este cableado queda en `chore/harness-cursor`.
