@@ -1,5 +1,6 @@
 # Documentación de PowerChost
 
+- [Cablear el harness también para Cursor](ftd/harness-cursor.md)
 - [Buscar precio desde el análisis](ftd/buscar-precio.md)
 - [Listado de insumos con precio](ftd/listado-insumos.md)
 - [Buscador para insertar subpartidas](ftd/buscador-subpartidas.md)

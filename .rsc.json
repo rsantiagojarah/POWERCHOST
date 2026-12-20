@@ -1,7 +1,8 @@
 {
   "version": 1,
   "targets": [
-    "codex"
+    "codex",
+    "cursor"
   ],
   "skills": [
     "analyze",
