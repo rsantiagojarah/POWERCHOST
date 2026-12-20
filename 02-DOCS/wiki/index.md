@@ -1,5 +1,8 @@
 # Documentación de PowerChost
 
+- [Matriz de integración de fórmula y pie](sdd/verifications/integracion-formula-pie.md)
+- Fórmula polinómica · [alcance](sdd/specs/formula-polinomica.md), [plan](sdd/plans/formula-polinomica.md), [análisis](sdd/analysis/formula-polinomica.md), [prueba y decisiones](sdd/progress/formula-polinomica.md)
+
 - [Pie de presupuesto con líneas, fórmulas, asistente y desagregado](sdd/specs/pie-presupuesto.md)
 - [Plan del pie de presupuesto](sdd/plans/pie-presupuesto.md)
 - [Consistencia del pie de presupuesto](sdd/analysis/pie-presupuesto.md)
