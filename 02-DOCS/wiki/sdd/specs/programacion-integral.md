@@ -34,6 +34,8 @@ La preparación manual de calendarios obliga a conciliar importes y recursos en 
 - AC6. Curvas S valorizada y HH, inicio cero, acumulado por corte hasta 100 % si hay base, tabla, presentaciones con referencia de corte, alta, edición, orden, eliminación y comparación de series. La presentación programada de 30 días se distingue de cierres mensuales. Imprimir y exportar los mismos datos con referencia de obra.
 - AC7. Persistencia local por presupuesto, reapertura, compatibilidad anterior, sin cambiar datos del usuario en pruebas.
 
+- AC8. Al exportar, aplicar por defecto la vista de Gantt del MPP de referencia, con su tabla, escalas, calendario, estilos de barras y tipografía por nivel. Contrastar los datos contra el XML. El presupuesto aporta las descripciones, códigos, parciales, moneda y jornada. Los archivos de referencia solo se utilizan durante el desarrollo.
+
 ## Puntos que siguen abiertos
 Queda contrastar el comportamiento de calendarios de recursos y restricciones especiales en Microsoft Project, el redondeo interno de PowerCost y la distribución de pies complejos en casos adicionales.
 

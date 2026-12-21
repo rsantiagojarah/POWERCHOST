@@ -27,4 +27,14 @@ Después de la batería automática se ejecutó una prueba adicional desde la ve
 - Se añadió una relación de fin a comienzo entre cartel y caseta. Actualizar Project cambió la caseta de 53 a 18 días con tres cuadrillas y de vuelta a 53 con una. La relación se conservó en ambas actualizaciones. El hito final coincidió con el cierre del cronograma.
 - El horizonte final del 20/12/2026 al 05/03/2027 cubrió 76 días en cortes de 30, 30 y 16. El valorizado sumó S/ 258,803.92, S/ 68,088.76 y S/ 37,139.32, con total de S/ 364,032.00 y avance acumulado de 100 %.
 
-La lectura de fechas tardó decenas de segundos en este caso. Quedan pendientes rendimiento con obras grandes y otros calendarios o restricciones. Los archivos de Excel se comprobaron mediante su contenido, sin abrir Excel ni enviar trabajos a una impresora física. Las reglas adoptadas se detallan en la [guía de uso](../progress/programacion-integral.md).
+La lectura inicial de fechas tardó decenas de segundos en este caso. Los archivos de Excel se comprobaron mediante su contenido, sin abrir Excel ni enviar trabajos a una impresora física. Las reglas adoptadas se detallan en la [guía de uso](../progress/programacion-integral.md).
+
+## Vista de Gantt y rendimiento · 20 de diciembre de 2026
+
+Se obtuvo una plantilla vacía a partir de una copia de ejemplo.mpp. Se retiraron las tareas y los datos de obra y se comprobó que no hubiera recursos. La aplicación integra el archivo de `crates/programming/assets/POWERCHOST.mpp`. La exportación usa una copia temporal de la plantilla. Los dos originales de referencia conservaron sus huellas SHA-256.
+
+- Desde la aplicación se comprobó el viaje de ida y vuelta con dos partidas. Se conservaron los vínculos, los costos y las duraciones esperadas. La primera lectura tardó 2,41 segundos y la última 0,37 segundos.
+- Se alimentó el puente de Project con la jerarquía, códigos, tiempos y costos del XML, en un nuevo documento de 217 filas. Se contrastaron las fechas de las 167 partidas y los nombres, niveles, importes y minutos de las filas 3 a 216 sin diferencias. El resumen dio 70 días calendario, 60 laborables y 2 754 561,76 de costo directo. La última exportación de control tardó 133,95 segundos y la lectura 20,99 segundos. Los tiempos dependen de la carga del equipo.
+- Coincidieron los 12 anchos de la tabla Entrada. Se revisaron visualmente el Gantt, las columnas y los tipos de letra del resumen, subpresupuesto, títulos y partidas. El formato de celdas se aplica por nivel, porque no sobrevive a borrar las tareas de la copia.
+- El título del control identifica la prueba. A diferencia del XML, el hito final está vinculado al fin de los subpresupuestos. Los vínculos de POWERCHOST se guardan en Texto30. No se certificaron todas las preferencias locales, impresoras, versiones de Office ni obras mayores.
+- Pasaron 196 pruebas automáticas de Rust, cinco de series, la validación de 350 archivos y las compilaciones de interfaz, depuración y lanzamiento. La prueba interactiva de Office se ejecutó por separado durante la integración.
