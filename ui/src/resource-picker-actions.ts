@@ -1,4 +1,5 @@
 import { newId, type ProjectCatalogs, type Resource, type Workspace } from './model';
+import { footerResourceIds } from './footer-model';
 import { resourceKey } from './analysis-resources';
 import { readResource } from './resource-fields';
 
@@ -24,11 +25,12 @@ export function resourceMutationBlock(data: Workspace, resourceId: string, actio
     for (const budget of project.budgets) {
       const inApu = budget.analyses.some(({ components }) => components.some(({ resource_id }) => resource_id === resourceId));
       const hasPrice = budget.prices.some(({ resource_id }) => resource_id === resourceId);
-      if (action === 'edit' && budget.status === 'closed' && (inApu || hasPrice)) {
+      if (action === 'edit' && budget.status === 'closed' && (inApu || hasPrice || footerResourceIds(budget.footer).has(resourceId))) {
         return 'El insumo está usado en una revisión cerrada.';
       }
       if (action === 'delete' && inApu) return 'El insumo está usado en un APU.';
       if (action === 'delete' && hasPrice) return 'El insumo tiene un precio registrado en una revisión.';
+      if (action === 'delete' && footerResourceIds(budget.footer).has(resourceId)) return 'El insumo está usado en un desagregado del pie.';
     }
   }
 }

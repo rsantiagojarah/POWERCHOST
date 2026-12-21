@@ -11,7 +11,7 @@ interface Props {
   open: OpenDialog;
   close: () => void;
   write: () => void;
-  accept: (name: string) => string | void;
+  accept: (name: string, entry: TitleTemplate) => string | void;
 }
 
 export function TitlePicker({ catalog, subtitle, open, close, write, accept }: Props) {
@@ -56,7 +56,7 @@ export function TitlePicker({ catalog, subtitle, open, close, write, accept }: P
   }
 
   function insert(entry: TitleTemplate) {
-    const problem = accept(entry.name);
+    const problem = accept(entry.name, entry);
     if (problem) setError(problem);
     else close();
   }

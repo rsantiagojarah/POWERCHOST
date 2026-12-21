@@ -1,8 +1,10 @@
 mod calendar;
+mod formula;
 mod resource_import;
 mod workbook;
 
 pub use calendar::export_calendar;
+pub use formula::{export_formula, FormulaReport};
 pub use resource_import::{read_resource_import, ResourceImportFile};
 
 use powerchost_domain::{calculate_budget, Budget, Resource};

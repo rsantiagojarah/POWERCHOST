@@ -56,11 +56,7 @@ pub fn reference_budget() -> (Budget, Vec<Resource>) {
                 component("compactador", ComponentMode::Crew, "1"),
             ],
         }],
-        footer: Footer {
-            overhead_percent: "10".into(),
-            profit_percent: "7".into(),
-            tax_percent: "18".into(),
-        },
+        footer: Footer::classic("10", "7", "18"),
     };
     (budget, resources)
 }

@@ -90,15 +90,15 @@ fn scoped_budget(budget: &Budget, sub_budget_id: &str) -> Result<Budget, String>
         sub_budgets: vec![sub_budget.clone()],
         prices,
         analyses,
-        footer: Footer {
-            overhead_percent: "0".into(),
-            profit_percent: "0".into(),
-            tax_percent: if budget.direct_administration {
-                budget.footer.tax_percent.clone()
+        footer: Footer::classic(
+            "0",
+            "0",
+            if budget.direct_administration {
+                &budget.footer.tax_percent
             } else {
-                "0".into()
+                "0"
             },
-        },
+        ),
     })
 }
 

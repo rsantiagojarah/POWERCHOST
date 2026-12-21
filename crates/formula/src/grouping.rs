@@ -65,6 +65,7 @@ fn assign_index<'a>(
 pub(crate) fn select_monomials(
     grouped: &IndexAmounts,
     monomials: &[Monomial],
+    preview: bool,
 ) -> Result<Vec<SelectedMonomial>, String> {
     if monomials.is_empty() {
         return Ok(Vec::new());
@@ -75,10 +76,16 @@ pub(crate) fn select_monomials(
     let mut result = Vec::with_capacity(monomials.len());
     for monomial in monomials {
         let symbol = monomial.symbol.trim();
-        if symbol.is_empty() {
+        if !preview && symbol.is_empty() {
             return Err("Indique el símbolo de cada monomio.".into());
         }
-        if !symbols.insert(symbol.to_lowercase()) {
+        if symbol
+            .chars()
+            .any(|c| c.is_whitespace() || c.is_control() || "+-*/=()×÷".contains(c))
+        {
+            return Err("El símbolo no admite espacios ni operadores aritméticos.".into());
+        }
+        if !symbol.is_empty() && !symbols.insert(symbol.to_lowercase()) {
             return Err(format!(
                 "El símbolo «{symbol}» está repetido en los monomios."
             ));

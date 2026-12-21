@@ -31,6 +31,7 @@ export interface CalendarPreview {
 }
 
 export interface FormulaDefinition {
+  explicit_scope?: boolean;
   name: string;
   sub_budget_ids: Id[];
   groups: { representative: string; members: string[] }[];
@@ -43,11 +44,12 @@ type IndexIncidence = { index: string; amount: Decimal; percent: Decimal };
 export interface FormulaResult {
   raw: IndexIncidence[];
   grouped: IndexIncidence[];
-  monomials: { symbol: string; indices: string[]; amount: Decimal; coefficient: Decimal }[];
+  monomials: { symbol: string; indices: string[]; amount: Decimal; coefficient: Decimal; percent: Decimal; shares: Decimal[] }[];
+  expression: string;
   total_coefficient: Decimal;
 }
 
-export interface FormulaEntry { id: Id; definition: FormulaDefinition }
+export interface FormulaEntry { id: Id; code: string; definition: FormulaDefinition }
 export interface FormulaDefinitions { version: number; entries: FormulaEntry[] }
 
 export const exportProjectSchedule = (context: BudgetVersion) => invoke<void>('export_project_schedule', { ...context });
@@ -64,7 +66,13 @@ export async function exportCalendar(context: BudgetVersion, options: CalendarOp
 }
 
 export const calculateFormula = (context: BudgetVersion, definition: FormulaDefinition) =>
-  invoke<FormulaResult>('calculate_formula', { ...context, definition });
+  invoke<FormulaResult>('preview_formula', { ...context, definition });
+export async function exportFormula(context: BudgetVersion, entry: FormulaEntry, names: Record<string, string>) {
+  const path = await selectExcelPath(`Fórmula ${entry.code} - ${entry.definition.name}`);
+  if (!path) return false;
+  await invoke('export_formula', { ...context, entry, names, path });
+  return true;
+}
 export const loadFormulaDefinitions = (context: BudgetVersion) =>
   invoke<FormulaDefinitions>('load_formula_definitions', { ...context });
 export const saveFormulaDefinitions = (context: BudgetVersion, expected_version: number, entries: FormulaEntry[]) =>

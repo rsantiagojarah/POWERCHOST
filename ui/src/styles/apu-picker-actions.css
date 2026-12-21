@@ -3,6 +3,8 @@
   grid-template-rows: auto minmax(125px, 2fr) minmax(230px, 2.5fr) auto;
 }
 
+.apu-picker[data-preview=false][open] { grid-template-rows: auto minmax(125px, 1fr) 0 auto; }
+
 .apu-picker > .panel-title {
   grid-column: 1 / -1;
 }

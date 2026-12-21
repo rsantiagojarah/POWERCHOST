@@ -1,4 +1,7 @@
 import type { TitleCatalog } from './title-catalog';
+import type { Footer, FooterLineTotals } from './footer-model';
+
+export type { Footer, FooterLine, FooterLineTotals, FooterScope } from './footer-model';
 
 export type Id = string;
 export type Decimal = string;
@@ -138,12 +141,6 @@ export interface Component {
   factor: Decimal;
 }
 
-export interface Footer {
-  overhead_percent: Decimal;
-  profit_percent: Decimal;
-  tax_percent: Decimal;
-}
-
 export interface BudgetTotals {
   nodes: NodeTotals[];
   analyses: AnalysisTotals[];
@@ -153,6 +150,8 @@ export interface BudgetTotals {
   subtotal: Decimal;
   tax: Decimal;
   total: Decimal;
+  footer_lines?: FooterLineTotals[];
+  footer_error?: string | null;
 }
 
 export interface BudgetIssue {
@@ -207,7 +206,9 @@ export function createBudget(settings?: ProjectSettings | null): Budget {
     consecutive_items: settings?.consecutive_items ?? false,
     sub_budgets: [{ id: newId(), name: '01 Infraestructura', nodes: [] }],
     analyses: [], prices: [],
-    footer: { overhead_percent: '0', profit_percent: '0', tax_percent: direct_administration ? '18' : '0' },
+    footer: direct_administration
+      ? { overhead_percent: '0', profit_percent: '0', tax_percent: '18' }
+      : { overhead_percent: '10', profit_percent: '7', tax_percent: '18' },
   };
 }
 

@@ -7,7 +7,7 @@ const { duplicateResource, resourceMutationBlock, removeUnreferencedResource } =
   await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
 
 const resource = (id) => ({ id, code: `04-${id}`, name: id, unit: 'KG', kind: 'material' });
-const budget = (status, components = [], prices = []) => ({ status,
+const budget = (status, components = [], prices = []) => ({ status, footer: {},
   analyses: [{ components: components.map((resource_id) => ({ resource_id })) }], prices });
 const workspace = (...budgets) => ({ resources: [resource('a'), resource('b'), resource('c'), resource('d')],
   projects: [{ budgets }] });
@@ -37,6 +37,19 @@ test('references in a second project also block deletion and a closed price bloc
   assert.match(resourceMutationBlock(data, 'd', 'edit'), /revisión cerrada/i);
   assert.equal(removeUnreferencedResource(data, 'a'), undefined);
   assert.equal(data.resources.length, 3);
+});
+
+test('unpriced footer references protect resources in the summary and custom designs', () => {
+  const target = budget('draft');
+  const lines = id => [{breakdown:{rows:[{resource_id:id}]}}];
+  target.footer = {lines:lines('a'),sub_footers:[{lines:lines('b')}]};
+  const data = workspace(target);
+  for (const id of ['a','b']) {
+    assert.match(removeUnreferencedResource(data,id), /desagregado/);
+    assert.equal(resourceMutationBlock(data,id,'edit'),undefined);
+  }
+  target.status = 'closed';
+  for (const id of ['a','b']) assert.match(resourceMutationBlock(data,id,'edit'), /cerrada/);
 });
 
 test('duplicate of an imported resource without IU receives a distinct IMP code', () => {

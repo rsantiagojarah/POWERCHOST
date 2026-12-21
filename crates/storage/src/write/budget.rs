@@ -14,8 +14,8 @@ pub(crate) fn insert_budget(
         .prepare_cached(
             "INSERT INTO budgets (id, project_id, name, currency, status, workday_hours,
             overhead_percent, profit_percent, tax_percent, position, direct_administration,
-            consecutive_items)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+            consecutive_items, footer_json)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
         )?
         .execute(params![
             budget.id,
@@ -30,6 +30,7 @@ pub(crate) fn insert_budget(
             ordinal(position)?,
             budget.direct_administration,
             budget.consecutive_items,
+            footer_json(budget)?,
         ])?;
     insert_cost_data(connection, budget)?;
     insert_sub_budgets(connection, budget)
@@ -155,4 +156,9 @@ fn insert_node(
         ordinal(position)?,
     ])?;
     Ok(())
+}
+
+fn footer_json(budget: &Budget) -> rusqlite::Result<String> {
+    serde_json::to_string(&budget.footer)
+        .map_err(|error| rusqlite::Error::ToSqlConversionFailure(Box::new(error)))
 }

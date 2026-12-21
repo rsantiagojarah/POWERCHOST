@@ -102,18 +102,46 @@ pub fn budget_sheet(
             row += 1;
         }
     }
-    for (label, value) in [
-        ("Costo directo", &totals.direct_cost),
-        ("Gastos generales", &totals.overhead),
-        ("Utilidad", &totals.profit),
-        ("Subtotal", &totals.subtotal),
-        ("Impuesto", &totals.tax),
-        ("Presupuesto total", &totals.total),
-    ] {
+    write_footer(sheet, budget, totals, row, &bold, &money)
+}
+
+fn write_footer(
+    sheet: &mut Worksheet,
+    budget: &Budget,
+    totals: &BudgetTotals,
+    mut row: u32,
+    bold: &Format,
+    money: &Format,
+) -> Result<(), String> {
+    let footer = powerchost_domain::resolved_footer(budget);
+    if totals.footer_lines.is_empty() {
+        for (label, value) in [
+            ("Costo directo", &totals.direct_cost),
+            ("Gastos generales", &totals.overhead),
+            ("Utilidad", &totals.profit),
+            ("Subtotal", &totals.subtotal),
+            ("Impuesto", &totals.tax),
+            ("Presupuesto total", &totals.total),
+        ] {
+            sheet
+                .write_string_with_format(row, 1, label, bold)
+                .map_err(excel_error)?;
+            number(sheet, row, 5, value, money)?;
+            row += 1;
+        }
+        return Ok(());
+    }
+    for line in &footer.lines {
+        let Some(calculated) = totals.footer_lines.iter().find(|item| item.id == line.id) else {
+            continue;
+        };
+        if calculated.amount.is_empty() {
+            continue;
+        }
         sheet
-            .write_string_with_format(row, 1, label, &bold)
+            .write_string_with_format(row, 1, &line.description, bold)
             .map_err(excel_error)?;
-        number(sheet, row, 5, value, &money)?;
+        number(sheet, row, 5, &calculated.amount, money)?;
         row += 1;
     }
     Ok(())

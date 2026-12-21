@@ -20,6 +20,21 @@ const excelRow = (row, name, amount, unified_index = null, unit = 'KG') =>
   ({ row, name, amount, unified_index, unit, kind: 'material' });
 const amounts = ({ prices }) => Object.fromEntries(prices.map(({ resource_id, amount }) => [resource_id, amount]));
 
+test('missing prices include footer-only links from the summary and sub-budgets', () => {
+  const catalog = ['a', 'b', 'c'].map(id => resource(id, id, id, null));
+  const source = budget('source', catalog.map(item => price(item.id, '15')));
+  const target = budget('target');
+  const lines = id => [{breakdown:{rows:[{resource_id:id}]}}];
+  target.footer = {lines:lines('a'), sub_footers:[{lines:lines('b')}]};
+  const { candidates } = previewBudgetImport(source, target, catalog);
+  assert.deepEqual(candidates.map(x => x.id), ['a','b']);
+  const excel = previewExcelImport([excelRow(1, 'b', '15')], target, catalog);
+  assert.equal(excel.candidates[0].id, 'b');
+  assert.equal(excel.candidates[0].isNew, false);
+  applyResourceImport(target, catalog, selectImportCandidates(candidates, 'missing', new Set()));
+  assert.deepEqual(amounts(target), {a:'15', b:'15'});
+});
+
 test('budget preview matches catalog IDs and preserves a present zero in missing mode', () => {
   const catalog = ['a', 'b', 'c', 'd', 'e']
     .map((id, n) => resource(id, id, `04-0000${n + 1}`, '04'));

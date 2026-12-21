@@ -100,5 +100,16 @@ export function duplicateBudget(source: Budget, name: string, copiedIds?: Map<Id
       ...node, analysis_id: mapped.get(node.analysis_id ?? '') ?? null,
     })),
   }));
+  const subIds = new Map(budget.sub_budgets.map((sub, index) => [sub.id, sub_budgets[index].id]));
+  for (const lines of [budget.footer.lines, ...(budget.footer.sub_footers ?? []).map(item => item.lines)]) {
+    for (const line of lines ?? []) for (const row of line.breakdown?.rows ?? []) {
+      if (row.analysis_id) row.analysis_id = mapped.get(row.analysis_id) ?? row.analysis_id;
+    }
+  }
+  if (budget.footer.sub_footers) {
+    budget.footer.sub_footers = budget.footer.sub_footers.map((item) => ({
+      ...item, sub_budget_id: subIds.get(item.sub_budget_id) ?? item.sub_budget_id,
+    }));
+  }
   return { ...budget, id: newId(), name, status: 'draft', analyses, sub_budgets };
 }

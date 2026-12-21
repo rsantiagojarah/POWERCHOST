@@ -53,11 +53,7 @@ pub fn budget() -> (Budget, Vec<Resource>) {
                 })
                 .collect(),
         }],
-        footer: Footer {
-            overhead_percent: "10".into(),
-            profit_percent: "5".into(),
-            tax_percent: "18".into(),
-        },
+        footer: Footer::classic("10", "5", "18"),
     };
     (budget, resources)
 }

@@ -113,6 +113,7 @@ impl Store {
                     .iter()
                     .flat_map(|a| a.components.iter().map(|c| &c.resource_id))
                     .chain(b.prices.iter().map(|p| &p.resource_id))
+                    .chain(merge::footer_resources(&b.footer))
             })
             .collect();
         let resources: Vec<Resource> = saved

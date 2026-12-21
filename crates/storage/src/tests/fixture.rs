@@ -40,7 +40,8 @@ pub(super) fn legacy_database(path: &Path, workspace: &Workspace, version: u32) 
          ALTER TABLE analyses DROP COLUMN origin_project_id;
          DROP TABLE analysis_registration;
          DROP TABLE analysis_codes;
-         DROP TABLE analysis_groups;",
+         DROP TABLE analysis_groups;
+         ALTER TABLE budgets DROP COLUMN footer_json;",
         )
         .unwrap();
     store
@@ -169,10 +170,6 @@ fn budget() -> Budget {
                 factor: "1.000000".into(),
             }],
         }],
-        footer: Footer {
-            overhead_percent: "10.00".into(),
-            profit_percent: "5.00".into(),
-            tax_percent: "18.00".into(),
-        },
+        footer: Footer::classic("10.00", "5.00", "18.00"),
     }
 }

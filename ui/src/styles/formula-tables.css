@@ -1,0 +1,48 @@
+.fp-grid .panel-title {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.fp-grid .fp-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.fp-grid .fp-tools button {
+  padding: 2px 7px;
+  font-size: 12px;
+}
+.fp-grid .table-scroll:focus-visible { outline-offset: -2px; }
+.fp-grid td, .fp-grid th { padding: 2px 7px; height: 27px; }
+.fp-grid .fp-name { min-width: 150px; overflow-wrap: anywhere; white-space: normal; }
+.fp-grid .fp-pick {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  cursor: pointer;
+}
+.fp-grid tbody tr { cursor: pointer; user-select: none; }
+.fp-grid .fp-origin { color: #5ee097; font-size: 17px; }
+.fp-grid .fp-tools button[aria-pressed='true'] { color: #74eab0; border-color: #468e72; }
+.fp-grid input[type='checkbox'] {
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.fp-grid .fp-branch { margin-left: 12px; color: var(--accent); }
+.fp-grid .fp-child, .fp-grid .fp-empty { color: var(--muted); }
+.fp-grid .fp-empty { padding: 10px; }
+.fp-grid td[rowspan] { border-bottom-color: var(--border); }
+.fp-grid .fp-symbol { cursor: text; min-width: 90px; }
+.fp-grid .fp-symbol button {
+  color: #92e1e9;
+  min-height: 21px;
+  padding: 0 3px;
+  cursor: text;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 13em;
+}
+.fp-grid .fp-symbol input { width: 7em; min-height: 22px; padding: 1px 3px; }
+.fp-grid .fp-symbol .error-text { white-space: normal; font-size: 12px; }
+.fp-grid tfoot { background: #213945; color: #e3faff; }
+.fp-grid tfoot .fp-name { font-size: 12px; color: #b5c7d2; }

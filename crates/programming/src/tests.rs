@@ -152,11 +152,7 @@ fn fixture() -> Budget {
             productivity: "80".into(),
             components: vec![],
         }],
-        footer: Footer {
-            overhead_percent: "0".into(),
-            profit_percent: "0".into(),
-            tax_percent: "0".into(),
-        },
+        footer: Footer::classic("0", "0", "0"),
     }
 }
 
@@ -193,5 +189,7 @@ fn totals() -> BudgetTotals {
         subtotal: "0".into(),
         tax: "0".into(),
         total: "0".into(),
+        footer_lines: vec![],
+        footer_error: None,
     }
 }

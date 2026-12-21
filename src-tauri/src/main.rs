@@ -56,6 +56,8 @@ fn main() {
             programming::preview_calendar,
             programming::export_calendar,
             formulas::calculate_formula,
+            formulas::preview_formula,
+            formulas::export_formula,
             formulas::load_formula_definitions,
             formulas::save_formula_definitions
         ])

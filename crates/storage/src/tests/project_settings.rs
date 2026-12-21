@@ -142,6 +142,7 @@ fn migrates_v3_preserving_legacy_text_and_apu_numbers() {
              ALTER TABLE budgets DROP COLUMN direct_administration;
              ALTER TABLE budgets DROP COLUMN consecutive_items;
              DROP TABLE project_catalogs;
+             ALTER TABLE budgets DROP COLUMN footer_json;
              PRAGMA user_version = 3;",
         )
         .unwrap();

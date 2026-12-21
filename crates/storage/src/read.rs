@@ -70,7 +70,7 @@ fn read_budgets(connection: &Connection) -> rusqlite::Result<HashMap<String, Vec
     let rows = collect_rows(
         connection,
         "SELECT id, project_id, name, currency, status, workday_hours, overhead_percent,
-            profit_percent, tax_percent, direct_administration, consecutive_items
+            profit_percent, tax_percent, direct_administration, consecutive_items, footer_json
          FROM budgets ORDER BY project_id, position",
         |row| {
             let id: String = row.get(0)?;
@@ -85,16 +85,30 @@ fn read_budgets(connection: &Connection) -> rusqlite::Result<HashMap<String, Vec
                 workday_hours: row.get(5)?,
                 direct_administration: row.get(9)?,
                 consecutive_items: row.get(10)?,
-                footer: Footer {
-                    overhead_percent: row.get(6)?,
-                    profit_percent: row.get(7)?,
-                    tax_percent: row.get(8)?,
-                },
+                footer: read_footer(row)?,
             };
             Ok((row.get(1)?, budget))
         },
     )?;
     Ok(group_rows(rows))
+}
+
+fn read_footer(row: &Row<'_>) -> rusqlite::Result<Footer> {
+    let mut footer = Footer::classic(
+        &row.get::<_, String>(6)?,
+        &row.get::<_, String>(7)?,
+        &row.get::<_, String>(8)?,
+    );
+    if let Some(json) = row.get::<_, Option<String>>(11)? {
+        footer = serde_json::from_str(&json).map_err(|error| {
+            rusqlite::Error::FromSqlConversionFailure(
+                11,
+                rusqlite::types::Type::Text,
+                Box::new(error),
+            )
+        })?;
+    }
+    Ok(footer)
 }
 
 fn collect_rows<T>(

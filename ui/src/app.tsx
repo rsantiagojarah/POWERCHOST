@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAnalysisPickerFilters } from './analysis-picker-filters';
 import { pendingAnalysisUnits } from './analysis-units';
 import { BudgetView } from './budget-view';
+import type { ApuResourceActionsContext } from './apu-resource-actions';
 import { BudgetToolbar } from './budget-navigation';
 import { CostSummary, ResourceCatalog } from './cost-views';
 import { FormDialog, type DialogRequest } from './dialog';
@@ -55,8 +56,8 @@ export function App() {
   const hasPendingUnits = useMemo(() => budget ? pendingAnalysisUnits(budget).length > 0 : false, [budget]);
   const totals = calculation?.preview?.totals;
   const issues = calculation?.preview?.issues;
-  const provisional = Boolean(issues?.length);
-  const pendingData = issues?.some(({ kind }) => kind === 'quantity')
+  const footerPending = totals?.footer_lines?.some(line => line.pending), provisional = Boolean(issues?.length || footerPending);
+  const pendingData = footerPending ? 'Revisa los datos pendientes del pie.' : issues?.some(({ kind }) => kind === 'quantity')
     ? 'Completa los metrados pendientes de las partidas.' : 'Completa los datos pendientes del APU.';
   const revision = workspace.stored?.revision ?? 0;
   const recalculateMessage = 'Recálculo pendiente. Usa Recalcular todo o F5.';
@@ -105,6 +106,10 @@ export function App() {
     select, mutate: workspace.mutate, open: setDialog, data,
     openProject: (value) => setProjectForm(value ?? null),
     isRecalculationPending: (id) => workspace.recalculations.has(id),
+  } : undefined;
+  const resourceActions: ApuResourceActionsContext | undefined = actions && project && budget ? {
+    data: actions.data, project, mutate: workspace.mutate, onImportResources: rows => workspace.importBudgetResources(project.id, budget.id, rows),
+    onReplaceResource: (source, destination, factor) => workspace.replaceBudgetResource(project.id, budget.id, source, destination, factor),
   } : undefined;
   const editBudget: EditBudget = (edit, newResource, catalogs) => workspace.mutate((current) => {
     const target = current.projects.find((entry) => entry.id === project?.id)?.budgets.find((entry) => entry.id === budget?.id);
@@ -184,15 +189,15 @@ export function App() {
         {actions ? <fieldset className="work-pane" disabled={Boolean(workspace.busy)} inert={Boolean(workspace.busy)}>
           {contextOpen && page !== 'works' && project && <ProjectNavigation actions={actions} project={project} budget={budget} sub={sub}
             editsLocked={formulaPending} />}
-          {(page === 'resources' || page === 'summary') && <div className="secondary-tools">
+            {page === 'resources' && <div className="secondary-tools">
             <button onClick={() => show('budget')}>Volver al presupuesto</button>
           </div>}
           <main className="main-content">
             {page === 'works' && <WorkBrowser actions={actions} active={project} budget={budget} sub={sub} showBudget={() => show('budget')}
               visibleProjects={visibleProjects} folder={activeFolder} filter={filterFolder} revealFolder={revealFolder} recalculations={workspace.recalculations}
               totals={published?.totals} totalsLabel={recalculation ? 'Importes anteriores' : provisional ? 'Importes provisionales' : undefined} clipboard={clipboard} />}
-            {page === 'budget' && (project && budget && sub ? <BudgetView budget={budget} sub={sub} selected={node}
-              resourceActions={{ data: actions.data, project, mutate: workspace.mutate, onImportResources: (rows) => workspace.importBudgetResources(project.id, budget.id, rows), onReplaceResource: (source, destination, factor) => workspace.replaceBudgetResource(project.id, budget.id, source, destination, factor) }}
+            {page === 'budget' && (project && budget && sub && resourceActions ? <BudgetView budget={budget} sub={sub} selected={node}
+              resourceActions={resourceActions}
               resources={actions.data.resources} totals={totals} issues={issues} recalculate={recalculateBudget}
               published={published} recalculation={recalculation} titleCatalog={workspace.titleCatalog}
               analysisCatalog={{ project, projects: workspace.savedProjects,
@@ -208,20 +213,14 @@ export function App() {
             {page === 'resources' && <ResourceCatalog key={budget?.id} data={actions.data} budget={budget} project={project}
               subBudgetId={sub?.id} usageBudget={recalculation?.budget} usageResources={recalculation?.resources}
               recalculationPending={Boolean(recalculation)} recalculate={recalculateBudget}
-              onImportResources={(rows) => {
-                if (!project || !budget) throw new Error('Selecciona una revisión en borrador.');
-                workspace.importBudgetResources(project.id, budget.id, rows);
-              }}
-              onReplaceResource={async (source, destination, factor) => {
-                if (!project || !budget) throw new Error('Selecciona una revisión en borrador.');
-                await workspace.replaceBudgetResource(project.id, budget.id, source, destination, factor);
-              }} editBudget={editBudget} mutate={workspace.mutate} open={setDialog} />}
-            {page === 'summary' && (budget ? <CostSummary budget={budget} editBudget={editBudget} open={setDialog}
-              totals={published?.totals} /> : <section className="panel empty">Abre un presupuesto para consultar sus costos.</section>)}
+              onImportResources={resourceActions?.onImportResources ?? missingBudget}
+              onReplaceResource={resourceActions?.onReplaceResource ?? missingBudget} editBudget={editBudget} mutate={workspace.mutate} open={setDialog} />}
+            {page === 'summary' && (budget && resourceActions ? <CostSummary key={budget.id} budget={budget} editBudget={editBudget} open={setDialog}
+              titles={workspace.titleCatalog} close={() => show('budget')} resourceActions={resourceActions} /> : <section className="panel empty">Abre un presupuesto para consultar sus costos.</section>)}
             {page === 'schedule' && (budget ? <ScheduleView key={budget.id} budget={budget} revision={revision}
               dirty={workspace.dirty} recalculationPending={Boolean(recalculation)} /> :
               <section className="panel empty">Abre un presupuesto para programar sus partidas.</section>)}
-            {page === 'formula' && (budget ? <FormulaView key={`${budget.id}-${formulaGeneration}`} budget={budget} resources={actions.data.resources}
+            {page === 'formula' && (budget ? <FormulaView key={`${budget.id}-${formulaGeneration}`} budget={budget} project={project} data={actions.data}
               revision={revision} dirty={workspace.dirty} recalculationPending={Boolean(recalculation)} onDirty={setFormulaPending} open={setDialog} /> :
               <section className="panel empty">Abre un presupuesto para definir sus fórmulas.</section>)}
           </main>
@@ -248,3 +247,4 @@ export function App() {
     </div>
   );
 }
+function missingBudget(): never { throw new Error('Selecciona una revisión en borrador.'); }

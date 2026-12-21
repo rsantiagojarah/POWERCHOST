@@ -3,6 +3,12 @@ mod analysis_graph;
 mod analysis_preview;
 mod budget;
 mod decimal;
+mod footer;
+mod footer_breakdown;
+mod footer_eval;
+mod footer_formula;
+mod footer_model;
+mod footer_words;
 mod hierarchy;
 mod model;
 mod project_settings;
@@ -16,6 +22,12 @@ mod wide_quantity;
 
 pub use analysis_preview::preview_analysis;
 pub use budget::{calculate_budget, preview_budget};
+pub use footer::{
+    active_lines, apply_footer_scope, classic_footer_lines, prepare_polynomial_footer,
+    resolved_footer,
+};
+pub use footer_model::*;
+pub use footer_words::amount_in_words;
 pub use model::*;
 pub use project_settings::{
     Client, ProjectCatalogs, ProjectCurrency, ProjectLocation, ProjectSettings, UnifiedIndex,

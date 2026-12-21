@@ -16,11 +16,11 @@ interface ApuResourcePickerProps {
   subId: string;
   resources: Resource[];
   usageSnapshot?: RecalculationSnapshot;
-  analysis: Analysis;
+  analysis?: Analysis;
   open: OpenDialog;
   insert: (resource: Resource, register?: boolean, catalogs?: ProjectCatalogs) => string | void;
   close: () => void;
-  children: ReactNode;
+  children?: ReactNode;
   actions: ApuResourceActionsContext;
 }
 
@@ -42,7 +42,7 @@ export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, ana
   const [unifiedIndex, setUnifiedIndex] = useState('');
   const [unit, setUnit] = useState('');
   const [selectedId, setSelectedId] = useState<string>();
-  const usage = useResourceUsage(usageSnapshot?.budget ?? budget, usageSnapshot?.resources ?? resources, subId);
+  const usage = useResourceUsage(usageSnapshot?.budget ?? budget, usageSnapshot?.resources ?? resources, subId || undefined);
   const money = new Map(budget.prices.map((price) => [price.resource_id, price.amount]));
   const codeQuery = normalize(code);
   const descriptionQuery = normalize(description);
@@ -55,7 +55,7 @@ export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, ana
   const selected = resources.find(({ id }) => id === selectedId);
   const selectedHidden = Boolean(selected && !visible.some(({ resource }) => resource.id === selected.id));
   const displayed = selectedHidden && selected ? [{ resource: selected, ...resourceCodeColumns(selected) }, ...visible] : visible;
-  const includedCodes = analysisResourceCodes(analysis, resources);
+  const includedCodes = analysis ? analysisResourceCodes(analysis, resources) : new Set<string>();
   const alreadyIncluded = Boolean(selected && includedCodes.has(resourceKey(selected)));
 
   useEffect(() => {
@@ -86,7 +86,7 @@ export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, ana
   }
 
   return (
-    <dialog ref={dialog} className="modal apu-picker" aria-labelledby={title}
+    <dialog ref={dialog} className="modal apu-picker" data-preview={Boolean(analysis)} aria-labelledby={title}
       onCancel={(event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -103,7 +103,7 @@ export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, ana
         if (!event.repeat) createResource();
       }}>
       <header className="panel-title"><h2 id={title}>Insertar insumo</h2>
-        <span>{usageSnapshot ? 'Recálculo pendiente' : 'Cantidades del subpresupuesto activo'}</span>
+        <span>{usageSnapshot ? 'Recálculo pendiente' : subId ? 'Cantidades del subpresupuesto activo' : 'Catálogo general · Precios del presupuesto'}</span>
       </header>
       <ApuResourceActions context={actions} budget={budget} resources={resources} selected={selected}
         open={open} createResource={createResource} select={setSelectedId} selectedHidden={selectedHidden} />
@@ -151,13 +151,13 @@ export function ApuResourcePicker({ budget, subId, resources, usageSnapshot, ana
           })}</tbody>
         </table>
         {!visible.length && <p className="empty compact">{selectedHidden ? 'No hay más insumos que coincidan con los filtros.' : 'No hay insumos que coincidan con los filtros.'}</p>}
-        {!usage && <p className="empty compact" role="status">Calculando el uso de insumos…</p>}
+        {subId && !usage && <p className="empty compact" role="status">Calculando el uso de insumos…</p>}
         {usage?.error && <p className="empty compact apu-pending" role="alert">No se pudo calcular el uso de insumos. {usage.error}</p>}
       </div>
-      <section className="apu-picker-preview" aria-label="Vista previa del análisis de costos">
+      {analysis && <section className="apu-picker-preview" aria-label="Vista previa del análisis de costos">
         <header className="panel-title"><h2>Vista previa del análisis de costos</h2><span>{analysis.name}</span></header>
         {children}
-      </section>
+      </section>}
       <footer className="dialog-actions">
         {alreadyIncluded && selected && <span className="apu-included-message" role="status">El insumo {selected.code} ya está incluido en este APU.</span>}
         <button type="button" className="primary" disabled={!selected || alreadyIncluded}

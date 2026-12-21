@@ -39,6 +39,9 @@ async function main() {
     const create = reopened.page.getByRole('button', { name: 'Nueva fórmula', exact: true });
     await create.waitFor({ state: 'visible' });
     await create.click();
+    const editor = reopened.page.getByRole('dialog', { name: 'Nueva fórmula' });
+    await editor.getByLabel('Descripción').fill('Prueba de cierre');
+    await editor.getByRole('button', { name: 'Aplicar' }).click();
     await reopened.page.getByText('Cambios de fórmula sin guardar', { exact: true }).waitFor();
     requestClose(reopened.pid);
     const warning = reopened.page.getByRole('dialog', { name: 'Cambios sin guardar', exact: true });
@@ -52,4 +55,5 @@ async function main() {
   }
 }
 
-main().catch((error) => { console.error(error); process.exitCode = 1; });
+module.exports = { requestClose };
+if (require.main === module) main().catch((error) => { console.error(error); process.exitCode = 1; });

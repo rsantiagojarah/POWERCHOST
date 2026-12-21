@@ -28,16 +28,17 @@ pub(crate) fn proportion(
 pub(crate) fn incidences(
     index_amounts: IndexAmounts,
     total: Decimal,
+    precision: u32,
 ) -> Result<Vec<Incidence>, String> {
     index_amounts
         .into_iter()
         .map(|(index, amount)| {
             let percent = proportion(amount, total, Decimal::ONE_HUNDRED)?
-                .round_dp_with_strategy(4, RoundingStrategy::MidpointAwayFromZero);
+                .round_dp_with_strategy(precision, RoundingStrategy::MidpointAwayFromZero);
             Ok(Incidence {
                 index,
                 amount: amount.normalize().to_string(),
-                percent: format!("{percent:.4}"),
+                percent: format!("{percent:.digits$}", digits = precision as usize),
             })
         })
         .collect()

@@ -10,6 +10,7 @@ import { columnsMatch, compareListedResources, resourceHasPrice, type ListedReso
   type ResourceSortDirection, type ResourceSortKey } from './resource-list';
 import { ResourceReplacementDialog } from './resource-replacement-dialog';
 import { useResourceUsage } from './resource-usage';
+import { resourceMutationBlock } from './resource-picker-actions';
 import { prepareUnifiedIndexCatalogs } from './unified-indices';
 
 interface ResourceCatalogProps {
@@ -50,9 +51,6 @@ export function ResourceCatalog({ data, budget, project, usageBudget, usageResou
   const usedResources = useMemo(() => new Set(budget?.analyses.flatMap(({ components }) =>
     components.map(({ resource_id }) => resource_id))), [budget?.analyses]);
   const prices = new Map(budget?.prices.map((price) => [price.resource_id, price.amount]));
-  const protectedResources = new Set(data.projects.flatMap((item) => item.budgets
-    .filter((entry) => entry.status === 'closed')
-    .flatMap((entry) => entry.analyses.flatMap((analysis) => analysis.components.map((component) => component.resource_id)))));
   const shown = (value: string | null | undefined) => value === null ? '???' : amount(value);
   const rows = resources
     .filter((resource) => !budget || !pricedOnly || resourceHasPrice(prices.get(resource.id)))
@@ -143,7 +141,7 @@ export function ResourceCatalog({ data, budget, project, usageBudget, usageResou
     });
   }
 
-  const blocked = selected && protectedResources.has(selected.id);
+  const blocked = Boolean(selected && resourceMutationBlock(data, selected.id, 'edit'));
   const currency = budget?.currency ?? '—'; const direct = Boolean(budget?.direct_administration);
   const filterFields: [string, string, string, boolean][] = [
     ['index', 'IU', 'IU', false],

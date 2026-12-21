@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 use rust_decimal::Decimal;
 
 use crate::analysis::{calculate_analysis, empty_analysis_issue, has_pending_inputs};
-use crate::decimal::{add, money, multiply, parse, percent, rounded_money, QUANTITY_SCALE};
+use crate::decimal::{add, money, multiply, parse, rounded_money, QUANTITY_SCALE};
 use crate::hierarchy::Hierarchy;
 use crate::validation::{resource_index, validate_budget, BudgetValidation};
 use crate::{
@@ -97,27 +97,25 @@ fn calculate(
         nodes.extend(totals);
     }
 
-    let overhead = percent(direct_cost, inputs.overhead_rate, "Gastos generales")?;
-    let profit = percent(direct_cost, inputs.profit_rate, "Utilidad")?;
-    let additions = add(overhead, profit, "Subtotal")?;
-    let subtotal = add(direct_cost, additions, "Subtotal")?;
-    let tax = if budget.direct_administration {
-        Decimal::ZERO
-    } else {
-        percent(subtotal, inputs.tax_rate, "Impuesto")?
-    };
-    let total = add(subtotal, tax, "Total")?;
-
+    let footer = crate::footer_eval::evaluate_footer(
+        budget,
+        direct_cost,
+        allow_pending,
+        &inputs.prices,
+        &children,
+    )?;
     Ok(BudgetPreview {
         totals: BudgetTotals {
             nodes,
             analyses,
             direct_cost: money(direct_cost),
-            overhead: money(overhead),
-            profit: money(profit),
-            subtotal: money(subtotal),
-            tax: money(tax),
-            total: money(total),
+            overhead: money(footer.overhead),
+            profit: money(footer.profit),
+            subtotal: money(footer.subtotal),
+            tax: money(footer.tax),
+            total: money(footer.total),
+            footer_lines: footer.lines,
+            footer_error: None,
         },
         issues,
     })

@@ -2746,6 +2746,7 @@ dependencies = [
  "calamine",
  "powerchost-calendar",
  "powerchost-domain",
+ "powerchost-formula",
  "rust_decimal",
  "rust_xlsxwriter",
  "serde",

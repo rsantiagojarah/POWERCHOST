@@ -1,6 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
-use powerchost_domain::{calculate_budget, consolidate_resources, Budget, Resource};
+use powerchost_domain::{
+    active_lines, calculate_budget, consolidate_resources, prepare_polynomial_footer,
+    resolved_footer, Budget, FooterScope, Resource,
+};
 use rust_decimal::Decimal;
 
 use crate::amounts::{add, IndexAmounts};
@@ -12,27 +15,49 @@ pub(crate) fn index_amounts(
     definition: &FormulaDefinition,
 ) -> Result<IndexAmounts, String> {
     let mut scope = scoped_budget(budget, &definition.sub_budget_ids)?;
+    let by_id: HashMap<_, _> = resources.iter().map(|r| (r.id.as_str(), r)).collect();
+    let mut amounts = IndexAmounts::new();
+    let overhead = definition.overhead_profit_index.as_deref();
+    match scope.footer.scope {
+        FooterScope::PerSubBudget => {
+            // Cada pie individual se calcula sobre su propio costo directo.
+            let footer = resolved_footer(&scope);
+            scope.footer.sub_footers.clear();
+            for sub in std::mem::take(&mut scope.sub_budgets) {
+                scope.footer.lines = active_lines(&footer, Some(&sub.id)).to_vec();
+                scope.sub_budgets = vec![sub];
+                accumulate(&mut scope, resources, &by_id, overhead, &mut amounts)?;
+            }
+        }
+        FooterScope::SummaryOnly if !definition.sub_budget_ids.is_empty() => {
+            scope.footer.lines =
+                powerchost_domain::classic_footer_lines(&scope.footer, scope.direct_administration);
+            scope.footer.lines.truncate(1);
+            accumulate(&mut scope, resources, &by_id, None, &mut amounts)?;
+        }
+        // Un desagregado común se cuenta una sola vez para todo el alcance.
+        _ => accumulate(&mut scope, resources, &by_id, overhead, &mut amounts)?,
+    }
+    Ok(amounts)
+}
+
+fn accumulate(
+    scope: &mut Budget,
+    resources: &[Resource],
+    by_id: &HashMap<&str, &Resource>,
+    overhead_index: Option<&str>,
+    amounts: &mut IndexAmounts,
+) -> Result<(), String> {
     // Los gastos generales y la utilidad se toman del pie del alcance elegido.
     // Las incidencias usan el precio de los insumos y excluyen el impuesto del pie.
-    if !scope.direct_administration {
-        scope.footer.tax_percent = "0".into();
-    }
-    if definition.overhead_profit_index.is_none() {
-        scope.footer.overhead_percent = "0".into();
-        scope.footer.profit_percent = "0".into();
-    }
-    let totals = calculate_budget(&scope, resources)?;
-    let contributions = consolidate_resources(&scope, &totals)?;
-    let resources: HashMap<_, _> = resources
-        .iter()
-        .map(|resource| (resource.id.as_str(), resource))
-        .collect();
-    let mut amounts = IndexAmounts::new();
+    prepare_polynomial_footer(scope, overhead_index.is_some());
+    let totals = calculate_budget(scope, resources)?;
+    let contributions = consolidate_resources(scope, &totals)?;
     for contribution in contributions {
         if contribution.amount.is_zero() {
             continue;
         }
-        let resource = resources[contribution.resource_id.as_str()];
+        let resource = by_id[contribution.resource_id.as_str()];
         let index = resource
             .unified_index
             .as_deref()
@@ -44,10 +69,10 @@ pub(crate) fn index_amounts(
                     resource.name
                 )
             })?;
-        add_amount(&mut amounts, index, contribution.amount)?;
+        add_amount(amounts, index, contribution.amount)?;
     }
 
-    if let Some(index) = &definition.overhead_profit_index {
+    if let Some(index) = overhead_index {
         let index = index.trim();
         if index.is_empty() {
             return Err("Indique un índice unificado para gastos generales y utilidad.".into());
@@ -56,10 +81,10 @@ pub(crate) fn index_amounts(
         let profit = parse_money(&totals.profit)?;
         let amount = add(overhead, profit)?;
         if !amount.is_zero() {
-            add_amount(&mut amounts, index, amount)?;
+            add_amount(amounts, index, amount)?;
         }
     }
-    Ok(amounts)
+    Ok(())
 }
 
 fn scoped_budget(budget: &Budget, sub_budget_ids: &[String]) -> Result<Budget, String> {

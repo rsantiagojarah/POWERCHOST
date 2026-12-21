@@ -7,7 +7,7 @@ timestamp: 2026-12-20T19:30:00Z
 topic: sdd
 slug: pie-presupuesto
 branch: main
-status: approved
+status: implemented
 ---
 
 # Pie de presupuesto con líneas, fórmulas, asistente y desagregado
@@ -114,14 +114,20 @@ Una fórmula vacía, una variable inexistente o un ciclo entre líneas deja el p
 
 **Asistente** abre la elección de tipo:
 
-- Contratación: costo directo, gastos generales, utilidad, subtotal, IGV y presupuesto total. Gastos generales y utilidad admiten porcentaje o desagregado.
+- Contratación muestra costo directo, gastos generales, utilidad, una fila adicional, subtotal, IGV y presupuesto total. La primera casilla desagrega gastos generales. La segunda activa la fila adicional bajo utilidad y la suma al subtotal. Utilidad conserva su porcentaje.
 - Administración directa: costo directo, gastos generales, una línea adicional y presupuesto total. No añade utilidad ni IGV como líneas aparte. La línea adicional empieza vacía, sin importe. El usuario puede nombrarla, desagregarla o dejarla vacía.
 
 **Aceptar** reemplaza el pie del alcance activo por el tipo elegido. **Cancelar** no cambia el pie. Si el pie actual tiene líneas propias, se pide confirmación antes de reemplazarlo.
 
 ### Desagregado
 
-**Ins. Desagregado**, o la casilla **Desagregado** del asistente, convierte la línea en detalle. El porcentaje pasa a automático y el importe pasa a detalle. El importe de la línea es el total del detalle.
+**Ins. Desagregado** inserta una línea independiente debajo de la seleccionada, como en la segunda captura. Conserva la fórmula y el porcentaje anteriores. La nueva variable solo contribuye al total cuando una fórmula la referencia. En el asistente de ambos diseños se pueden desagregar gastos generales y la línea adicional.
+
+La selección de subpresupuesto queda arriba a la izquierda y el alcance a la derecha. A la izquierda de la tabla van el asistente, la importación, las inserciones, eliminar, total en letras e ignorar en polinómica. A la derecha quedan orden, formato y separadores. En detalle, las herramientas pasan a la izquierda de la tabla inferior. Se conserva el tema de POWERCHOST.
+
+El selector de títulos identifica el subpresupuesto o el catálogo de títulos de origen. Los insumos proceden de los precios y análisis de la revisión activa. Buscar Precio permite elegir una referencia con precio de esa revisión. Sobre un insumo ya seleccionado sustituye su vínculo y conserva los datos de cantidad. No cambia el precio de la base. Los análisis se seleccionan entre los de la misma revisión.
+
+El motor toma el precio efectivo del insumo o el precio unitario del análisis cada vez que calcula. Los títulos no aportan importe. Una referencia ausente queda pendiente. Las filas manuales anteriores conservan su precio.
 
 El detalle muestra código, descripción, unidad, número de personas, tiempo, porcentaje de participación, cantidad, precio y parcial. Permite insertar título, insertar insumo, buscar precio, quitar de la lista, vincular con análisis, editar datos, subir y bajar.
 
@@ -143,7 +149,7 @@ Guardar conserva líneas, fórmulas, alcance, desagregados y marcas. Al reabrir,
 
 1. Dada una revisión en borrador, al abrir **Pie de presupuesto** se ven la tabla de líneas, el selector de subpresupuesto, las tres opciones de alcance y las acciones de las capturas.
 2. Dado el pie inicial con gastos generales 10 %, utilidad 7 % e IGV 18 %, los importes coinciden con el cálculo actual de esos porcentajes sobre el mismo costo directo.
-3. Dado el asistente, al aceptar contratación se cargan las seis líneas de ese estilo. Al aceptar administración directa se cargan costo directo, gastos generales, una línea adicional vacía y el total, sin utilidad ni IGV aparte.
+3. El asistente muestra ambos estilos con importes del alcance activo. Contratación genera seis líneas y añade una séptima cuando se activa el desagregado adicional. Administración directa genera costo directo, gastos generales, una línea adicional y el total, sin utilidad ni IGV aparte. Cancelar conserva el pie original.
 4. Dada una línea nueva con fórmula válida, al confirmarla el importe se calcula y el total se actualiza. Una fórmula con variable inexistente muestra error y no inventa el total.
 5. Dada una línea desagregada, al añadir un insumo con cantidad y precio el total del detalle pasa a esa línea y recalcula las líneas que dependen de ella. Si la cantidad falta, se ve `???`.
 6. Dadas dos revisiones de PowerChost, al importar el pie de la primera a la segunda se pide confirmación y se copian líneas, fórmulas y desagregado. Cancelar deja el pie de destino intacto.

@@ -6,6 +6,13 @@ use crate::amounts::proportion;
 const THOUSANDTHS: u16 = 1000;
 
 pub(crate) fn apportion(amounts: &[Decimal], total: Decimal) -> Result<Vec<String>, String> {
+    Ok(thousandths(amounts, total)?
+        .into_iter()
+        .map(format_share)
+        .collect())
+}
+
+pub(crate) fn thousandths(amounts: &[Decimal], total: Decimal) -> Result<Vec<u16>, String> {
     if amounts.is_empty() {
         return Ok(Vec::new());
     }
@@ -35,10 +42,10 @@ pub(crate) fn apportion(amounts: &[Decimal], total: Decimal) -> Result<Vec<Strin
     for (index, _) in remainders.into_iter().take(remaining) {
         shares[index] += 1;
     }
-    Ok(shares.into_iter().map(format_share).collect())
+    Ok(shares)
 }
 
-fn format_share(share: u16) -> String {
+pub(crate) fn format_share(share: u16) -> String {
     format!("{}.{:03}", share / THOUSANDTHS, share % THOUSANDTHS)
 }
 

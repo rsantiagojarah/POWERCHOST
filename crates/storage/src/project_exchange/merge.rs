@@ -1,11 +1,21 @@
 use std::collections::{HashMap, HashSet};
 
-use powerchost_domain::Workspace;
+use powerchost_domain::{Footer, Workspace};
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::Value;
 use uuid::Uuid;
 
 use super::ProjectArchive;
+
+pub(super) fn footer_resources(footer: &Footer) -> impl Iterator<Item = &String> {
+    footer
+        .lines
+        .iter()
+        .chain(footer.sub_footers.iter().flat_map(|sub| &sub.lines))
+        .filter_map(|line| line.breakdown.as_ref())
+        .flat_map(|detail| &detail.rows)
+        .filter_map(|row| row.resource_id.as_ref())
+}
 
 pub(super) fn prepare(
     previous: &Workspace,
@@ -113,6 +123,22 @@ pub(super) fn prepare(
         budget.id = id;
         for price in &mut budget.prices {
             price.resource_id = resources[&price.resource_id].clone();
+        }
+        let footer = &mut budget.footer;
+        for row in footer
+            .lines
+            .iter_mut()
+            .chain(footer.sub_footers.iter_mut().flat_map(|sub| &mut sub.lines))
+            .filter_map(|line| line.breakdown.as_mut())
+            .flat_map(|detail| &mut detail.rows)
+        {
+            if let Some(id) = &mut row.resource_id {
+                // Un vínculo incompleto de un archivo antiguo nunca debe tomar un precio local por coincidencia de ID.
+                *id = resources
+                    .get(id)
+                    .cloned()
+                    .unwrap_or_else(|| Uuid::new_v4().to_string());
+            }
         }
         for analysis in &mut budget.analyses {
             analysis.code = None;

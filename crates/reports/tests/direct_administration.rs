@@ -143,11 +143,7 @@ fn direct_budget() -> (Budget, Vec<Resource>) {
                 factor: "1".into(),
             }],
         }],
-        footer: Footer {
-            overhead_percent: "0".into(),
-            profit_percent: "0".into(),
-            tax_percent: "18".into(),
-        },
+        footer: Footer::classic("0", "0", "18"),
     };
     let resources = vec![Resource {
         id: "material".into(),

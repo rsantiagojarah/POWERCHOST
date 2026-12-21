@@ -6,6 +6,12 @@ El usuario pidió las funciones del pie de PowerCost con el formato visual de Po
 ## 2026-12-20 — Pie de presupuesto: aprobación y trabajo en main
 El usuario aprobó la especificación y pidió trabajar solo en `main`, sin otras ramas. El motor Rust sigue siendo la fuente de los importes del pie, para que Excel, fórmula y calendario lean el mismo total. Plan: [pie de presupuesto](plans/pie-presupuesto.md).
 
+## 2026-12-20 — Pie de presupuesto: cantidad del desagregado  (feature: pie-presupuesto)
+Context — El detalle muestra personas, tiempo, participación y cantidad.
+Options — Pedir siempre la cantidad; calcularla solo con los tres datos; calcularla con cualquier dato presente.
+Decision — Si hay personas, tiempo y participación, la cantidad es personas × tiempo × participación / 100. Si falta uno, se usa la cantidad escrita. Si no hay cantidad, se muestra `???`.
+Why — Coincide con la suposición aprobada en la especificación y evita un parcial inventado.
+
 ## 2026-12-14 — Selección del APU al presionar
 La selección de texto en ApuComponentTable dependía de click: esperaba a soltar el ratón. Con una pulsación física de 80 ms, el escenario pequeño midió p95 104,7 ms y mantuvo la fila anterior mientras se pulsaba. Se aplica la selección en pointerdown del botón primario del ratón y se conserva click para asistencia/táctil. Los controles mantienen su foco nativo. La selección superior ya usaba esa ruta, pero la prueba funcional del APU solo comprobaba el resultado después de click y no detectaba la espera. La nueva prueba comprueba la fila correcta antes de soltar y mide escenarios de 5 y 120 insumos. Evidencia y alcance: [selección inmediata del APU](../ftd/seleccion-apu-inmediata.md).
 

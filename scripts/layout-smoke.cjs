@@ -78,12 +78,16 @@ async function verifyBudget(page) {
   await button(page, 'Pie de presupuesto').click();
   await page.getByRole('heading', { name: 'Pie de presupuesto', exact: true }).waitFor();
   await verifyColumn(page);
-  await button(page, 'Volver al presupuesto').click();
+  await button(page, 'Cerrar').click();
+  await button(page, 'Pie de presupuesto').waitFor();
 }
 
 async function verifyPlanning(page) {
   await button(page, 'Fórmula polinómica').click();
   await button(page, 'Nueva fórmula').click();
+  const create = page.getByRole('dialog', { name: 'Nueva fórmula' });
+  await create.getByLabel('Descripción').fill('Prueba de disposición');
+  await button(create, 'Aplicar').click();
   const headings = [
     page.getByRole('heading', { name: /1\. Fórmulas polinómicas/ }),
     page.getByRole('heading', { name: /2\. Agrupamiento preliminar/ }),
@@ -148,10 +152,12 @@ async function verifySize(page, name) {
     const headings = await Promise.all([/1\. Fórmulas polinómicas/, /2\. Agrupamiento preliminar/, /3\. Conformación de monomios/]
       .map(label => box(page.getByRole('heading', { name: label }))));
     assert(headings[0].y < headings[1].y && headings[1].y < headings[2].y);
-    for (const label of ['Nueva fórmula', 'Quitar fórmula', 'Calcular fórmula', 'Guardar fórmulas', 'Agregar grupo', 'Agregar monomio']) {
+    for (const label of ['Nueva fórmula', 'Quitar fórmula', 'Calcular fórmula', 'Guardar fórmulas', 'Editar fórmula', 'Insertar SubPpto']) {
       await reachable(page, button(page, label));
     }
-    await reachable(page, page.getByRole('textbox', { name: 'Nombre', exact: true }));
+    for (const name of [/2\. Agrupamiento/, /3\. Conformación/]) {
+      await reachable(page, button(page.getByRole('region', { name }), 'Agrupar'));
+    }
   } else {
     for (const label of ['Exportar a Project', 'Obtener fechas', 'Tiempos y fechas', 'Calendario valorizado']) {
       await reachable(page, button(page, label));

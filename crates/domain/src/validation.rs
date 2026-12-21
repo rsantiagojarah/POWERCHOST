@@ -18,8 +18,11 @@ pub(crate) enum BudgetValidation {
 pub(crate) struct BudgetInputs<'a> {
     pub prices: HashMap<&'a str, Decimal>,
     pub workday: Decimal,
+    #[allow(dead_code)]
     pub overhead_rate: Decimal,
+    #[allow(dead_code)]
     pub profit_rate: Decimal,
+    #[allow(dead_code)]
     pub tax_rate: Decimal,
     pub layouts: Vec<Hierarchy>,
 }

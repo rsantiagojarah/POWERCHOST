@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{ProjectCatalogs, ProjectSettings};
+use crate::{Footer, ProjectCatalogs, ProjectSettings};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Workspace {
@@ -174,13 +174,6 @@ pub enum ComponentMode {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Footer {
-    pub overhead_percent: String,
-    pub profit_percent: String,
-    pub tax_percent: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BudgetPreview {
     pub totals: BudgetTotals,
     pub issues: Vec<BudgetIssue>,
@@ -222,6 +215,10 @@ pub struct BudgetTotals {
     pub subtotal: String,
     pub tax: String,
     pub total: String,
+    #[serde(default)]
+    pub footer_lines: Vec<crate::FooterLineTotals>,
+    #[serde(default)]
+    pub footer_error: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

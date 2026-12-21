@@ -1,5 +1,6 @@
 import { newId, type Budget, type Resource } from './model';
 import { splitResourceCode } from './resource-code';
+import { footerResourceIds } from './footer-model';
 
 export type ImportMode = 'missing' | 'all' | 'selected';
 
@@ -42,7 +43,8 @@ function pricesByResource(budget: Budget) {
 }
 
 function resourceScope(budget: Budget) {
-  const ids = new Set(budget.prices.map(({ resource_id }) => resource_id));
+  const ids = footerResourceIds(budget.footer);
+  for (const { resource_id } of budget.prices) ids.add(resource_id);
   for (const { components } of budget.analyses) {
     for (const { resource_id } of components) ids.add(resource_id);
   }

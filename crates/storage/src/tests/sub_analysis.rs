@@ -30,7 +30,7 @@ fn migrates_v4_components_without_losing_rows() {
     fixture::downgrade_components(&store);
     store
         .connection
-        .execute_batch("PRAGMA user_version = 4;")
+        .execute_batch("ALTER TABLE budgets DROP COLUMN footer_json; PRAGMA user_version = 4;")
         .unwrap();
     drop(store);
     let reopened = Store::open(&path).unwrap();
@@ -40,7 +40,7 @@ fn migrates_v4_components_without_losing_rows() {
             .connection
             .pragma_query_value::<u32, _>(None, "user_version", |r| r.get(0))
             .unwrap(),
-        5
+        6
     );
 }
 

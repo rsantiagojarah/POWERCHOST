@@ -1,5 +1,6 @@
 mod catalog;
 mod fixture;
+mod footer;
 mod project_exchange;
 mod project_exchange_details;
 mod project_exchange_indices;

@@ -1,7 +1,17 @@
 # Documentación de PowerChost
 
+- [Matriz de integración de fórmula y pie](sdd/verifications/integracion-formula-pie.md)
+- Fórmula polinómica · [alcance](sdd/specs/formula-polinomica.md), [plan](sdd/plans/formula-polinomica.md), [análisis](sdd/analysis/formula-polinomica.md), [prueba y decisiones](sdd/progress/formula-polinomica.md)
+
 - [Pie de presupuesto con líneas, fórmulas, asistente y desagregado](sdd/specs/pie-presupuesto.md)
+- [Asistente visual del pie de presupuesto](ftd/asistente-pie.md)
+- [Gastos generales en el pie](ftd/gastos-generales.md)
+- [Catálogos compartidos del desagregado](ftd/catalogos-desagregado.md)
+- [Participación del pie en la fórmula polinómica](ftd/polinomica-por-defecto.md)
 - [Plan del pie de presupuesto](sdd/plans/pie-presupuesto.md)
+- [Consistencia del pie de presupuesto](sdd/analysis/pie-presupuesto.md)
+- [Avance del pie de presupuesto](sdd/progress/pie-presupuesto.md)
+- [Verificación del pie de presupuesto](sdd/verifications/pie-presupuesto-2026-12-20.md)
 - [Cablear el harness también para Cursor](ftd/harness-cursor.md)
 - [Buscar precio desde el análisis](ftd/buscar-precio.md)
 - [Listado de insumos con precio](ftd/listado-insumos.md)
