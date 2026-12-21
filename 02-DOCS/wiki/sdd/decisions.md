@@ -1,5 +1,9 @@
 # Causas y decisiones de depuración
 
+## 2026-12-21 — Datos vigentes del asistente para imprimir
+
+El asistente toma una sola vista del presupuesto abierto, incluidos los cambios de presupuesto que ya estén calculados. Para los informes de fórmula usa las definiciones guardadas y comprueba la versión mostrada al abrir el asistente. Si cambia la versión, pide reabrir el asistente antes de generar archivos. Así los informes elegidos en la misma operación corresponden a los datos visibles y el usuario puede exportar una obra nueva sin guardarla.
+
 ## 2026-12-20 — Pie de presupuesto: origen de Importar y ritmo
 El usuario pidió las funciones del pie de PowerCost con el formato visual de PowerChost. Decidió que **Importar** tome el pie de otra obra o revisión de PowerChost. Pidió revisar la especificación antes de programar. Las capturas de referencia quedan en `02-DOCS/wiki/sdd/pie-*-referencia.png`. Especificación: [pie de presupuesto](specs/pie-presupuesto.md).
 

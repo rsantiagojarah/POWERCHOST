@@ -7,12 +7,12 @@ timestamp: 2026-12-21T17:30:43Z
 topic: sdd
 slug: asistente-imprimir
 branch: main
-status: draft
+status: planned
 ---
 
 # Asistente para imprimir informes en Excel
 
-Propuesta del 21 de diciembre de 2026. Sigue las [reglas de PowerChost](../constitution.md). Pendiente de aprobación.
+El 21 de diciembre de 2026 el usuario aprobó la ejecución automática con «si implementalo». Sigue las [reglas de PowerChost](../constitution.md).
 
 ## Problema y por qué
 

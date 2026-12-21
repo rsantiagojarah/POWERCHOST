@@ -1,6 +1,7 @@
 # Documentación de PowerChost
 
-- [Asistente para imprimir informes en Excel](sdd/specs/asistente-imprimir.md)
+- [Corrección de tiempos de espera en los hooks de Codex](ftd/hooks-codex.md)
+- Asistente para imprimir informes en Excel · [alcance](sdd/specs/asistente-imprimir.md), [plan y tareas](sdd/plans/asistente-imprimir.md), [análisis](sdd/analysis/asistente-imprimir.md), [comprobaciones](sdd/verifications/asistente-imprimir.md)
 - [Matriz de integración de fórmula y pie](sdd/verifications/integracion-formula-pie.md)
 - Fórmula polinómica · [alcance](sdd/specs/formula-polinomica.md), [plan](sdd/plans/formula-polinomica.md), [análisis](sdd/analysis/formula-polinomica.md), [prueba y decisiones](sdd/progress/formula-polinomica.md)
 
