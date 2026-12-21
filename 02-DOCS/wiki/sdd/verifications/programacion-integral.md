@@ -1,0 +1,24 @@
+# Verificación de Programación
+
+Trabajo local en main a partir del commit `65cc1a1`. Las pruebas de escritorio usan WebView2 en loopback, una base temporal por ejecución y la comprobación de identidad del binario de prueba. Las fechas del ensayo de escritorio se cargan únicamente en esa base, con la aplicación de prueba cerrada.
+
+| Área | Comprobación | Evidencia |
+|---|---|---|
+| Tiempos | Con metrado 2 y rendimiento 0.038, Tu permanece en 52.6316 y Nc 1, 2, 3 da 53, 27, 18 días. | `crates/programming/src/tests/planned.rs` y `scripts/schedule-smoke.cjs` |
+| Project | Identidades, jornada, jerarquía, enlaces, fallo y reversión, fechas y duración propia de Project. Simulación del puente PowerShell. | `crates/programming/src/tests/planned_bridge.rs` |
+| Cálculo | 70 días en 30, 30 y 10. Una partida de 32,129.56 se distribuye en 15,155.45, 15,761.67 y 1,212.44 para pesos de 25, 26 y 2. Subanálisis, filtros, cortes y pie por período. | `crates/calendar/tests/planning.rs` y sus módulos |
+| Persistencia | Versiones en conflicto, conservación de metrados y APU, presentación, cuadrillas y bloqueo de informes con fechas antiguas. | `src-tauri/src/advanced/programming/tests.rs` y `scripts/schedule-checks.cjs` |
+| Interfaz | Alta y orden de presentaciones, comparación, eliminación de serie, cancelación y guardado de cortes, vista previa y llamada de impresión interceptada, cinco calendarios y dos curvas. Tres aperturas del ejecutable de prueba por ejecución. | `scripts/schedule-smoke.cjs` |
+| Excel | Cinco archivos generados a través de Tauri, lectura de celdas, códigos de texto, fechas de gráfico, períodos distintos y obra de un día. | `scripts/schedule-checks.cjs` y `crates/reports/tests/planning_grid.rs` |
+
+## Revisión independiente
+
+Se corrigieron el borrado de la referencia anterior al actualizar, la aceptación de cortes incompatibles con el intervalo actual, la escala de fechas de Excel y el reparto independiente de componentes del pie. La revisión de datos detectó que el intervalo importado podía excluir partidas. Se añadió validación previa a la importación. Se amplió la cobertura para releer un cronograma antiguo y para rechazar un cambio ocurrido durante la confirmación.
+
+## Resultados
+
+La compilación de la interfaz y de los ejecutables de depuración y lanzamiento terminó correctamente. Pasaron 190 pruebas de Rust y cinco pruebas de series en Node. Una prueba de Office quedó omitida. La última ejecución de escritorio comprobó los cinco libros, la repetibilidad de los informes y el bloqueo de una escritura con versión antigua. Los 347 archivos revisados cumplen el límite de líneas. El formato de los archivos Rust de Programación pasa. La comprobación global señala una diferencia previa en la llamada que construye la fila IGV de `crates/domain/src/footer.rs`.
+
+## Pendiente de contraste
+
+Se dejó abierta y sin intervenir la instancia del usuario de Microsoft Project. Queda pendiente validar con un documento de prueba en Office el recorrido completo de exportar, actualizar, cambiar la duración externa de 2 a 3 y recuperar fechas manteniendo Dur en 2. Los archivos de Excel se comprueban mediante su contenido, sin abrir Excel ni enviar trabajos a una impresora física. Las reglas de los casos observados y las adoptadas se detallan en la [guía de uso](../progress/programacion-integral.md).

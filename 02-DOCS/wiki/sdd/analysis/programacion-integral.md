@@ -1,0 +1,2 @@
+# Análisis de programación integral
+Apto para implementación. Los casos comunicados cubren los flujos de referencia. Los tres módulos independientes tendrán interfaces acordadas antes de integrar. Se mantiene la extensión SQLite de programación y la lectura de cronogramas previos. Los datos temporales de prueba no deben entrar en obras del usuario. El código escrito a mano debe respetar 250 líneas por archivo. Se medirán las diferencias de reparto y los límites de la integración de Project en la verificación.
