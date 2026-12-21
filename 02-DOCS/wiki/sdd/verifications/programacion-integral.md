@@ -38,3 +38,16 @@ Se obtuvo una plantilla vacía a partir de una copia de ejemplo.mpp. Se retiraro
 - Coincidieron los 12 anchos de la tabla Entrada. Se revisaron visualmente el Gantt, las columnas y los tipos de letra del resumen, subpresupuesto, títulos y partidas. El formato de celdas se aplica por nivel, porque no sobrevive a borrar las tareas de la copia.
 - El título del control identifica la prueba. A diferencia del XML, el hito final está vinculado al fin de los subpresupuestos. Los vínculos de POWERCHOST se guardan en Texto30. No se certificaron todas las preferencias locales, impresoras, versiones de Office ni obras mayores.
 - Pasaron 196 pruebas automáticas de Rust, cinco de series, la validación de 350 archivos y las compilaciones de interfaz, depuración y lanzamiento. La prueba interactiva de Office se ejecutó por separado durante la integración.
+
+## Optimización de intercambio · 20 de diciembre de 2026
+
+Se midió el puente de Project en el mismo equipo y con las mismas 217 filas. La exportación de referencia tardó 54,48 s y la última con formato por grupos, 47,30 s. La parte de formato pasó de 8,55 s a 3,21 s. Estas son ejecuciones individuales y varían según la carga del equipo. El control verificó los 12 anchos, el costo directo de 2 754 561,76, el plazo de 70 días calendario y las fechas de las 167 partidas. No se encontraron diferencias en nombres, niveles, importes ni minutos de las filas 3 a 216.
+
+Para aislar el tiempo de lectura se alternaron cuatro pares de consultas sobre un único documento de control abierto, sin recursos asignados. Se invirtió el orden en cada par. La medición excluye abrir Project, mostrar la revisión y guardar el presupuesto.
+
+| Lectura | 1 | 2 | 3 | 4 | Mediana |
+|---|---:|---:|---:|---:|---:|
+| Anterior, ms | 3223 | 2796 | 2498 | 4033 | 3009,5 |
+| Optimizada, ms | 2171 | 2079 | 2878 | 3083 | 2524,5 |
+
+Las ocho respuestas coincidieron con la referencia completa, incluidos 1125 registros diarios. Cada consulta vuelve a leer el documento. Solo se comparten intervalos idénticos del mismo calendario dentro de la consulta, después de validar cada partida. Si el conjunto de recursos es desconocido o tiene entradas, se conservan las comprobaciones de asignaciones por tarea. La confirmación vuelve a consultar Project.
