@@ -54,6 +54,17 @@ pub fn export_budget_with_letterhead(
 }
 
 fn save_xlsx(workbook: &mut Workbook, path: &Path) -> Result<(), String> {
+    write_xlsx(path, |out| {
+        workbook
+            .save_to_writer(out)
+            .map_err(|error| format!("No se pudo generar el archivo Excel: {error}"))
+    })
+}
+
+fn write_xlsx(
+    path: &Path,
+    write: impl FnOnce(&mut std::fs::File) -> Result<(), String>,
+) -> Result<(), String> {
     let is_xlsx = path.extension().and_then(|ext| ext.to_str());
     if !is_xlsx.is_some_and(|ext| ext.eq_ignore_ascii_case("xlsx")) {
         return Err("El reporte debe guardarse como archivo .xlsx.".into());
@@ -65,9 +76,7 @@ fn save_xlsx(workbook: &mut Workbook, path: &Path) -> Result<(), String> {
     let directory = directory.unwrap_or_else(|| Path::new("."));
     let mut pending = tempfile::NamedTempFile::new_in(directory)
         .map_err(|error| format!("No se pudo preparar el reporte: {error}"))?;
-    workbook
-        .save_to_writer(pending.as_file_mut())
-        .map_err(|error| format!("No se pudo generar el archivo Excel: {error}"))?;
+    write(pending.as_file_mut())?;
     pending.persist_noclobber(path).map_err(|error| {
         format!("No se pudo guardar el reporte. Elige un archivo nuevo: {error}")
     })?;

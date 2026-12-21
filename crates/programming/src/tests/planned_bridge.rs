@@ -3,6 +3,7 @@ use serde_json::{json, Value};
 use super::{fixture, totals, TOKEN};
 use crate::{export, import, project_bridge::Bridge, PROJECT_SCRIPT};
 
+mod bulk;
 mod read_cache;
 mod styles;
 

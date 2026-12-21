@@ -26,7 +26,15 @@ pub(crate) fn value_footer<'a>(
         let summary = summarize(totals, direct)?;
         let amounts = to_cents(&summary[5])?;
         for line in summary {
+            let (variable, rate) = match line.label {
+                "Gastos generales" => ("GG", budget.footer.overhead_percent.as_str()),
+                "Utilidad" => ("UT", budget.footer.profit_percent.as_str()),
+                "Impuesto" => ("IGV", budget.footer.tax_percent.as_str()),
+                "Presupuesto total" => ("PT", ""),
+                _ => ("", ""),
+            };
             append(report, line.label, line.total, line.values);
+            annotate(report, variable, rate);
         }
         amounts
     } else {
@@ -126,6 +134,7 @@ fn configured_footer(
             )
         };
         append(report, &line.description, total, values);
+        annotate(report, &line.variable, &line.percent);
     }
     if total_line.is_none() {
         append(
@@ -134,10 +143,55 @@ fn configured_footer(
             totals.total.clone(),
             total_values.iter().copied().map(money).collect(),
         );
+        annotate(report, "PT", "");
     }
     Ok(total_values)
 }
 
+fn annotate(report: &mut PlanningReport, variable: &str, rate: &str) {
+    if let Some(row) = report.rows.last_mut() {
+        row.variable = variable.to_uppercase();
+        row.rate = rate.into();
+    }
+}
+
 fn to_cents(line: &CalendarTotal) -> Result<Vec<u128>, String> {
     line.values.iter().map(|value| cents(value)).collect()
+}
+
+pub(crate) fn resource_footer(
+    report: &mut PlanningReport,
+    data: &crate::planning::PlanningData<'_>,
+    options: &crate::PlanningOptions,
+    kind: &str,
+) -> Result<(), String> {
+    let budget = data.budget;
+    let totals = data.totals;
+    if (kind == "mixed"
+        || (kind == "resources" && options.labor && options.material && options.equipment))
+        && totals.footer_error.is_none()
+    {
+        let mut direct = vec![0; report.periods.len()];
+        for row in &report.rows {
+            let values = match row.kind.as_str() {
+                "item" if kind == "mixed" => row.valued.as_slice(),
+                "total" if kind == "resources" => &row.cells[6..6 + direct.len()],
+                _ => continue,
+            };
+            let amounts = values
+                .iter()
+                .map(|v| cents(v))
+                .collect::<Result<Vec<_>, _>>()?;
+            direct = sum(&direct, &amounts)?;
+        }
+        let mut footer = crate::planning::new_report(
+            "",
+            &budget.currency,
+            &["", "", ""],
+            report.periods.clone(),
+        );
+        value_footer(&mut footer, budget, totals, direct, data.items.values())?;
+        report.excel_footer = footer.rows;
+    }
+    Ok(())
 }

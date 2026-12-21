@@ -35,7 +35,15 @@ function Export-Project($request) {
     }
     $names = [Collections.Generic.List[object]]::new()
     try {
-        Populate-Project $project $request $names
+        Initialize-ProjectDocument $project $request
+        $bulk = Populate-ProjectInBulk $app $project $request $names
+        if (!$bulk) {
+            Assert-ExportTarget $app $project $request
+            if ($project.Tasks.Count -or $project.Resources.Count) {
+                throw 'El documento de Project ya contiene datos. Se canceló la carga para evitar duplicados.'
+            }
+            Populate-Project $project $request $names
+        }
         [void]$project.Activate()
         Assert-ActiveLinkedProject $app $project
         if (-not (Invoke-ProjectApp $app 'CalculateProject' 'InvokeMethod')) {
@@ -51,7 +59,7 @@ function Export-Project($request) {
     $script:exportProject = $project
 }
 
-function Populate-Project($project, $request, $names) {
+function Initialize-ProjectDocument($project, $request) {
     if ($request.currency -and $project.CurrencyCode -ne $request.currency) {
         $project.CurrencyCode = [string]$request.currency
     }
@@ -62,6 +70,9 @@ function Populate-Project($project, $request, $names) {
         throw 'Project no conservó el identificador de la exportación en la tarea de resumen.'
     }
     Assert-ProjectWorkday $project $request.hours_per_day
+}
+
+function Populate-Project($project, $request, $names) {
     $tasks = $project.Tasks
     $subBudgets = [Collections.Generic.List[object]]::new()
     foreach ($row in $request.rows) {

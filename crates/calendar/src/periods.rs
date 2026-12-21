@@ -4,7 +4,7 @@ use serde::Serialize;
 
 use crate::CalendarOptions;
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub struct Period {
     pub start: NaiveDate,
     pub finish: NaiveDate,

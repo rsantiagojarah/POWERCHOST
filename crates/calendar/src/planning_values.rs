@@ -66,6 +66,7 @@ pub(crate) fn make_row<'a>(
         kind: kind.into(),
         depth,
         cells,
+        ..Default::default()
     })
 }
 
@@ -106,6 +107,7 @@ pub(crate) fn append_summary(
         kind: "summary".into(),
         depth: 0,
         cells,
+        ..Default::default()
     });
 }
 

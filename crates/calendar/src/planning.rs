@@ -48,6 +48,10 @@ impl Default for PlanningOptions {
 
 #[derive(Serialize)]
 pub struct PlanningReport {
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub excel_footer: Vec<PlanningRow>,
+    pub layout: String,
+    pub dated: bool,
     pub title: String,
     pub columns: Vec<String>,
     pub rows: Vec<PlanningRow>,
@@ -57,8 +61,14 @@ pub struct PlanningReport {
     pub unit: String,
 }
 
-#[derive(Serialize)]
+#[derive(Default, Serialize)]
 pub struct PlanningRow {
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub valued: Vec<String>,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub rate: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub variable: String,
     pub kind: String,
     pub depth: usize,
     pub cells: Vec<String>,
@@ -107,7 +117,11 @@ pub fn planning_report(
         calculated,
     };
     if kind != "value" {
-        return resource_report(&data, resources, options, kind, periods);
+        let mut report = resource_report(&data, resources, options, kind, periods)?;
+        report.layout = kind.into();
+        report.dated = options.mode != "theory";
+        crate::planning_footer::resource_footer(&mut report, &data, options, kind)?;
+        return Ok(report);
     }
     let PlanningData {
         items, calculated, ..
@@ -174,6 +188,7 @@ pub fn planning_report(
             )?);
         }
     }
+    report.dated = options.mode != "theory";
     value_footer(&mut report, budget, totals, direct, items.values())?;
     Ok(report)
 }
@@ -209,6 +224,9 @@ pub(crate) fn new_report(
     columns.extend(periods.iter().map(|period| period.finish.to_string()));
     columns.push("Total".into());
     PlanningReport {
+        excel_footer: Vec::new(),
+        layout: "value".into(),
+        dated: false,
         title: title.into(),
         columns,
         rows: Vec::new(),

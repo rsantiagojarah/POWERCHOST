@@ -17,9 +17,12 @@ export interface PlanningOptions {
   format_bars: boolean;
 }
 export interface PlanningReport {
+  layout?: CalendarKind;
+  excel_footer?: PlanningReport['rows'];
+  dated?: boolean;
   title: string;
   columns: string[];
-  rows: { kind: string; depth: number; cells: string[] }[];
+  rows: { kind: string; depth: number; cells: string[]; valued?: string[]; rate?: string; variable?: string }[];
   periods: { start: string; finish: string; days: number }[];
   cumulative: string[];
   percent: string[];
@@ -59,16 +62,10 @@ export const getReport = (ctx: PlanContext, options: PlanningOptions, kind: Cale
 export async function exportPlanningGrid(project: Project, budget: Budget, report: PlanningReport) {
   const path = await selectExcelPath(report.title + ' - ' + budget.name);
   if (!path) return false;
-  const date = (iso: string) => iso.split('-').reverse().join('/');
-  const periods = new Map(report.periods.map(p => [p.finish, p]));
-  const columns = report.columns.map(label => {
-    const p = periods.get(label);
-    if (p) return date(p.start) + ' – ' + date(p.finish) + '\n' + p.days + ' días';
-    if (label === 'Total' && periods.size) return 'Total · ' + report.periods.reduce((sum, q) => sum + q.days, 0) + ' días';
-    return label;
-  });
   await invoke('export_planning_grid', { path, grid: {
-    title: report.title, columns, rows: report.rows, curve: !!report.curve,
+    title: report.title, columns: report.columns, rows: report.rows, curve: !!report.curve,
+    layout: report.layout ?? 'times', dated: !!report.dated, periods: report.periods, excel_footer: report.excel_footer ?? [],
+    letterhead_left: project.settings?.letterhead_left ?? '', letterhead_right: project.settings?.letterhead_right ?? '',
     curve_series_count: report.curveSeriesCount ?? 0,
     project: project.name, location: project.location, client: project.client,
     date: project.settings?.cost_date ?? '', budget: budget.name, unit: report.unit,

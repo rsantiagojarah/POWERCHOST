@@ -58,12 +58,27 @@ fn conserva_columnas_economicas_y_agrupa_insumos_por_tipo() {
                 .collect::<Vec<_>>();
             assert_eq!(groups, ["Mano de Obra", "Materiales", "Equipo"]);
         }
+        if kind == "quantities" {
+            assert!(result.excel_footer.is_empty());
+        } else {
+            let pt = result
+                .excel_footer
+                .iter()
+                .find(|row| row.variable == "PT")
+                .unwrap();
+            assert_eq!(pt.cells.last().unwrap(), &totals.total);
+            assert_eq!(pt.cells.len(), result.columns.len());
+        }
         let steel = result
             .rows
             .iter()
             .find(|row| row.cells[0] == "MT01")
             .unwrap();
         assert_eq!(&steel.cells[3..6], ["3", "4.25", "12.78"]);
+        if kind == "mixed" {
+            assert_eq!(steel.valued, ["6.03", "6.27", "0.48"]);
+            assert_eq!(steel.cells.last().unwrap(), "3");
+        }
         let tools = result
             .rows
             .iter()

@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use powerchost_domain::{NodeKind, ResourceKind};
 use rust_decimal::Decimal;
 
-use crate::amounts::{allocate, sum};
+use crate::amounts::{allocate, cents, money, sum};
 use crate::planning::{new_report, node_total, PlanningData};
 use crate::planning_hierarchy::ordered_nodes;
 use crate::planning_resource_rows::{cost_allocations, resource_headers, resource_row, DETAILS};
@@ -81,18 +81,26 @@ pub(crate) fn by_item(
                         .filter(|(part, _)| included(part.reference.resource.kind, options))
                     {
                         let quantity = physical(part.quantity)?;
-                        children.push(resource_row(
+                        let mut child = resource_row(
                             part.reference,
                             depth + 1,
                             quantity,
                             total(&costs)?,
                             &allocate(quantity, weights)?,
                             false,
-                        )?);
+                        )?;
+                        child.valued = costs.into_iter().map(money).collect();
+                        children.push(child);
                     }
                     allocate(physical(decimal(&result.quantity)?)?, weights)?
                 };
-                let row = make_row("item", depth, prefix, &values, scale)?;
+                let mut row = make_row("item", depth, prefix, &values, scale)?;
+                if !hh {
+                    row.valued = allocate(cents(&result.partial)?, weights)?
+                        .into_iter()
+                        .map(money)
+                        .collect();
+                }
                 (values, row, children)
             } else {
                 let values = parents
@@ -168,5 +176,6 @@ fn group_row(
         kind: kind.into(),
         depth,
         cells,
+        ..Default::default()
     })
 }

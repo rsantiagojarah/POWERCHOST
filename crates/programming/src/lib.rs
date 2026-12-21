@@ -41,6 +41,10 @@ pub struct ProjectSession {
 const PROJECT_MARKER: &str = "POWERCHOST:1:TASK:";
 const DOCUMENT_MARKER: &str = "POWERCHOST:1:DOC:";
 const PROJECT_SCRIPT: &str = concat!(
+    include_str!("project_xml.ps1"),
+    "\n",
+    include_str!("bulk.ps1"),
+    "\n",
     include_str!("export.ps1"),
     "\n",
     include_str!("import.ps1"),

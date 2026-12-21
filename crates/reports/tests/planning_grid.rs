@@ -83,10 +83,11 @@ fn curve_comparison_plots_each_series_actual_dates_and_values() {
         .sheets_metadata()
         .iter()
         .any(|sheet| { sheet.name == "Datos de curva" && sheet.visible == SheetVisible::Hidden }));
-    let visible = book.worksheet_range("Programación").unwrap();
-    assert_eq!(visible[(7, 0)], Data::String("2026-12-31".into()));
-    assert!(visible[(7, 1)] == Data::Empty || visible[(7, 1)] == Data::String(String::new()));
-    assert_eq!(visible[(7, 2)], Data::Float(40.0));
+    assert_eq!(book.sheet_names(), ["SP0", "Datos de curva"]);
+    let data = book.worksheet_range("Datos de curva").unwrap();
+    assert_eq!(data[(7, 0)], Data::String("2026-12-31".into()));
+    assert!(data[(7, 1)] == Data::Empty || data[(7, 1)] == Data::String(String::new()));
+    assert_eq!(data[(7, 2)], Data::Float(40.0));
 }
 
 #[test]
