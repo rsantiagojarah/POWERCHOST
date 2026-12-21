@@ -19,6 +19,12 @@ Se corrigieron el borrado de la referencia anterior al actualizar, la aceptació
 
 La compilación de la interfaz y de los ejecutables de depuración y lanzamiento terminó correctamente. Pasaron 190 pruebas de Rust y cinco pruebas de series en Node. Una prueba de Office quedó omitida. La última ejecución de escritorio comprobó los cinco libros, la repetibilidad de los informes y el bloqueo de una escritura con versión antigua. Los 347 archivos revisados cumplen el límite de líneas. El formato de los archivos Rust de Programación pasa. La comprobación global señala una diferencia previa en la llamada que construye la fila IGV de `crates/domain/src/footer.rs`.
 
-## Pendiente de contraste
+## Ensayo autorizado con Microsoft Project de escritorio · 20 de diciembre de 2026
 
-Se dejó abierta y sin intervenir la instancia del usuario de Microsoft Project. Queda pendiente validar con un documento de prueba en Office el recorrido completo de exportar, actualizar, cambiar la duración externa de 2 a 3 y recuperar fechas manteniendo Dur en 2. Los archivos de Excel se comprueban mediante su contenido, sin abrir Excel ni enviar trabajos a una impresora física. Las reglas de los casos observados y las adoptadas se detallan en la [guía de uso](../progress/programacion-integral.md).
+Después de la batería automática se ejecutó una prueba adicional desde la ventana de POWERCHOST con una base temporal y Microsoft Project real. Se exportó un documento nuevo con nueve filas, dos subpresupuestos, dos títulos, dos partidas e hitos. Se comprobó la identidad del documento y de las dos tareas antes de cada edición externa. Los documentos anteriores quedaron abiertos, con sus cantidades de tareas y estados de guardado previos.
+
+- El cartel empezó el 21/12/2026. Al cambiar su duración externa de 2 a 3 días, el fin pasó del 22 al 23 de diciembre. POWERCHOST conservó Dur en 2 y actualizó Dur Project a 3. Al restaurarlo, ambas columnas volvieron a 2.
+- Se añadió una relación de fin a comienzo entre cartel y caseta. Actualizar Project cambió la caseta de 53 a 18 días con tres cuadrillas y de vuelta a 53 con una. La relación se conservó en ambas actualizaciones. El hito final coincidió con el cierre del cronograma.
+- El horizonte final del 20/12/2026 al 05/03/2027 cubrió 76 días en cortes de 30, 30 y 16. El valorizado sumó S/ 258,803.92, S/ 68,088.76 y S/ 37,139.32, con total de S/ 364,032.00 y avance acumulado de 100 %.
+
+La lectura de fechas tardó decenas de segundos en este caso. Quedan pendientes rendimiento con obras grandes y otros calendarios o restricciones. Los archivos de Excel se comprobaron mediante su contenido, sin abrir Excel ni enviar trabajos a una impresora física. Las reglas adoptadas se detallan en la [guía de uso](../progress/programacion-integral.md).
