@@ -15,6 +15,21 @@ use serde::{de::DeserializeOwned, Deserialize, Serialize};
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const PROJECT_TIMEOUT: Duration = Duration::from_secs(180);
 const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(1);
+const BOOTSTRAP_READY: &str = "POWERCHOST:BRIDGE:READY";
+// The first stdin line contains the trusted, embedded script. Every later line is request data.
+const BOOTSTRAP: &str = r#"
+    [Console]::InputEncoding = [Text.UTF8Encoding]::new($false)
+    [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+    try {
+        $wire = ConvertFrom-Json -InputObject ([Console]::In.ReadLine()) -ErrorAction Stop
+        $program = [ScriptBlock]::Create($wire.source)
+    } catch {
+        [Console]::Error.WriteLine($_.Exception.Message)
+        exit 1
+    }
+    [Console]::Out.WriteLine('POWERCHOST:BRIDGE:READY')
+    . $program
+"#;
 
 pub(crate) struct Bridge {
     child: Child,
@@ -25,6 +40,10 @@ pub(crate) struct Bridge {
 
 impl Bridge {
     pub(crate) fn start(script: &str) -> Result<Self, String> {
+        let mut source = serde_json::to_vec(&ScriptSource { source: script })
+            .map_err(|error| format!("No se pudo preparar el puente de Project. {error}"))?;
+        source.push(b'\n');
+        let deadline = Instant::now() + PROJECT_TIMEOUT;
         let windows = env::var_os("SystemRoot").ok_or("No se encontró la carpeta de Windows.")?;
         let powershell =
             PathBuf::from(windows).join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
@@ -35,7 +54,7 @@ impl Bridge {
                 "-NonInteractive",
                 "-Sta",
                 "-Command",
-                script,
+                BOOTSTRAP,
             ])
             .creation_flags(CREATE_NO_WINDOW)
             .stdin(Stdio::piped())
@@ -51,12 +70,19 @@ impl Bridge {
                 return Err(error);
             }
         };
-        Ok(Self {
+        let mut bridge = Self {
             child,
             input: Some(input),
             output,
             errors,
-        })
+        };
+        let error = match bridge.exchange(source, deadline) {
+            Ok(reply) if reply == BOOTSTRAP_READY => return Ok(bridge),
+            Ok(_) => "El puente de Project no confirmó el inicio de la sesión.".into(),
+            Err(error) => error,
+        };
+        bridge.stop();
+        Err(error)
     }
 
     pub(crate) fn request<T: DeserializeOwned>(
@@ -161,6 +187,11 @@ fn stop_child(child: &mut Child) {
 }
 
 #[derive(Serialize)]
+struct ScriptSource<'a> {
+    source: &'a str,
+}
+
+#[derive(Serialize)]
 struct Request<'a, T> {
     action: &'a str,
     data: &'a T,
@@ -172,6 +203,9 @@ enum Reply<T> {
     Ok { result: T },
     Error { message: String },
 }
+
+#[cfg(test)]
+mod tests;
 
 #[cfg(test)]
 #[test]

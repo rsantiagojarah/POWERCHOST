@@ -5,6 +5,22 @@ use std::collections::HashSet;
 pub(crate) fn validate(payload: &serde_json::Value) -> Result<(), String> {
     let programming: Programming = serde_json::from_value(payload.clone())
         .map_err(|e| format!("Programación incompatible en el archivo. {e}"))?;
+    programming.extra.preferences.validate()?;
+    if let Some((start, finish)) = &programming.extra.horizon {
+        let schedule = programming
+            .schedule
+            .as_ref()
+            .ok_or("El intervalo requiere un cronograma.")?;
+        powerchost_programming::validate_horizon(schedule, start, finish)?;
+    }
+    if programming.export_token.is_none()
+        && programming.schedule.is_none()
+        && programming.basis.items.is_empty()
+        && programming.basis.workday_hours.is_empty()
+        && payload.get("extra").is_some()
+    {
+        return Ok(());
+    }
     let hours = number(&programming.basis.workday_hours)?;
     if hours.is_zero() || hours > Decimal::from(24) {
         return Err(

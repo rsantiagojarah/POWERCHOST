@@ -1,0 +1,156 @@
+.modal.schedule-output {
+  width: min(1230px, 97vw);
+  max-height: 94vh;
+  overflow: hidden;
+}
+.modal.schedule-output[open] {
+  display: flex;
+  flex-direction: column;
+}
+.schedule-output-toolbar, .schedule-output-actions, .curve-edit-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.schedule-output-toolbar {
+  flex: 0 0 auto;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border);
+}
+.schedule-output-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.schedule-output-toolbar select { min-width: 160px; max-width: min(350px, 84vw); }
+.schedule-output-actions { margin-inline-start: auto; }
+.schedule-output-message { padding: 6px 14px; }
+.schedule-output-body { min-height: 0; overflow: auto; }
+.schedule-output[data-curve='true'][data-preview='false'] .schedule-output-body {
+  display: flex;
+  flex-direction: column;
+}
+.schedule-output[data-curve='true'] .schedule-output-document { flex: 0 0 auto; }
+.schedule-output[data-curve='true'] .curve-editor { display: contents; }
+.curve-tools, .curve-cut-form, .curve-editor > [role] {
+  order: -1;
+  flex: none;
+  padding: 6px 12px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border);
+}
+.curve-tools { order: -2; }
+.curve-editor .curve-series-editor { padding: 0 14px 12px; }
+.schedule-output-document { display: grid; gap: 12px; min-width: 0; padding: 14px; }
+.schedule-output-heading { display: grid; gap: 3px; }
+.schedule-output-heading h1 { margin-bottom: 4px; }
+.schedule-output-heading p { color: var(--muted); }
+.schedule-output-grid { min-width: 0; border: 1px solid var(--border); }
+.schedule-output-grid :is(th, td) { border-right: 1px solid var(--border-soft); }
+.schedule-output-grid thead th { white-space: nowrap; }
+.schedule-output-grid th small { display: block; font-size: 11px; font-weight: 400; }
+.schedule-output-grid .curve-series-column { text-align: center; }
+.schedule-output-grid tbody th { font-weight: 500; }
+.schedule-output-grid tr:is([data-kind='sub'], [data-kind='title']) { background: #222d39; font-weight: 650; }
+.schedule-output-grid tr:is([data-kind='summary'], [data-kind='total']) { background: #203a46; font-weight: 650; }
+.schedule-output-grid tr[data-kind='resource'] td:nth-child(2) { color: #bbc7d1; }
+.schedule-output-grid [data-bar='true'] {
+  background-image: linear-gradient(#228d9d3b, #228d9d3b);
+  background-position: left center;
+  background-repeat: no-repeat;
+}
+.curve-chart {
+  margin: 0;
+  min-width: 0;
+  background: #fafbfd;
+  color: #233747;
+  border: 1px solid #a8bac5;
+  border-radius: 3px;
+}
+.curve-chart svg { display: block; width: 100%; height: auto; max-height: 55vh; }
+.curve-chart text { fill: #384b5a; font-size: 13px; font-family: inherit; }
+.curve-chart-area { fill: #f3f7fa; }
+.curve-gridline { stroke: #c7d2d9; stroke-width: 1; }
+.curve-chart figcaption {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 0 12px 11px;
+}
+.curve-swatch {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  margin-inline-end: 5px;
+  vertical-align: middle;
+}
+.curve-series-editor { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.curve-series-editor li { display: flex; align-items: center; gap: 6px; padding: 4px 6px; background: var(--surface); }
+.curve-series-editor li > span { margin-inline-end: auto; }
+.curve-cut-form fieldset {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 9px 10px;
+  border: 1px solid var(--border);
+}
+.curve-cut-form legend { color: var(--muted); }
+.curve-cut-form label { display: grid; gap: 3px; }
+.curve-cut-form label.curve-check { display: flex; align-items: center; }
+.curve-cut-form input[type='number'] { width: 100px; }
+.curve-cut-dates input { width: 235px; }
+.curve-cut-form .error-text { flex-basis: 100%; }
+
+.schedule-output[data-preview='true'] .schedule-output-document {
+  color-scheme: light;
+  color: #172f3c;
+  background: white;
+  padding: 20px;
+}
+.schedule-output[data-preview='true'] .schedule-output-heading p { color: #344e5f; }
+.schedule-output[data-preview='true'] .schedule-output-grid :is(th, td) {
+  color: #172f3c;
+  background: white;
+  border-color: #bbcbd5;
+}
+.schedule-output[data-preview='true'] .schedule-output-grid thead th,
+.schedule-output[data-preview='true'] .schedule-output-grid tr:is([data-kind='sub'], [data-kind='title'], [data-kind='summary'], [data-kind='total']) td {
+  background: #e6eff5;
+}
+
+@page planning-output { size: landscape; margin: 12mm; }
+@media print {
+  html:has(.schedule-output), body:has(.schedule-output) { min-width: 0; overflow: visible; background: white; }
+  body:has(.schedule-output) > :not(.schedule-output),
+  .schedule-output :is(.schedule-output-toolbar, .curve-editor, .schedule-output-message) { display: none; }
+  .modal.schedule-output[open] {
+    display: block;
+    position: static;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    box-shadow: none;
+    margin: 0;
+    overflow: visible;
+    page: planning-output;
+  }
+  .schedule-output::backdrop { background: transparent; }
+  .schedule-output :is(.schedule-output-body, .schedule-output-grid) { overflow: visible; }
+  .schedule-output[data-preview='true'] .schedule-output-document { display: block; padding: 0; }
+  .schedule-output-heading { margin-bottom: 12px; }
+  .schedule-output-grid { border-color: #bbcbd5; }
+  .schedule-output-grid table { font-size: 9px; white-space: normal; }
+  .schedule-output-grid :is(th, td) { position: static; height: auto; padding: 3px 4px; }
+  .schedule-output-grid thead th { font-size: inherit; white-space: normal; }
+  .schedule-output-grid th small { font-size: inherit; }
+  .schedule-output :is(tr, .curve-chart) { break-inside: avoid; }
+  .curve-chart { margin-bottom: 12px; print-color-adjust: exact; }
+}

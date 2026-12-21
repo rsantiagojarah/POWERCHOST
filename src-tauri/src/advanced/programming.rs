@@ -1,8 +1,11 @@
 use std::{collections::HashMap, path::Path};
 pub(crate) mod archive;
+pub(crate) mod plan;
+mod preferences;
+pub(crate) mod sync;
 use powerchost_calendar::{calculate_calendar, Calendar, CalendarOptions};
 use powerchost_domain::{calculate_budget, Budget, BudgetTotals, NodeKind};
-use powerchost_programming::{export_to_project, import_from_project, Schedule};
+use powerchost_programming::{import_from_project, Schedule};
 use powerchost_storage::{Extension, Store};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager, State};
@@ -12,15 +15,17 @@ use crate::commands::{background, AppState};
 
 const FEATURE: &str = "programacion";
 
-#[derive(Deserialize, Serialize)]
+#[derive(Default, Deserialize, Serialize)]
 struct Programming {
+    #[serde(default)]
+    extra: plan::Extra,
     basis: Basis,
     #[serde(default)]
     export_token: Option<String>,
     schedule: Option<Schedule>,
 }
 
-#[derive(Deserialize, PartialEq, Serialize)]
+#[derive(Default, Deserialize, PartialEq, Serialize)]
 struct Basis {
     workday_hours: String,
     items: Vec<PlannedItem>,
@@ -33,44 +38,8 @@ struct PlannedItem {
     productivity: Option<String>,
 }
 
-fn basis(budget: &Budget, totals: &BudgetTotals) -> Result<Basis, String> {
-    let calculated: HashMap<_, _> = totals
-        .nodes
-        .iter()
-        .map(|total| (total.id.as_str(), total))
-        .collect();
-    let analyses: HashMap<_, _> = budget
-        .analyses
-        .iter()
-        .map(|apu| (apu.id.as_str(), apu))
-        .collect();
-    let mut items = Vec::new();
-    for node in budget
-        .sub_budgets
-        .iter()
-        .flat_map(|sub| &sub.nodes)
-        .filter(|node| node.kind == NodeKind::Item)
-    {
-        let value = calculated
-            .get(node.id.as_str())
-            .ok_or("Falta el cálculo de una partida.")?;
-        items.push(PlannedItem {
-            id: node.id.clone(),
-            quantity: value.quantity.clone(),
-            productivity: node
-                .analysis_id
-                .as_deref()
-                .and_then(|id| analyses.get(id))
-                .map(|apu| apu.productivity.clone()),
-        });
-    }
-    items.sort_by(|left, right| left.id.cmp(&right.id));
-    Ok(Basis {
-        workday_hours: budget.workday_hours.clone(),
-        items,
-    })
-}
-
+mod basis;
+use basis::basis;
 #[tauri::command(rename_all = "snake_case")]
 pub async fn export_project_schedule(
     app: AppHandle,
@@ -84,25 +53,8 @@ pub async fn export_project_schedule(
             .lock()
             .map_err(|_| "No se pudo acceder a la sesión de Project.")?;
         let mut store = Store::open(&state.database)?;
-        let (budget, resources) = budget_context(&store, &budget_id, expected_revision)?;
-        let previous: Option<Extension<Programming>> =
-            store.load_extension(&budget_id, FEATURE, expected_revision)?;
-        let totals = calculate_budget(&budget, &resources)?;
-        let token = uuid::Uuid::new_v4().to_string();
-        let data = Programming {
-            basis: basis(&budget, &totals)?,
-            export_token: Some(token.clone()),
-            schedule: None,
-        };
-        let session = export_to_project(&budget, &totals, &token)?;
-        store.save_extension(
-            &budget_id,
-            FEATURE,
-            expected_revision,
-            previous.map_or(0, |value| value.version),
-            &data,
-        )?;
-        *pending = Some((token, session));
+        let current = plan::Current::load(&store, &budget_id, expected_revision, None, true)?;
+        sync::send(current, &mut store, &mut pending, false)?;
         Ok(())
     })
     .await
@@ -134,6 +86,8 @@ pub async fn import_project_schedule(
             .filter(|(key, _)| key == token)
             .map(|(_, session)| session);
         let schedule = import_from_project(&budget, token, session)?;
+        stored.data.extra.horizon = None;
+        stored.data.extra.awaiting_dates = false;
         stored.data.schedule = Some(schedule.clone());
         store.save_extension(
             &budget_id,
@@ -161,6 +115,7 @@ pub async fn load_project_schedule(
         let Some(Programming {
             basis: exported,
             schedule: Some(schedule),
+            extra,
             ..
         }) = stored.map(|value| value.data)
         else {
@@ -168,7 +123,10 @@ pub async fn load_project_schedule(
         };
         let (budget, resources) = budget_context(&store, &budget_id, expected_revision)?;
         let totals = calculate_budget(&budget, &resources)?;
-        Ok((exported == basis(&budget, &totals)?).then_some(schedule))
+        Ok(
+            (exported == basis(&budget, &totals)? && extra.synced() && !extra.awaiting_dates)
+                .then_some(schedule),
+        )
     })
     .await
 }
@@ -223,7 +181,7 @@ fn load_programming(
     let stored: Extension<Programming> = store
         .load_extension(&budget.id, FEATURE, revision)?
         .ok_or("Exporta este presupuesto a Project para iniciar la programación.")?;
-    if stored.data.basis != basis(budget, totals)? {
+    if stored.data.basis != basis(budget, totals)? || !stored.data.extra.synced() {
         return Err("Los metrados, rendimientos o jornada cambiaron. Exporta el presupuesto a Project nuevamente.".into());
     }
     Ok(stored)
@@ -238,12 +196,23 @@ fn report(
     let (budget, resources) = budget_context(store, budget_id, revision)?;
     let totals = calculate_budget(&budget, &resources)?;
     let stored = load_programming(store, &budget, &totals, revision)?;
+    if stored.data.extra.awaiting_dates {
+        return Err("Vuelve a obtener las fechas del cronograma desde Project.".into());
+    }
     let schedule = stored
         .data
         .schedule
         .ok_or("Obtén las fechas del cronograma desde Project.")?;
     let result = calculate_calendar(&budget, &totals, &schedule, options)?;
     Ok((budget.name, budget.currency, result))
+}
+
+#[tauri::command(rename_all = "snake_case")]
+pub async fn export_planning_grid(
+    grid: powerchost_reports::PlanningGrid,
+    path: String,
+) -> Result<(), String> {
+    background(move || powerchost_reports::export_planning_grid(&grid, Path::new(&path))).await
 }
 
 #[cfg(test)]

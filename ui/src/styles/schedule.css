@@ -1,0 +1,44 @@
+.timing-page > .panel-title { flex: none; flex-wrap: wrap; gap: 5px 10px; }
+.timing-page > .panel-title > span { flex: 1 1 120px; }
+.timing-page .planning-tools { padding: 6px; gap: 4px; }
+.timing-page .planning-tools button { min-height: 26px; }
+.timing-summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px;
+  border-top: 1px solid var(--border);
+  margin: 5px 0 0;
+  padding: 9px 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.timing-summary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; color: #daf4f7; }
+.timing-page .schedule-pane > .panel-title { justify-content: space-between; }
+.timing-grid { --budget-row-height: 28px; min-width: 1050px; }
+.timing-grid .sub:not(.selected) { color: #87dfeb; background: #1f3742; }
+.timing-grid .numeric { font-size: 12px; padding-inline: 5px; }
+.timing-grid td input { width: 100%; padding: 1px 3px; min-height: 22px; color: #abeff1; border-color: #345465; }
+.timing-grid td input:focus { background: #11161c; outline-offset: -1px; }
+.timing-grid .item td:nth-last-child(-n+3) { color: #bfd9ec; background: #26405433; }
+.timing-status { padding: 6px 9px; border-top: 1px solid var(--border); }
+.timing-status p:last-child { font-size: 12px; color: var(--muted); }
+.timing-status b { color: #abeff1; }
+.timing-status p + p { margin-top: 4px; }
+.timing-dialog { width: min(900px, 95vw); max-height: 93dvh; overflow: auto; }
+.timing-dialog:has(.timing-settings) { width: min(770px, 95vw); }
+.timing-dialog .table-scroll { max-height: 55dvh; }
+.timing-dialog .dialog-body { grid-template-columns: minmax(0, 1fr); }
+.timing-dialog td:first-child { max-width: 255px; overflow: hidden; text-overflow: ellipsis; }
+.timing-settings { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+.timing-settings fieldset { display: grid; align-content: start; gap: 7px; margin: 0; padding: 10px; border: 1px solid var(--border); }
+.timing-settings legend { color: #99e1e8; padding-inline: 4px; }
+.timing-settings .timing-cuts { grid-column: 2; grid-row: 1 / 3; }
+.timing-settings label, .timing-settings fieldset div { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.timing-settings input { margin: 0; min-height: 20px; }
+.timing-settings input[type=number] { width: 68px; }
+.timing-settings select[size] { width: 100%; }
+.timing-settings option { padding-block: 2px; }
+@media (max-width: 715px) {
+  .timing-settings { grid-template-columns: 1fr; }
+  .timing-settings .timing-cuts { grid-column: auto; grid-row: 3; }
+}

@@ -128,7 +128,6 @@ async function enterBudget(page, directory) {
   const xlsx = await readFile(path);
   assert.equal(xlsx.subarray(0, 2).toString(), 'PK');
 }
-
 async function verifyProject(page, directory) {
   const button = (name) => page.getByRole('button', { name, exact: true });
   await button('Programación').click();
@@ -139,13 +138,14 @@ async function verifyProject(page, directory) {
     await outcome.waitFor({ timeout: 190000 });
     assert.match(await outcome.innerText(), success);
   }
-  await step('Exportar a Project', /Partidas exportadas a Microsoft Project/);
-  await step('Obtener fechas', /Fechas recuperadas para 1 partidas/);
-  const scheduled = page.getByRole('table', { name: 'Fechas importadas de Microsoft Project' });
-  await scheduled.getByRole('row', { name: /Perfilado de talud/ }).getByText('1920', { exact: true }).waitFor();
-  await button('Calendario valorizado').click();
-  await button('Previsualizar').click();
-  const calendar = page.getByRole('table', { name: 'Vista previa del calendario valorizado' });
+  await step('Export. a Project', /Partidas exportadas a Microsoft Project/);
+  await button('Obtener Fechas').click();
+  await button('Aceptar fechas').waitFor({ timeout: 190000 });
+  await step('Aceptar fechas', /Fechas de Microsoft Project guardadas/);
+  const scheduled = page.getByRole('table', { name: 'Tiempos y fechas de las partidas' });
+  await scheduled.getByRole('row', { name: /Perfilado de talud/ }).getByTitle(/1920 min/).waitFor();
+  await button('Cal. Valorizado').click();
+  const calendar = page.getByRole('dialog').getByRole('table', { name: /Calendario valorizado/i });
   await calendar.getByRole('row', { name: /Costo directo/ }).getByText(/2,431\.70/).first().waitFor();
   const path = join(directory, 'calendario.xlsx');
   const result = await page.evaluate(async (destination) => {

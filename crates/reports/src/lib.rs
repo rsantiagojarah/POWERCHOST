@@ -1,5 +1,7 @@
 mod calendar;
 mod formula;
+mod planning_grid;
+pub use planning_grid::{export_planning_grid, PlanningGrid};
 mod resource_import;
 mod workbook;
 

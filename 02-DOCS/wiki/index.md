@@ -97,3 +97,5 @@
 - [Arquitectura y plan de implementación](plan-implementacion.md)
 - [Reglas de desarrollo de PowerChost](sdd/constitution.md)
 - [Reglas de cálculo y contrato de la primera entrega](sdd/primera-entrega.md)
+- [Programación de obra, uso y decisiones](sdd/progress/programacion-integral.md)
+- [Verificación de Programación](sdd/verifications/programacion-integral.md)

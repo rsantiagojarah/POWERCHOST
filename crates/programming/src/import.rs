@@ -10,6 +10,7 @@ use crate::{document_marker, marker, Schedule, ScheduledTask, WorkDay, PROJECT_M
 pub(crate) struct ImportRequest {
     pub document_marker: String,
     pub marker_prefix: &'static str,
+    pub hours_per_day: Option<String>,
     pub expected: Vec<ExpectedTask>,
 }
 
@@ -23,6 +24,8 @@ pub(crate) struct ExpectedTask {
 #[derive(Debug, Deserialize)]
 pub(crate) struct ImportedProject {
     tasks: Vec<ImportedTask>,
+    project_start: Option<String>,
+    project_finish: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -58,7 +61,15 @@ pub(crate) fn request(budget: &Budget, export_token: &str) -> Result<ImportReque
     Ok(ImportRequest {
         document_marker: document_marker(&budget.id, export_token)?,
         marker_prefix: PROJECT_MARKER,
+        hours_per_day: None,
         expected,
+    })
+}
+
+pub(crate) fn request_planned(budget: &Budget, token: &str) -> Result<ImportRequest, String> {
+    Ok(ImportRequest {
+        hours_per_day: Some(crate::export::workday_hours(budget)?.to_string()),
+        ..request(budget, token)?
     })
 }
 
@@ -93,6 +104,43 @@ pub(crate) fn reconcile(
         budget_id: budget.id.clone(),
         tasks,
     })
+}
+
+pub(crate) fn reconcile_planned(
+    budget: &Budget,
+    request: &ImportRequest,
+    response: ImportedProject,
+) -> Result<(Schedule, String, String), String> {
+    let start = response.project_start.as_deref().and_then(iso_date);
+    let finish = response.project_finish.as_deref().and_then(iso_date);
+    if start
+        .zip(finish)
+        .is_some_and(|(start, finish)| finish < start)
+    {
+        return Err("El intervalo general devuelto por Project es inválido.".into());
+    }
+    let schedule = reconcile(budget, request, response)?;
+    let start = start
+        .into_iter()
+        .chain(
+            schedule
+                .tasks
+                .iter()
+                .filter_map(|task| iso_date(&task.start)),
+        )
+        .min()
+        .ok_or("Project no devolvió una fecha de inicio válida.")?;
+    let finish = finish
+        .into_iter()
+        .chain(
+            schedule
+                .tasks
+                .iter()
+                .filter_map(|task| iso_date(&task.finish)),
+        )
+        .max()
+        .ok_or("Project no devolvió una fecha de término válida.")?;
+    Ok((schedule, start.to_string(), finish.to_string()))
 }
 
 fn schedule_task(expected: &ExpectedTask, task: ImportedTask) -> Result<ScheduledTask, String> {
@@ -167,6 +215,20 @@ pub fn validate_schedule(schedule: &Schedule, expected_ids: &[String]) -> Result
     }
     if seen.len() != expected.len() {
         return Err("La programación no incluye todas las partidas de su base guardada.".into());
+    }
+    Ok(())
+}
+
+pub fn validate_horizon(schedule: &Schedule, start: &str, finish: &str) -> Result<(), String> {
+    if iso_date(start).is_none()
+        || iso_date(finish).is_none()
+        || start > finish
+        || schedule
+            .tasks
+            .iter()
+            .any(|task| task.start.as_str() < start || task.finish.as_str() > finish)
+    {
+        return Err("El intervalo de programación no contiene las fechas de las partidas.".into());
     }
     Ok(())
 }

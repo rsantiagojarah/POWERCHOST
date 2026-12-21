@@ -7,7 +7,10 @@ $script:exportProject = $null
 
 # Some running Project instances expose these members through IDispatch only.
 function Invoke-ProjectApp($app, [string]$name, [Reflection.BindingFlags]$operation, [object[]]$inputs) {
-    return ,($app.GetType().InvokeMember($name, $operation, $null, $app, $inputs))
+    # Looking up the COM type on a running Project instance can take hundreds
+    # of milliseconds per call. The bridge process owns a single Application.
+    if ($null -eq $script:dispatchType) { $script:dispatchType = $app.GetType() }
+    return ,($script:dispatchType.InvokeMember($name, $operation, $null, $app, $inputs))
 }
 
 while ($null -ne ($line = [Console]::In.ReadLine())) {
@@ -17,6 +20,8 @@ while ($null -ne ($line = [Console]::In.ReadLine())) {
             'export' { Export-Project $request.data }
             'import' { Read-Project $request.data $false }
             'recover' { Read-Project $request.data $true }
+            'update' { Update-Project $request.data $false }
+            'update-recover' { Update-Project $request.data $true }
             default { throw 'Acción de programación desconocida.' }
         }
         $response = @{ status = 'ok'; result = $result }

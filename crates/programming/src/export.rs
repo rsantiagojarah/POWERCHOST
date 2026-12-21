@@ -7,12 +7,15 @@ use powerchost_domain::{Budget, BudgetTotals, Node, NodeKind, SubBudget};
 use rust_decimal::{prelude::ToPrimitive, Decimal, RoundingStrategy};
 use serde::Serialize;
 
-use crate::{document_marker, marker};
+use crate::{document_marker, marker, planned_time, PROJECT_MARKER};
 
 #[derive(Debug, Serialize)]
 pub(crate) struct ExportRequest {
     pub document_marker: String,
+    pub marker_prefix: &'static str,
     pub hours_per_day: String,
+    pub currency: String,
+    pub format_bars: bool,
     pub rows: Vec<ExportRow>,
 }
 
@@ -23,6 +26,8 @@ pub(crate) struct ExportRow {
     pub depth: u16,
     pub marker: Option<String>,
     pub duration_minutes: Option<u32>,
+    pub duration_days: Option<u32>,
+    pub partial: Option<String>,
 }
 
 pub(crate) fn request(
@@ -30,32 +35,33 @@ pub(crate) fn request(
     totals: &BudgetTotals,
     export_token: &str,
 ) -> Result<ExportRequest, String> {
-    let hours = positive_decimal(&budget.workday_hours, "jornada laboral")?;
-    if hours > Decimal::from(24) {
-        return Err(
-            "La jornada laboral debe ser de 24 horas o menos para exportar a Project.".into(),
-        );
-    }
-    let quantities = totals
-        .nodes
-        .iter()
-        .map(|node| (&node.id, &node.quantity))
-        .collect();
+    request_planned(budget, totals, export_token, &HashMap::new(), true)
+}
+
+pub(crate) fn request_planned(
+    budget: &Budget,
+    totals: &BudgetTotals,
+    export_token: &str,
+    crews: &HashMap<String, u32>,
+    format_bars: bool,
+) -> Result<ExportRequest, String> {
+    let hours = workday_hours(budget)?;
+    let quantities = totals.nodes.iter().map(|node| (&node.id, node)).collect();
     let productivity = budget
         .analyses
         .iter()
         .map(|analysis| (&analysis.id, &analysis.productivity))
         .collect();
     let durations = Durations {
-        hours,
         quantities,
         productivity,
     };
     let mut rows = vec![
         summary(budget.name.clone(), String::new(), 1),
-        milestone("Inicio de obra"),
+        milestone("Inicio de Obra"),
     ];
     let mut exported_nodes = HashSet::new();
+    let minutes_per_day = hours * Decimal::from(60);
 
     for sub in &budget.sub_budgets {
         if sub.nodes.is_empty() {
@@ -69,19 +75,34 @@ pub(crate) fn request(
                     node.id
                 ));
             }
-            let name = format!("{} {}", node.code, node.name).trim().to_owned();
+            let name = node.name.clone();
             if node.kind == NodeKind::Title {
                 rows.push(ExportRow {
                     duration_minutes: (!has_children).then_some(0),
                     ..summary(name, node.code.clone(), depth)
                 });
             } else {
+                let days = durations.days(node, crews.get(&node.id).copied().unwrap_or(1))?;
+                let minutes = (Decimal::from(days) * minutes_per_day)
+                    .round_dp_with_strategy(0, RoundingStrategy::MidpointAwayFromZero)
+                    .to_u32()
+                    .filter(|minutes| {
+                        (days == 0 || *minutes > 0) && i32::try_from(*minutes).is_ok()
+                    })
+                    .ok_or_else(|| {
+                        format!(
+                            "La duración de la partida {} está fuera del rango de Project.",
+                            node.code
+                        )
+                    })?;
                 rows.push(ExportRow {
                     name,
                     code: node.code.clone(),
                     depth,
                     marker: Some(marker(&budget.id, export_token, &node.id)?),
-                    duration_minutes: Some(durations.minutes(node)?),
+                    duration_minutes: Some(minutes),
+                    duration_days: Some(days),
+                    partial: Some(durations.quantities[&node.id].partial.clone()),
                 });
             }
         }
@@ -90,81 +111,46 @@ pub(crate) fn request(
     if rows.iter().all(|row| row.marker.is_none()) {
         return Err("Agrega al menos una partida antes de exportar a Project.".into());
     }
-    rows.push(milestone("Término de obra"));
+    rows.push(milestone("Termino de Obra"));
     Ok(ExportRequest {
         document_marker: document_marker(&budget.id, export_token)?,
+        marker_prefix: PROJECT_MARKER,
         hours_per_day: hours.to_string(),
+        currency: budget.currency.clone(),
+        format_bars,
         rows,
     })
 }
 
 struct Durations<'a> {
-    hours: Decimal,
-    quantities: HashMap<&'a String, &'a String>,
+    quantities: HashMap<&'a String, &'a powerchost_domain::NodeTotals>,
     productivity: HashMap<&'a String, &'a String>,
 }
 
 impl Durations<'_> {
-    fn minutes(&self, node: &Node) -> Result<u32, String> {
+    fn days(&self, node: &Node, crews: u32) -> Result<u32, String> {
         let amount = self.quantities.get(&node.id).ok_or_else(|| {
             format!(
                 "No se encontró el metrado calculado de la partida {}.",
                 node.code
             )
         })?;
-        let quantity = Decimal::from_str(amount).map_err(|_| {
-            format!(
-                "El metrado calculado de la partida {} es inválido.",
-                node.code
-            )
-        })?;
-        if quantity.is_zero() {
-            return Ok(0);
-        }
-        if quantity.is_sign_negative() {
-            return Err(format!(
-                "El metrado calculado de la partida {} es negativo.",
-                node.code
-            ));
-        }
         let productivity = node
             .analysis_id
             .as_ref()
             .and_then(|id| self.productivity.get(id))
-            .ok_or_else(|| {
-                format!(
-                    "Asigna un APU con rendimiento a la partida {} antes de exportar.",
-                    node.code
-                )
-            })?;
-        let productivity = positive_decimal(
-            productivity,
-            &format!("rendimiento de la partida {}", node.code),
-        )?;
-        quantity
-            .checked_div(productivity)
-            .and_then(|days| days.ceil().checked_mul(self.hours))
-            .and_then(|hours| hours.checked_mul(Decimal::from(60)))
-            .and_then(|minutes| {
-                minutes
-                    .round_dp_with_strategy(0, RoundingStrategy::MidpointAwayFromZero)
-                    .to_u32()
-            })
-            .filter(|minutes| *minutes > 0 && i32::try_from(*minutes).is_ok())
-            .ok_or_else(|| {
-                format!(
-                    "La duración de la partida {} está fuera del rango de Project.",
-                    node.code
-                )
-            })
+            .map_or("", |value| value.as_str());
+        planned_time(&amount.quantity, productivity, crews)
+            .map(|(_, days)| days)
+            .map_err(|error| format!("Partida {}. {error}", node.code))
     }
 }
 
-fn positive_decimal(value: &str, field: &str) -> Result<Decimal, String> {
-    Decimal::from_str(value)
+pub(crate) fn workday_hours(budget: &Budget) -> Result<Decimal, String> {
+    Decimal::from_str(&budget.workday_hours)
         .ok()
-        .filter(|number| *number > Decimal::ZERO)
-        .ok_or_else(|| format!("Ingresa un valor positivo para {field}."))
+        .filter(|number| *number > Decimal::ZERO && *number <= Decimal::from(24))
+        .ok_or_else(|| "Ingresa una jornada laboral positiva de hasta 24 horas.".into())
 }
 
 fn summary(name: String, code: String, depth: u16) -> ExportRow {
@@ -174,6 +160,8 @@ fn summary(name: String, code: String, depth: u16) -> ExportRow {
         depth,
         marker: None,
         duration_minutes: None,
+        duration_days: None,
+        partial: None,
     }
 }
 

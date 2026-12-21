@@ -9,6 +9,9 @@ use crate::{document_marker, export, import, marker};
 mod bridge;
 #[cfg(windows)]
 mod office;
+mod planned;
+#[cfg(windows)]
+mod planned_bridge;
 
 const TOKEN: &str = "exportacion-actual";
 
@@ -36,6 +39,24 @@ fn exports_preorder_even_when_the_input_is_not_in_preorder() {
     assert_eq!(
         result.document_marker,
         document_marker(&budget.id, TOKEN).unwrap()
+    );
+}
+
+#[test]
+fn planned_export_and_update_use_whole_days_and_preserve_identity() {
+    let budget = fixture();
+    let crews = std::collections::HashMap::from([("perfilado".into(), 3)]);
+    let planned = export::request_planned(&budget, &totals(), TOKEN, &crews, true).unwrap();
+    let tasks: Vec<_> = planned
+        .rows
+        .iter()
+        .filter(|row| row.marker.is_some())
+        .collect();
+    assert_eq!(tasks[0].duration_minutes, Some(960));
+    assert_eq!(tasks[1].duration_minutes, Some(960));
+    assert_eq!(
+        tasks[0].marker,
+        Some(marker(&budget.id, TOKEN, "perfilado").unwrap())
     );
 }
 
@@ -87,6 +108,36 @@ fn rejects_missing_duplicate_and_foreign_project_tasks() {
         assert!(import::reconcile(&budget, &request, response)
             .unwrap_err()
             .contains(error));
+    }
+}
+
+#[test]
+fn planned_read_covers_milestones_and_falls_back_to_task_dates() {
+    let budget = fixture();
+    let request = import::request(&budget, TOKEN).unwrap();
+    let tasks: Vec<_> = request
+        .expected
+        .iter()
+        .map(|task| imported(&task.marker))
+        .collect();
+    for (start, finish, expected_start, expected_finish) in [
+        (
+            Some("2026-11-25"),
+            Some("2026-12-05"),
+            "2026-11-25",
+            "2026-12-05",
+        ),
+        (None, None, "2026-11-27", "2026-11-30"),
+    ] {
+        let response = serde_json::from_value(
+            json!({"tasks": tasks, "project_start": start, "project_finish": finish}),
+        )
+        .unwrap();
+        let (_, start, finish) = import::reconcile_planned(&budget, &request, response).unwrap();
+        assert_eq!(
+            (start.as_str(), finish.as_str()),
+            (expected_start, expected_finish)
+        );
     }
 }
 

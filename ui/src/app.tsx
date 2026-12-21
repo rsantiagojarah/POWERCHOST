@@ -217,7 +217,7 @@ export function App() {
               onReplaceResource={resourceActions?.onReplaceResource ?? missingBudget} editBudget={editBudget} mutate={workspace.mutate} open={setDialog} />}
             {page === 'summary' && (budget && resourceActions ? <CostSummary key={budget.id} budget={budget} editBudget={editBudget} open={setDialog}
               titles={workspace.titleCatalog} close={() => show('budget')} resourceActions={resourceActions} /> : <section className="panel empty">Abre un presupuesto para consultar sus costos.</section>)}
-            {page === 'schedule' && (budget ? <ScheduleView key={budget.id} budget={budget} revision={revision}
+            {page === 'schedule' && (budget && project ? <ScheduleView key={budget.id} project={project} budget={budget} revision={revision}
               dirty={workspace.dirty} recalculationPending={Boolean(recalculation)} /> :
               <section className="panel empty">Abre un presupuesto para programar sus partidas.</section>)}
             {page === 'formula' && (budget ? <FormulaView key={`${budget.id}-${formulaGeneration}`} budget={budget} project={project} data={actions.data}
