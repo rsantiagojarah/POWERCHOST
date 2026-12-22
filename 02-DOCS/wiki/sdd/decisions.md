@@ -1,5 +1,13 @@
 # Causas y decisiones de depuración
 
+## 2026-12-21 — Grupos en los listados de insumos
+
+Los informes 05 y 05.01 mantenían el orden de aparición de los insumos en las partidas. Por eso una herramienta podía quedar entre dos trabajadores. Ahora se consolidan los insumos dentro del alcance elegido y se separan por el tipo registrado en el catálogo. Cada grupo se ordena por índice unificado y código. Se omiten los grupos vacíos.
+
+Los dos modelos de listado carecen de filas de detalle. Se tomó del análisis de costos de ejemplo la distribución con encabezado en la descripción y subtotal en la columna de importes. Los subtotales suman los parciales que se muestran en el listado.
+
+La prueba con tipos intercalados falló antes del cambio y pasó después en ambos informes. Se compararon los 11 insumos del presupuesto de demostración con los dos Excel anteriores. Se conservaron códigos, descripciones, unidades, cantidades, precios y parciales. Mano de obra sumó S/ 18,549.76, materiales S/ 59,134.40 y equipos S/ 3,956.00. El total fue S/ 81,640.16. Excel generó una página vertical para cada listado.
+
 ## 2026-12-21 — Alto uniforme en el presupuesto del asistente
 
 El informe 03 dividía un código como `03.10.03.03.01` al pasar de 12 caracteres. La regla de ajuste de texto aumentaba la altura de la fila completa, incluso para una descripción corta. Los títulos largos también podían quedar truncados.
