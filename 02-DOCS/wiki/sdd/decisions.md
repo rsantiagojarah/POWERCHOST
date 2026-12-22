@@ -1,5 +1,13 @@
 # Causas y decisiones de depuración
 
+## 2026-12-21 — Alto uniforme en el presupuesto del asistente
+
+El informe 03 dividía un código como `03.10.03.03.01` al pasar de 12 caracteres. La regla de ajuste de texto aumentaba la altura de la fila completa, incluso para una descripción corta. Los títulos largos también podían quedar truncados.
+
+Se mantiene el ancho original y se fija el alto de los títulos y partidas en 10,2 puntos. Los códigos, descripciones y unidades se muestran en una línea. Excel reduce el tamaño de letra cuando hace falta. La descripción utiliza el espacio libre hasta la siguiente columna con datos. Se eliminó la fila vacía entre títulos principales.
+
+La prueba de regresión falló con el código de 14 caracteres antes de la corrección. También se probaron un código de 17 caracteres, saltos manuales, una unidad larga y títulos de distintos niveles. Excel imprimió el ejemplo en una página de ancho con el papel A4 vertical del modelo y la escala del 95 %. Las filas de encabezado y el pie conservan sus formatos.
+
 ## 2026-12-21 — Datos vigentes del asistente para imprimir
 
 El asistente toma una sola vista del presupuesto abierto, incluidos los cambios de presupuesto que ya estén calculados. Para los informes de fórmula usa las definiciones guardadas y comprueba la versión mostrada al abrir el asistente. Si cambia la versión, pide reabrir el asistente antes de generar archivos. Así los informes elegidos en la misma operación corresponden a los datos visibles y el usuario puede exportar una obra nueva sin guardarla.

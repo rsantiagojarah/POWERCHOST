@@ -19,8 +19,18 @@ Evitar el aviso `hook timed out after 5s` durante las compilaciones de PowerChos
 
 - [x] Al repetir con nueve tareas de carga se validaron los otros 21 registros. Cinco invocaciones duraron más de 5 s. La mayor tardó 5 425 ms. Ninguna excedió el límite configurado.
 
+## Comprobación del cliente a las 22 horas
+
+El 21 de diciembre, a las 21:58, la configuración de este proyecto conservaba los seis límites de 15 s y la precarga de Git. El instalador informó cero cambios pendientes. No se encontraron otros archivos de hooks de usuario o de sistema, ni definiciones duplicadas en la configuración del usuario.
+
+La sesión de terminal empezó antes de aplicar el cambio. A las 22:00:16, 22:00:25 y 22:00:26, la observación de procesos de PowerShell y Node mostró tres ejecuciones del evento de consola sin la precarga de Git. La sesión seguía usando la definición previa. El diario se actualizó tras los eventos que terminaron, pero esto por sí solo no identifica el comando cargado. La configuración instalada y la que usa la sesión se comprobaron por separado.
+
 ## Activación y recuperación
 
-El instalador conservó los respaldos de cada paso en `.rsc/backups/git-runtime`. El diario de la sesión seguía registrando eventos después del cambio. Esto no demuestra que la sesión abierta haya recargado los límites. La [guía de confianza de Codex](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks) indica que se deben revisar y autorizar las definiciones modificadas antes de su ejecución. No se alteraron los registros de confianza.
+El instalador conservó los respaldos de cada paso en `.rsc/backups/git-runtime`. La [guía de confianza de Codex](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks) indica que se deben revisar y autorizar las definiciones modificadas antes de su ejecución. No se alteraron los registros de confianza.
+
+1. En la terminal de Codex, abrir `/hooks` para revisar los comandos del proyecto. Si aún aparecen los anteriores, cerrar y volver a abrir Codex en PowerChost al terminar las tareas en curso.
+2. Revisar los siete eventos de memoria de Windows. Deben incluir `rsc-git-runtime.cjs`, la precarga de Git que acompaña al proyecto. Autorizar las definiciones revisadas en el cliente.
+3. Verificar que el siguiente evento de consola lance Node con esa precarga y que el diario de la sesión se actualice. Esta verificación automática queda pendiente hasta que el cliente cargue y autorice los cambios.
 
 Si rsc vuelve a generar su configuración, `node scripts/install-rsc-git-runtime.mjs` informa cuántos comandos necesitan corrección. La opción `--apply` guarda una copia y aplica las correcciones. Conviene revisar en Codex las definiciones resultantes.

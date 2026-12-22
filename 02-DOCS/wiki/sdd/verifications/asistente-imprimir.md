@@ -23,6 +23,8 @@ La primera prueba de jerarquía suponía que se imprimían primero todos los tí
 
 Las filas ausentes en las referencias se completan con los datos de PowerChost y la tipografía del modelo. Su distribución es una adaptación. Se comprobaron formatos y valores. No se compararon imágenes píxel a píxel de obras con datos diferentes.
 
+El usuario pidió [filas de alto uniforme](../decisions.md) en el presupuesto. La comprobación posterior en Excel mostró códigos completos y títulos y partidas de 10,2 puntos con el ancho original de la columna A. Las descripciones especialmente extensas pueden imprimirse con letra más pequeña.
+
 ## Reversión
 
 Los libros se generan sin migraciones ni cambios de datos. Para retirar la función se puede quitar su acceso de la cabecera junto con sus comandos y el módulo de impresión. La exportación anterior permanece disponible.
