@@ -3,6 +3,7 @@ import { useAnalysisPickerFilters } from './analysis-picker-filters';
 import { pendingAnalysisUnits } from './analysis-units';
 import { BudgetView } from './budget-view';
 import type { ApuResourceActionsContext } from './apu-resource-actions';
+import { BudgetExportActions } from './budget-export-actions';
 import { BudgetToolbar } from './budget-navigation';
 import { CostSummary, ResourceCatalog } from './cost-views';
 import { FormDialog, type DialogRequest } from './dialog';
@@ -20,7 +21,6 @@ import { ScheduleView } from './schedule-view';
 import { useWorkCloseConfirmation } from './work-close-confirmation';
 import { WorkHeader, WorkStatus, WorkTabs, type WorkPage } from './work-navigation';
 import { useCalculation, useWorkspace } from './workspace';
-
 export function App() {
   const clipboard = useBrowserClipboard();
   const [page, setPage] = useState<WorkPage>('works');
@@ -37,8 +37,9 @@ export function App() {
   const [projectForm, setProjectForm] = useState<Project | null>();
   const [formulaPending, setFormulaPending] = useState(false);
   const [formulaGeneration, setFormulaGeneration] = useState(0);
+  const [printPending, setPrintPending] = useState(false);
   const { closeConfirmation, dismissCloseConfirmation } = useWorkCloseConfirmation(
-    workspace.dirty || formulaPending || projectForm !== undefined || Boolean(dialog), Boolean(workspace.busy));
+    workspace.dirty || formulaPending || projectForm !== undefined || Boolean(dialog), printPending || Boolean(workspace.busy));
   const data = workspace.stored?.data;
   const projectCatalogs = useMemo(() => projectForm === undefined ? undefined : prepareProjectCatalogs(data?.catalogs),
     [projectForm, data?.catalogs]);
@@ -148,7 +149,6 @@ export function App() {
     const target = current.sub_budgets.find((entry) => entry.id === sub?.id);
     if (target) edit(target);
   });
-
   function reload() {
     if (formulaPending) {
       discardFormula(() => { setPage('works'); workspace.reload(); }, workspace.dirty
@@ -162,7 +162,6 @@ export function App() {
       apply: () => discardFormula(workspace.reload),
     });
   }
-
   return (
     <div className={`app-shell${page === 'works' ? ' principal-screen' : ''}`}>
       <WorkHeader project={project} budget={budget} sub={sub} directCost={budget && {
@@ -177,12 +176,13 @@ export function App() {
           <button title="Ctrl+S" disabled={!workspace.dirty || Boolean(workspace.busy)} className="primary" onClick={workspace.save}>Guardar</button>
           {page === 'works' && <ProjectExchangeTools project={project} dirty={workspace.dirty || formulaPending} disabled={!actions || Boolean(workspace.busy)}
             importFile={() => workspace.importFile(activeFolder, (id) => select({ project: id }))} exportFile={() => project && workspace.exportFile(project)} />}
-          {page !== 'works' && <button disabled={!budget || !totals || provisional || hasPendingUnits || Boolean(recalculation) || Boolean(workspace.busy)}
-            title={recalculation ? recalculateMessage : hasPendingUnits ? 'Usa Recalcular todo para actualizar las unidades antes de exportar.' :
+          {page !== 'works' && <BudgetExportActions footerError={totals?.footer_error} disabled={!budget || !totals || provisional ||
+            hasPendingUnits || Boolean(recalculation) || Boolean(workspace.busy)}
+            reason={recalculation ? recalculateMessage : hasPendingUnits ? 'Usa Recalcular todo para actualizar las unidades antes de exportar.' :
               provisional ? pendingData : undefined}
-            onClick={() => budget && workspace.exportExcel(budget, project?.settings ? {
-              letterhead_left: project.settings.letterhead_left, letterhead_right: project.settings.letterhead_right,
-            } : undefined)}>Exportar Excel</button>}
+            context={project && budget && data ? { project, budget, data, revision, formulaPending,
+              saved: workspace.savedProjects.some(p => p.budgets.some(b => b.id === budget.id)) } : undefined}
+            exportExcel={() => budget && workspace.exportExcel(budget, project?.settings ?? undefined)} printPending={setPrintPending} />}
       </>} />
       <div className="work-area">
         <WorkTabs page={page} disabled={!actions || Boolean(workspace.busy)} show={show} />

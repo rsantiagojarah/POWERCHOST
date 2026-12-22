@@ -18,8 +18,12 @@ export function optimizeHooks(original) {
     if (!command?.includes('/.rsc/session-memory-adapter.mjs')) continue;
     const mode = modes.find(value => command === legacy(value) || command === optimized(value));
     if (!mode) throw Error('Comando de memoria personalizado; no se modifica automáticamente.');
-    if (command === optimized(mode)) continue;
+    // Con compilaciones simultáneas, el inicio de PowerShell y Git puede superar
+    // los 5 s originales incluso con la precarga. Respetar límites personalizados.
+    const extend = mode !== 'end' && hook.timeout === 5;
+    if (command === optimized(mode) && !extend) continue;
     hook.commandWindows = optimized(mode);
+    if (extend) hook.timeout = 15;
     changed++;
   }
   return { config, changed };
@@ -30,7 +34,7 @@ async function main() {
   const before = await readFile(file, 'utf8');
   const { config, changed } = optimizeHooks(JSON.parse(before));
   if (!process.argv.includes('--apply')) { console.log(JSON.stringify({ compatible: true, hooksToOptimize: changed })); return; }
-  if (!changed) { console.log('Los hooks ya tienen la precarga de Git.'); return; }
+  if (!changed) { console.log('Los hooks de memoria ya están optimizados.'); return; }
   const directory = resolve('.rsc/backups/git-runtime');
   await mkdir(directory, { recursive: true });
   const backup = join(directory, `${createHash('sha256').update(before).digest('hex')}.json`);

@@ -1,0 +1,60 @@
+.modal.print-assistant { width: min(840px, 94vw); max-height: calc(100dvh - 24px); overflow: hidden; }
+.print-assistant[open], .print-assistant form { display: flex; flex-direction: column; }
+.print-assistant form { min-height: 0; }
+.print-assistant .panel-title { justify-content: space-between; flex: none; }
+.print-close { background: transparent; min-height: 24px; font-size: 17px; line-height: 1; }
+.print-body { min-width: 0; min-height: 0; border: 0; margin: 0; padding: 0; overflow: auto; }
+.print-destination {
+  padding: 13px 16px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 9px;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border);
+}
+.print-destination label, .print-global { font-weight: 600; }
+.print-options { padding: 10px 16px 14px; display: grid; gap: 9px; }
+.print-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.print-global { display: flex; align-items: center; gap: 8px; width: fit-content; min-height: 22px; cursor: pointer; }
+.print-assistant input[type='checkbox'] {
+  appearance: auto;
+  width: 15px;
+  height: 15px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  vertical-align: middle;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.print-assistant input[type='checkbox']:disabled { cursor: default; }
+.print-table-scroll {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: auto;
+  height: clamp(90px, 19dvh, 168px);
+  background: #161b23;
+}
+.print-table-scroll table { table-layout: fixed; }
+.print-table-scroll thead th { position: sticky; top: 0; background: var(--surface-raised); z-index: 1; }
+.print-table-scroll :is(td, th) { padding: 4px 9px; height: 27px; }
+.print-table-scroll .print-item { width: 52px; text-align: center; }
+.print-table-scroll .print-choice { width: 108px; text-align: center; }
+.print-table-scroll .print-row-name {
+  position: static;
+  color: inherit;
+  background: transparent;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.print-assistant .dialog-actions { justify-content: center; flex: none; }
+.print-assistant .dialog-actions button { min-width: 112px; }
+.print-message { padding: 5px 16px 8px; overflow-wrap: anywhere; }
+@media (max-width: 650px) {
+  .print-table-scroll :is(th, td) { padding-inline: 3px; }
+  .print-table-scroll .print-choice { width: 88px; }
+  .print-table-scroll .print-item { width: 40px; }
+}

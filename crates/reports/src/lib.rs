@@ -1,7 +1,9 @@
 mod calendar;
 mod formula;
 mod planning_grid;
+mod print;
 pub use planning_grid::{export_planning_grid, PlanningGrid};
+pub use print::{export_print, PrintFormula, PrintSelection};
 mod resource_import;
 mod workbook;
 

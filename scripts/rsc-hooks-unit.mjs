@@ -20,7 +20,9 @@ for (const event of Object.keys(source.hooks)) {
     for (let hook = 0; hook < original.hooks.length; hook++) {
       const old = original.hooks[hook];
       const next = optimized.hooks[hook];
-      assert.equal(next.timeout, old.timeout, 'Conservar el límite de espera');
+      const memory = old.commandWindows?.includes('/.rsc/session-memory-adapter.mjs');
+      assert.equal(next.timeout, memory && old.timeout === 5 ? 15 : old.timeout,
+        'Ampliar solo los eventos de memoria de 5 segundos');
       assert.equal(next.command, old.command, 'Conservar el comando de otros sistemas');
       if (!old.commandWindows?.includes('/.rsc/session-memory-adapter.mjs')) assert.deepEqual(next, old);
       else {
@@ -35,4 +37,11 @@ assert.throws(() => optimizeHooks({ hooks: { Stop: [{ hooks: [{ commandWindows: 
 assert.throws(() => optimizeHooks({ hooks: { Stop: [{ hooks: [{ commandWindows:
   "Write-Output '{}'; # /scripts/rsc-git-runtime.cjs /.rsc/session-memory-adapter.mjs codex turn else { node" }] }] } }), /personalizado/,
   'Una mención en un comentario no demuestra que el comando ejecute la precarga');
+const previous = structuredClone(config);
+previous.hooks.PostToolUse[0].hooks[0].timeout = 5;
+previous.hooks.Stop[0].hooks[0].timeout = 27;
+const upgraded = optimizeHooks(previous);
+assert.equal(upgraded.changed, 1, 'Una instalación con precarga también migra el límite antiguo');
+assert.equal(upgraded.config.hooks.PostToolUse[0].hooks[0].timeout, 15);
+assert.equal(upgraded.config.hooks.Stop[0].hooks[0].timeout, 27, 'Conservar tiempos personalizados');
 console.log(JSON.stringify({ checked: 'preservación de hooks, tiempos, eventos e idempotencia', changed }));

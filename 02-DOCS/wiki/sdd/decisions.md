@@ -1,5 +1,25 @@
 # Causas y decisiones de depuración
 
+## 2026-12-21 — Grupos en los listados de insumos
+
+Los informes 05 y 05.01 mantenían el orden de aparición de los insumos en las partidas. Por eso una herramienta podía quedar entre dos trabajadores. Ahora se consolidan los insumos dentro del alcance elegido y se separan por el tipo registrado en el catálogo. Cada grupo se ordena por índice unificado y código. Se omiten los grupos vacíos.
+
+Los dos modelos de listado carecen de filas de detalle. Se tomó del análisis de costos de ejemplo la distribución con encabezado en la descripción y subtotal en la columna de importes. Los subtotales suman los parciales que se muestran en el listado.
+
+La prueba con tipos intercalados falló antes del cambio y pasó después en ambos informes. Se compararon los 11 insumos del presupuesto de demostración con los dos Excel anteriores. Se conservaron códigos, descripciones, unidades, cantidades, precios y parciales. Mano de obra sumó S/ 18,549.76, materiales S/ 59,134.40 y equipos S/ 3,956.00. El total fue S/ 81,640.16. Excel generó una página vertical para cada listado.
+
+## 2026-12-21 — Alto uniforme en el presupuesto del asistente
+
+El informe 03 dividía un código como `03.10.03.03.01` al pasar de 12 caracteres. La regla de ajuste de texto aumentaba la altura de la fila completa, incluso para una descripción corta. Los títulos largos también podían quedar truncados.
+
+Se mantiene el ancho original y se fija el alto de los títulos y partidas en 10,2 puntos. Los códigos, descripciones y unidades se muestran en una línea. Excel reduce el tamaño de letra cuando hace falta. La descripción utiliza el espacio libre hasta la siguiente columna con datos. Se eliminó la fila vacía entre títulos principales.
+
+La prueba de regresión falló con el código de 14 caracteres antes de la corrección. También se probaron un código de 17 caracteres, saltos manuales, una unidad larga y títulos de distintos niveles. Excel imprimió el ejemplo en una página de ancho con el papel A4 vertical del modelo y la escala del 95 %. Las filas de encabezado y el pie conservan sus formatos.
+
+## 2026-12-21 — Datos vigentes del asistente para imprimir
+
+El asistente toma una sola vista del presupuesto abierto, incluidos los cambios de presupuesto que ya estén calculados. Para los informes de fórmula usa las definiciones guardadas y comprueba la versión mostrada al abrir el asistente. Si cambia la versión, pide reabrir el asistente antes de generar archivos. Así los informes elegidos en la misma operación corresponden a los datos visibles y el usuario puede exportar una obra nueva sin guardarla.
+
 ## 2026-12-20 — Pie de presupuesto: origen de Importar y ritmo
 El usuario pidió las funciones del pie de PowerCost con el formato visual de PowerChost. Decidió que **Importar** tome el pie de otra obra o revisión de PowerChost. Pidió revisar la especificación antes de programar. Las capturas de referencia quedan en `02-DOCS/wiki/sdd/pie-*-referencia.png`. Especificación: [pie de presupuesto](specs/pie-presupuesto.md).
 

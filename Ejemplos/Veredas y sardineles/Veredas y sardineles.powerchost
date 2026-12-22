@@ -1,0 +1,933 @@
+{
+  "format": "powerchost.project",
+  "version": 2,
+  "project": {
+    "id": "vs-demo",
+    "group_number": null,
+    "name": "DEMO - Veredas y sardineles con subpartidas y gastos generales",
+    "client": "Demostración - precios ilustrativos",
+    "location": "Sector Las Flores - tramo de 1 km",
+    "folder_id": null,
+    "budgets": [
+      {
+        "id": "vs-pres",
+        "name": "Veredas y sardineles - 2 meses",
+        "currency": "PEN",
+        "status": "draft",
+        "workday_hours": "8",
+        "direct_administration": false,
+        "consecutive_items": false,
+        "sub_budgets": [
+          {
+            "id": "vs-urb",
+            "name": "Obras urbanas",
+            "nodes": [
+              {
+                "id": "t01",
+                "parent_id": null,
+                "kind": "title",
+                "code": "01",
+                "name": "OBRAS PRELIMINARES",
+                "unit": "",
+                "quantity": "0",
+                "analysis_id": null,
+                "measurements": []
+              },
+              {
+                "id": "n01.01",
+                "parent_id": "t01",
+                "kind": "item",
+                "code": "01.01",
+                "name": "Limpieza manual del terreno",
+                "unit": "M2",
+                "quantity": "1650",
+                "analysis_id": "a01.01",
+                "measurements": []
+              },
+              {
+                "id": "n01.02",
+                "parent_id": "t01",
+                "kind": "item",
+                "code": "01.02",
+                "name": "Trazo y replanteo",
+                "unit": "M2",
+                "quantity": "1650",
+                "analysis_id": "a01.02",
+                "measurements": []
+              },
+              {
+                "id": "t02",
+                "parent_id": null,
+                "kind": "title",
+                "code": "02",
+                "name": "MOVIMIENTO DE TIERRAS",
+                "unit": "",
+                "quantity": "0",
+                "analysis_id": null,
+                "measurements": []
+              },
+              {
+                "id": "n02.01",
+                "parent_id": "t02",
+                "kind": "item",
+                "code": "02.01",
+                "name": "Excavación manual para veredas y sardineles",
+                "unit": "M3",
+                "quantity": "360",
+                "analysis_id": "a02.01",
+                "measurements": []
+              },
+              {
+                "id": "n02.02",
+                "parent_id": "t02",
+                "kind": "item",
+                "code": "02.02",
+                "name": "Base granular compactada de 10 cm",
+                "unit": "M2",
+                "quantity": "1500",
+                "analysis_id": "a02.02",
+                "measurements": []
+              },
+              {
+                "id": "t03",
+                "parent_id": null,
+                "kind": "title",
+                "code": "03",
+                "name": "VEREDAS Y SARDINELES",
+                "unit": "",
+                "quantity": "0",
+                "analysis_id": null,
+                "measurements": []
+              },
+              {
+                "id": "n03.01",
+                "parent_id": "t03",
+                "kind": "item",
+                "code": "03.01",
+                "name": "Vereda de concreto de 10 cm con acabado frotachado",
+                "unit": "M2",
+                "quantity": "1500",
+                "analysis_id": "a03.01",
+                "measurements": []
+              },
+              {
+                "id": "n03.02",
+                "parent_id": "t03",
+                "kind": "item",
+                "code": "03.02",
+                "name": "Sardinel de concreto de 15 x 40 cm",
+                "unit": "M",
+                "quantity": "1000",
+                "analysis_id": "a03.02",
+                "measurements": []
+              }
+            ]
+          }
+        ],
+        "prices": [
+          {
+            "resource_id": "cap",
+            "amount": "30"
+          },
+          {
+            "resource_id": "op",
+            "amount": "28"
+          },
+          {
+            "resource_id": "pe",
+            "amount": "20"
+          },
+          {
+            "resource_id": "cem",
+            "amount": "30"
+          },
+          {
+            "resource_id": "ar",
+            "amount": "60"
+          },
+          {
+            "resource_id": "pi",
+            "amount": "75"
+          },
+          {
+            "resource_id": "ag",
+            "amount": "8"
+          },
+          {
+            "resource_id": "co",
+            "amount": "25"
+          },
+          {
+            "resource_id": "me",
+            "amount": "30"
+          },
+          {
+            "resource_id": "he",
+            "amount": "10"
+          },
+          {
+            "resource_id": "ma",
+            "amount": "6"
+          },
+          {
+            "resource_id": "cl",
+            "amount": "5"
+          },
+          {
+            "resource_id": "ba",
+            "amount": "55"
+          }
+        ],
+        "analyses": [
+          {
+            "id": "aSP-01",
+            "code": null,
+            "own_code": "SP-01",
+            "origin": null,
+            "name": "Preparación de concreto en mezcladora",
+            "unit": "M3",
+            "productivity": "20",
+            "components": [
+              {
+                "id": "aSP-01c0",
+                "resource_id": "cap",
+                "mode": "crew",
+                "factor": "0.1"
+              },
+              {
+                "id": "aSP-01c1",
+                "resource_id": "op",
+                "mode": "crew",
+                "factor": "1"
+              },
+              {
+                "id": "aSP-01c2",
+                "resource_id": "pe",
+                "mode": "crew",
+                "factor": "3"
+              },
+              {
+                "id": "aSP-01c3",
+                "resource_id": "cem",
+                "mode": "quantity",
+                "factor": "8.5"
+              },
+              {
+                "id": "aSP-01c4",
+                "resource_id": "ar",
+                "mode": "quantity",
+                "factor": "0.5"
+              },
+              {
+                "id": "aSP-01c5",
+                "resource_id": "pi",
+                "mode": "quantity",
+                "factor": "0.8"
+              },
+              {
+                "id": "aSP-01c6",
+                "resource_id": "ag",
+                "mode": "quantity",
+                "factor": "0.2"
+              },
+              {
+                "id": "aSP-01c7",
+                "resource_id": "me",
+                "mode": "crew",
+                "factor": "1"
+              }
+            ]
+          },
+          {
+            "id": "aSP-02",
+            "code": null,
+            "own_code": "SP-02",
+            "origin": null,
+            "name": "Encofrado y desencofrado lateral",
+            "unit": "M2",
+            "productivity": "20",
+            "components": [
+              {
+                "id": "aSP-02c0",
+                "resource_id": "op",
+                "mode": "crew",
+                "factor": "1"
+              },
+              {
+                "id": "aSP-02c1",
+                "resource_id": "pe",
+                "mode": "crew",
+                "factor": "1"
+              },
+              {
+                "id": "aSP-02c2",
+                "resource_id": "ma",
+                "mode": "quantity",
+                "factor": "1.5"
+              },
+              {
+                "id": "aSP-02c3",
+                "resource_id": "cl",
+                "mode": "quantity",
+                "factor": "0.1"
+              },
+              {
+                "id": "aSP-02c4",
+                "resource_id": "he",
+                "mode": "quantity",
+                "factor": "0.05"
+              }
+            ]
+          },
+          {
+            "id": "aSP-03",
+            "code": null,
+            "own_code": "SP-03",
+            "origin": null,
+            "name": "Curado de concreto con agua",
+            "unit": "M2",
+            "productivity": "200",
+            "components": [
+              {
+                "id": "aSP-03c0",
+                "resource_id": "pe",
+                "mode": "crew",
+                "factor": "1"
+              },
+              {
+                "id": "aSP-03c1",
+                "resource_id": "ag",
+                "mode": "quantity",
+                "factor": "0.025"
+              }
+            ]
+          },
+          {
+            "id": "a01.01",
+            "code": null,
+            "own_code": "VS-0101",
+            "origin": null,
+            "name": "Limpieza manual del terreno",
+            "unit": "M2",
+            "productivity": "200",
+            "components": [
+              {
+                "id": "a01.01c0",
+                "resource_id": "cap",
+                "mode": "crew",
+                "factor": "0.1"
+              },
+              {
+                "id": "a01.01c1",
+                "resource_id": "pe",
+                "mode": "crew",
+                "factor": "2"
+              },
+              {
+                "id": "a01.01c2",
+                "resource_id": "he",
+                "mode": "quantity",
+                "factor": "0.02"
+              }
+            ]
+          },
+          {
+            "id": "a01.02",
+            "code": null,
+            "own_code": "VS-0102",
+            "origin": null,
+            "name": "Trazo y replanteo",
+            "unit": "M2",
+            "productivity": "200",
+            "components": [
+              {
+                "id": "a01.02c0",
+                "resource_id": "op",
+                "mode": "crew",
+                "factor": "1"
+              },
+              {
+                "id": "a01.02c1",
+                "resource_id": "pe",
+                "mode": "crew",
+                "factor": "1"
+              },
+              {
+                "id": "a01.02c2",
+                "resource_id": "he",
+                "mode": "quantity",
+                "factor": "0.05"
+              }
+            ]
+          },
+          {
+            "id": "a02.01",
+            "code": null,
+            "own_code": "VS-0201",
+            "origin": null,
+            "name": "Excavación manual para veredas y sardineles",
+            "unit": "M3",
+            "productivity": "10",
+            "components": [
+              {
+                "id": "a02.01c0",
+                "resource_id": "cap",
+                "mode": "crew",
+                "factor": "0.1"
+              },
+              {
+                "id": "a02.01c1",
+                "resource_id": "pe",
+                "mode": "crew",
+                "factor": "2"
+              },
+              {
+                "id": "a02.01c2",
+                "resource_id": "he",
+                "mode": "quantity",
+                "factor": "0.1"
+              }
+            ]
+          },
+          {
+            "id": "a02.02",
+            "code": null,
+            "own_code": "VS-0202",
+            "origin": null,
+            "name": "Base granular compactada de 10 cm",
+            "unit": "M2",
+            "productivity": "100",
+            "components": [
+              {
+                "id": "a02.02c0",
+                "resource_id": "op",
+                "mode": "crew",
+                "factor": "1"
+              },
+              {
+                "id": "a02.02c1",
+                "resource_id": "pe",
+                "mode": "crew",
+                "factor": "2"
+              },
+              {
+                "id": "a02.02c2",
+                "resource_id": "ba",
+                "mode": "quantity",
+                "factor": "0.12"
+              },
+              {
+                "id": "a02.02c3",
+                "resource_id": "ag",
+                "mode": "quantity",
+                "factor": "0.01"
+              },
+              {
+                "id": "a02.02c4",
+                "resource_id": "co",
+                "mode": "crew",
+                "factor": "1"
+              }
+            ]
+          },
+          {
+            "id": "a03.01",
+            "code": null,
+            "own_code": "VS-0301",
+            "origin": null,
+            "name": "Vereda de concreto de 10 cm con acabado frotachado",
+            "unit": "M2",
+            "productivity": "80",
+            "components": [
+              {
+                "id": "a03.01c0",
+                "resource_id": "cap",
+                "mode": "crew",
+                "factor": "0.1"
+              },
+              {
+                "id": "a03.01c1",
+                "resource_id": "op",
+                "mode": "crew",
+                "factor": "2"
+              },
+              {
+                "id": "a03.01c2",
+                "resource_id": "pe",
+                "mode": "crew",
+                "factor": "3"
+              },
+              {
+                "id": "a03.01c3",
+                "resource_id": "he",
+                "mode": "quantity",
+                "factor": "0.05"
+              },
+              {
+                "id": "a03.01c4",
+                "resource_id": "",
+                "sub_analysis_id": "aSP-01",
+                "mode": "quantity",
+                "factor": "0.1"
+              },
+              {
+                "id": "a03.01c5",
+                "resource_id": "",
+                "sub_analysis_id": "aSP-03",
+                "mode": "quantity",
+                "factor": "1"
+              }
+            ]
+          },
+          {
+            "id": "a03.02",
+            "code": null,
+            "own_code": "VS-0302",
+            "origin": null,
+            "name": "Sardinel de concreto de 15 x 40 cm",
+            "unit": "M",
+            "productivity": "80",
+            "components": [
+              {
+                "id": "a03.02c0",
+                "resource_id": "cap",
+                "mode": "crew",
+                "factor": "0.1"
+              },
+              {
+                "id": "a03.02c1",
+                "resource_id": "op",
+                "mode": "crew",
+                "factor": "1"
+              },
+              {
+                "id": "a03.02c2",
+                "resource_id": "pe",
+                "mode": "crew",
+                "factor": "2"
+              },
+              {
+                "id": "a03.02c3",
+                "resource_id": "he",
+                "mode": "quantity",
+                "factor": "0.04"
+              },
+              {
+                "id": "a03.02c4",
+                "resource_id": "",
+                "sub_analysis_id": "aSP-01",
+                "mode": "quantity",
+                "factor": "0.06"
+              },
+              {
+                "id": "a03.02c5",
+                "resource_id": "",
+                "sub_analysis_id": "aSP-02",
+                "mode": "quantity",
+                "factor": "0.8"
+              },
+              {
+                "id": "a03.02c6",
+                "resource_id": "",
+                "sub_analysis_id": "aSP-03",
+                "mode": "quantity",
+                "factor": "0.15"
+              }
+            ]
+          }
+        ],
+        "footer": {
+          "overhead_percent": "0",
+          "profit_percent": "5",
+          "tax_percent": "18",
+          "scope": "shared",
+          "lines": [
+            {
+              "id": "CD",
+              "kind": "calculation",
+              "description": "Costo directo",
+              "variable": "CD",
+              "percent": "",
+              "formula": "",
+              "bold": true,
+              "indent": 0,
+              "ignore_in_polynomial": false
+            },
+            {
+              "id": "GG",
+              "kind": "breakdown",
+              "description": "Gastos generales",
+              "variable": "GG",
+              "percent": "",
+              "formula": "",
+              "bold": false,
+              "indent": 0,
+              "ignore_in_polynomial": false,
+              "breakdown": {
+                "rows": [
+                  {
+                    "id": "gg01",
+                    "kind": "title",
+                    "code": "01",
+                    "description": "GASTOS GENERALES FIJOS",
+                    "unit": "",
+                    "people": "",
+                    "time": "",
+                    "participation": "",
+                    "quantity": "",
+                    "price": ""
+                  },
+                  {
+                    "id": "gg01.01",
+                    "kind": "resource",
+                    "code": "01.01",
+                    "description": "Instalación de oficina",
+                    "unit": "GLB",
+                    "people": "",
+                    "time": "",
+                    "participation": "",
+                    "quantity": "1",
+                    "price": "1450"
+                  },
+                  {
+                    "id": "gg01.02",
+                    "kind": "resource",
+                    "code": "01.02",
+                    "description": "Señalización inicial",
+                    "unit": "GLB",
+                    "people": "",
+                    "time": "",
+                    "participation": "",
+                    "quantity": "1",
+                    "price": "900"
+                  },
+                  {
+                    "id": "gg01.03",
+                    "kind": "resource",
+                    "code": "01.03",
+                    "description": "Seguro de obra",
+                    "unit": "GLB",
+                    "people": "",
+                    "time": "",
+                    "participation": "",
+                    "quantity": "1",
+                    "price": "1200"
+                  },
+                  {
+                    "id": "gg01.04",
+                    "kind": "resource",
+                    "code": "01.04",
+                    "description": "Expediente de cierre",
+                    "unit": "GLB",
+                    "people": "",
+                    "time": "",
+                    "participation": "",
+                    "quantity": "1",
+                    "price": "800"
+                  },
+                  {
+                    "id": "gg02",
+                    "kind": "title",
+                    "code": "02",
+                    "description": "GASTOS GENERALES VARIABLES",
+                    "unit": "",
+                    "people": "",
+                    "time": "",
+                    "participation": "",
+                    "quantity": "",
+                    "price": ""
+                  },
+                  {
+                    "id": "gg02.01",
+                    "kind": "resource",
+                    "code": "02.01",
+                    "description": "Residente de obra",
+                    "unit": "MES",
+                    "people": "1",
+                    "time": "2",
+                    "participation": "100",
+                    "quantity": "",
+                    "price": "5500"
+                  },
+                  {
+                    "id": "gg02.02",
+                    "kind": "resource",
+                    "code": "02.02",
+                    "description": "Supervisor de seguridad",
+                    "unit": "MES",
+                    "people": "1",
+                    "time": "2",
+                    "participation": "50",
+                    "quantity": "",
+                    "price": "3600"
+                  },
+                  {
+                    "id": "gg02.03",
+                    "kind": "resource",
+                    "code": "02.03",
+                    "description": "Asistente administrativo",
+                    "unit": "MES",
+                    "people": "1",
+                    "time": "2",
+                    "participation": "50",
+                    "quantity": "",
+                    "price": "2200"
+                  },
+                  {
+                    "id": "gg02.04",
+                    "kind": "resource",
+                    "code": "02.04",
+                    "description": "Alquiler de oficina",
+                    "unit": "MES",
+                    "people": "",
+                    "time": "",
+                    "participation": "",
+                    "quantity": "2",
+                    "price": "750"
+                  },
+                  {
+                    "id": "gg02.05",
+                    "kind": "resource",
+                    "code": "02.05",
+                    "description": "Servicios y telefonía",
+                    "unit": "MES",
+                    "people": "",
+                    "time": "",
+                    "participation": "",
+                    "quantity": "2",
+                    "price": "350"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "UT",
+              "kind": "calculation",
+              "description": "Utilidad",
+              "variable": "UT",
+              "percent": "5",
+              "formula": "CD*%/100",
+              "bold": false,
+              "indent": 0,
+              "ignore_in_polynomial": false
+            },
+            {
+              "id": "ST",
+              "kind": "calculation",
+              "description": "Subtotal",
+              "variable": "ST",
+              "percent": "",
+              "formula": "CD+GG+UT",
+              "bold": true,
+              "indent": 0,
+              "ignore_in_polynomial": false
+            },
+            {
+              "id": "IGV",
+              "kind": "calculation",
+              "description": "IGV",
+              "variable": "IGV",
+              "percent": "18",
+              "formula": "ST*%/100",
+              "bold": false,
+              "indent": 0,
+              "ignore_in_polynomial": false
+            },
+            {
+              "id": "PT",
+              "kind": "calculation",
+              "description": "Presupuesto total",
+              "variable": "PT",
+              "percent": "",
+              "formula": "ST+IGV",
+              "bold": true,
+              "indent": 0,
+              "ignore_in_polynomial": false
+            }
+          ],
+          "sub_footers": []
+        }
+      }
+    ]
+  },
+  "resources": [
+    {
+      "id": "cap",
+      "code": "47-90001",
+      "name": "DEMO - Capataz",
+      "unit": "HH",
+      "kind": "labor",
+      "unified_index": "47"
+    },
+    {
+      "id": "op",
+      "code": "47-90002",
+      "name": "DEMO - Operario",
+      "unit": "HH",
+      "kind": "labor",
+      "unified_index": "47"
+    },
+    {
+      "id": "pe",
+      "code": "47-90003",
+      "name": "DEMO - Peón",
+      "unit": "HH",
+      "kind": "labor",
+      "unified_index": "47"
+    },
+    {
+      "id": "cem",
+      "code": "21-90004",
+      "name": "DEMO - Cemento Portland",
+      "unit": "BOL",
+      "kind": "material",
+      "unified_index": "21"
+    },
+    {
+      "id": "ar",
+      "code": "04-90005",
+      "name": "DEMO - Arena gruesa",
+      "unit": "M3",
+      "kind": "material",
+      "unified_index": "04"
+    },
+    {
+      "id": "pi",
+      "code": "05-90006",
+      "name": "DEMO - Piedra chancada",
+      "unit": "M3",
+      "kind": "material",
+      "unified_index": "05"
+    },
+    {
+      "id": "ag",
+      "code": "39-90007",
+      "name": "DEMO - Agua",
+      "unit": "M3",
+      "kind": "material",
+      "unified_index": "39"
+    },
+    {
+      "id": "co",
+      "code": "48-90009",
+      "name": "DEMO - Compactadora",
+      "unit": "HM",
+      "kind": "equipment",
+      "unified_index": "48"
+    },
+    {
+      "id": "me",
+      "code": "49-90010",
+      "name": "DEMO - Mezcladora",
+      "unit": "HM",
+      "kind": "equipment",
+      "unified_index": "49"
+    },
+    {
+      "id": "he",
+      "code": "48-90011",
+      "name": "DEMO - Herramientas manuales",
+      "unit": "HM",
+      "kind": "equipment",
+      "unified_index": "48"
+    },
+    {
+      "id": "ma",
+      "code": "43-91501",
+      "name": "DEMO - Madera para encofrado",
+      "unit": "P2",
+      "kind": "material",
+      "unified_index": "43"
+    },
+    {
+      "id": "cl",
+      "code": "02-91502",
+      "name": "DEMO - Clavos para madera",
+      "unit": "KG",
+      "kind": "material",
+      "unified_index": "02"
+    },
+    {
+      "id": "ba",
+      "code": "04-91503",
+      "name": "DEMO - Material de base granular",
+      "unit": "M3",
+      "kind": "material",
+      "unified_index": "04"
+    }
+  ],
+  "catalogs": {
+    "clients": [],
+    "locations": [],
+    "locations_seeded": false,
+    "currencies": [],
+    "titles": {
+      "entries": [],
+      "next_code": 1
+    },
+    "unified_indices": []
+  },
+  "extensions": [
+    {
+      "budget_id": "vs-pres",
+      "feature": "formulas",
+      "payload": [
+        {
+          "code": "01",
+          "definition": {
+            "explicit_scope": true,
+            "groups": [
+              {
+                "members": [
+                  "02"
+                ],
+                "representative": "43"
+              }
+            ],
+            "monomials": [
+              {
+                "indices": [
+                  "47"
+                ],
+                "symbol": "J"
+              },
+              {
+                "indices": [
+                  "21"
+                ],
+                "symbol": "C"
+              },
+              {
+                "indices": [
+                  "04",
+                  "05"
+                ],
+                "symbol": "A"
+              },
+              {
+                "indices": [
+                  "43",
+                  "48",
+                  "49"
+                ],
+                "symbol": "M"
+              },
+              {
+                "indices": [
+                  "39"
+                ],
+                "symbol": "G"
+              }
+            ],
+            "name": "Veredas y sardineles",
+            "overhead_profit_index": "39",
+            "sub_budget_ids": [
+              "vs-urb"
+            ]
+          },
+          "id": "vs-fp-01"
+        }
+      ]
+    }
+  ]
+}

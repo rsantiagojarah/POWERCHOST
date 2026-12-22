@@ -6,7 +6,7 @@ mod project_exchange;
 mod resource_import;
 mod title_catalog;
 
-use advanced::{formulas, programming};
+use advanced::{formulas, print_assistant, programming};
 use commands::{
     calculate_budget, export_budget, load_workspace, preview_analysis, preview_budget,
     preview_resource_usage, register_catalog_analysis, register_catalog_analysis_graph,
@@ -46,6 +46,8 @@ fn main() {
             replace_resource,
             preview_resource_usage,
             export_budget,
+            print_assistant::select_print_directory,
+            print_assistant::export_print_reports,
             project_exchange::export_project_archive,
             project_exchange::import_project_archive,
             project_exchange::select_project_archive,

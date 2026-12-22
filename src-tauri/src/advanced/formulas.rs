@@ -11,14 +11,14 @@ use tauri::State;
 use super::budget_context;
 use crate::commands::{background, AppState};
 
-const FEATURE: &str = "formulas";
+pub(super) const FEATURE: &str = "formulas";
 
 #[derive(Deserialize, Serialize)]
 pub struct FormulaEntry {
-    id: String,
+    pub(super) id: String,
     #[serde(default)]
     code: Option<String>,
-    definition: FormulaDefinition,
+    pub(super) definition: FormulaDefinition,
 }
 
 pub(crate) fn validate_entries(entries: &[FormulaEntry]) -> Result<(), String> {
@@ -46,7 +46,7 @@ pub struct Formulas {
     entries: Vec<FormulaEntry>,
 }
 
-fn validate_scope(budget: &Budget, entry: &FormulaEntry) -> Result<(), String> {
+pub(super) fn validate_scope(budget: &Budget, entry: &FormulaEntry) -> Result<(), String> {
     let def = &entry.definition;
     if def.name.trim().is_empty() {
         return Err("Indica la descripción de la fórmula.".into());

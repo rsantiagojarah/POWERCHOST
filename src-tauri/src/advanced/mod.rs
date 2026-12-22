@@ -1,4 +1,5 @@
 pub(crate) mod formulas;
+pub(crate) mod print_assistant;
 pub(crate) mod programming;
 
 use powerchost_domain::{Budget, Resource};

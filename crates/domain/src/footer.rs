@@ -35,14 +35,7 @@ pub fn classic_footer_lines(footer: &Footer, direct_administration: bool) -> Vec
         line("ST", "Subtotal", "ST", "", "CD+GG+UT", true),
         FooterLine {
             formula: tax_formula,
-            ..line(
-                "IGV",
-                "IGV",
-                "IGV",
-                &footer.tax_percent,
-                "ST*%/100",
-                false,
-            )
+            ..line("IGV", "IGV", "IGV", &footer.tax_percent, "ST*%/100", false)
         },
         line("PT", "Presupuesto total", "PT", "", "ST+IGV", true),
     ]
