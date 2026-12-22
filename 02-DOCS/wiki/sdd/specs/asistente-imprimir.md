@@ -7,7 +7,7 @@ timestamp: 2026-12-21T17:30:43Z
 topic: sdd
 slug: asistente-imprimir
 branch: main
-status: planned
+status: implemented
 ---
 
 # Asistente para imprimir informes en Excel
