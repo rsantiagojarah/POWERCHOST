@@ -1,5 +1,6 @@
 # Documentación de PowerChost
 
+- [Presupuesto desagregado por partida en el asistente](ftd/presupuesto-desagregado.md)
 - [Ejemplo de veredas y sardineles con subpartidas, gastos generales y fórmula polinómica](ftd/ejemplo-veredas.md)
 - [Corrección de tiempos de espera en los hooks de Codex](ftd/hooks-codex.md)
 - Asistente para imprimir informes en Excel · [alcance](sdd/specs/asistente-imprimir.md), [plan y tareas](sdd/plans/asistente-imprimir.md), [análisis](sdd/analysis/asistente-imprimir.md), [comprobaciones](sdd/verifications/asistente-imprimir.md)
