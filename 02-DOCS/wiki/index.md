@@ -1,5 +1,7 @@
 # Documentación de PowerChost
 
+- Metrados vinculados · [uso](../../metrados/README.md), [ejemplo](../../Ejemplos/Metrados/Alameda-Metrados.powerchost), [alcance](sdd/specs/metrados-vinculados.md), [plan](sdd/plans/metrados-vinculados.md), [avance](sdd/progress/metrados-vinculados.md), [análisis](sdd/analysis/metrados-vinculados.md), [verificación](sdd/verifications/metrados-vinculados.md)
+
 - [Sangría reducida en los informes](ftd/sangria-informes.md)
 - [Presupuesto consolidado en una sola hoja](ftd/presupuesto-consolidado.md)
 - [Ejemplo de alameda con dos tramos, fórmulas y programación](ftd/ejemplo-alameda.md)
