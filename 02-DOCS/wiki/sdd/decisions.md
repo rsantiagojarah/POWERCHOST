@@ -1,5 +1,15 @@
 # Causas y decisiones de depuración
 
+## 2026-12-24 — Apertura de Metrados
+
+El primer clic esperaba el arranque de Python, la carga de Qt y la construcción de la ventana. En la prueba con Alameda, iniciar el mismo proceso tres segundos antes de enviar la revisión redujo la espera hasta la señal de disponibilidad de 927–3080 ms a 18–34 ms. La señal corresponde a la ventana de prueba fuera de pantalla. No mide el tiempo de dibujo en el monitor del usuario.
+
+PowerChost prepara un proceso vacío al arrancar y vuelve a prepararlo después de cerrar una sesión. No le entrega la obra ni inicia la conexión con AutoCAD hasta que se solicita la ventana. Al cambiar el foco se transmite el identificador de partida y solo se sincroniza la planilla si cambió. Si el proceso preparado terminó, se permite arrancar bajo demanda. Esta decisión consume memoria mientras PowerChost permanece abierto.
+
+En la prueba de escritorio con Alameda se midió el tiempo desde el clic hasta ver la cantidad recalculada en PowerChost. Se registraron 903 ms antes del cambio y 501, 320 y 366 ms después de terminar la compilación. Una ejecución simultánea a la compilación tardó 3207 ms. La carga del equipo y pulsar el botón antes de completar la preparación influyen en la espera. La prueba comprobó también el costo directo y el guardado.
+
+Las pruebas verifican la reutilización del proceso, la separación entre sesiones y la activación única de AutoCAD al abrir. La prueba de interfaz comprueba que al reenfocar no se reenvíe el presupuesto completo.
+
 ## 2026-12-21 — Grupos en los listados de insumos
 
 Los informes 05 y 05.01 mantenían el orden de aparición de los insumos en las partidas. Por eso una herramienta podía quedar entre dos trabajadores. Ahora se consolidan los insumos dentro del alcance elegido y se separan por el tipo registrado en el catálogo. Cada grupo se ordena por índice unificado y código. Se omiten los grupos vacíos.
