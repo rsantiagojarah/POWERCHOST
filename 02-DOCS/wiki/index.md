@@ -1,5 +1,6 @@
 # Documentación de PowerChost
 
+- [Ejemplo de alameda con dos tramos, fórmulas y programación](ftd/ejemplo-alameda.md)
 - [Presupuesto desagregado por partida en el asistente](ftd/presupuesto-desagregado.md)
 - [Ejemplo de veredas y sardineles con subpartidas, gastos generales y fórmula polinómica](ftd/ejemplo-veredas.md)
 - [Corrección de tiempos de espera en los hooks de Codex](ftd/hooks-codex.md)
