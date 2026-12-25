@@ -1,5 +1,6 @@
 # Documentación de PowerChost
 
+- [Presupuesto consolidado en una sola hoja](ftd/presupuesto-consolidado.md)
 - [Ejemplo de alameda con dos tramos, fórmulas y programación](ftd/ejemplo-alameda.md)
 - [Presupuesto desagregado por partida en el asistente](ftd/presupuesto-desagregado.md)
 - [Ejemplo de veredas y sardineles con subpartidas, gastos generales y fórmula polinómica](ftd/ejemplo-veredas.md)

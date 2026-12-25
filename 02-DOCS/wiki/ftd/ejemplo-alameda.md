@@ -20,7 +20,7 @@ Dos tramos con metrados, análisis y subpartidas, gastos generales, fórmulas, p
 ## Evidencia
 PowerChost abrió con cuatro obras. La importación en una copia de la base conservó las cuatro y agregó una quinta. En la aplicación se abrió la obra 0005 con las doce partidas programadas y la curva de horas-hombre hasta el 28 de febrero de 2027.
 
-Se validaron 27 libros de Excel, incluidos los 14 del asistente. El informe 08 reúne las doce partidas de los dos tramos. El código de la primera partida del tramo B es 02.01.01. Cada partida del informe 08 suma su parcial entre mano de obra, materiales y equipos. Los totales de S/ 122 409,93 y S/ 119 884,70 suman los S/ 242 294,63 de R02. Las dos curvas S tienen gráfico y llegan al 100 %.
+Se validaron 28 libros de Excel, incluidos los 15 del asistente. El informe 08 reúne las doce partidas de los dos tramos. El código de la primera partida del tramo B es 02.01.01. Cada partida del informe 08 suma su parcial entre mano de obra, materiales y equipos. Los totales de S/ 122 409,93 y S/ 119 884,70 suman los S/ 242 294,63 de R02. Las dos curvas S tienen gráfico y llegan al 100 %.
 
 En la pantalla principal se aplicaba el pie global a cada tramo. La tabla ahora usa el pie de cada subpresupuesto mediante la misma función que el editor. Se verificaron las dos revisiones y los tres modos del pie, conservando los nueve análisis necesarios.
 

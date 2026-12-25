@@ -23,13 +23,13 @@ El modelo tiene una hoja SP1 con diez columnas y una hoja vacía. Se extrajeron 
 
 El desagregado parte de los parciales calculados en cada análisis. Reparte el importe de cada subpartida en proporción al costo de sus componentes. Los céntimos pendientes se asignan a los rubros con mayor fracción. Así el detalle de cada fila suma su parcial. El resumen y los listados de insumos consolidan antes de redondear y pueden presentar diferencias por rubro.
 
-En [Veredas y sardineles](../../../Ejemplos/Veredas%20y%20sardineles/08%20Presupuesto%20Desagregado%20por%20Partida.xlsx), la mano de obra suma S/ 75,824.00, los materiales S/ 90,736.00 y los equipos S/ 8,585.00. El costo directo es S/ 175,145.00. En [Alameda Las Flores](../../../Ejemplos/Alameda%20Las%20Flores/Asistente/08%20Presupuesto%20Desagregado%20por%20Partida.xlsx), las doce partidas suman S/ 173 318,50 de costo directo y el presupuesto total es S/ 242 294,63. La primera partida del segundo tramo es 02.01.01. Con dos subpresupuestos y dos fórmulas, la selección completa genera 14 libros.
+En [Veredas y sardineles](../../../Ejemplos/Veredas%20y%20sardineles/08%20Presupuesto%20Desagregado%20por%20Partida.xlsx), la mano de obra suma S/ 75,824.00, los materiales S/ 90,736.00 y los equipos S/ 8,585.00. El costo directo es S/ 175,145.00. En [Alameda Las Flores](../../../Ejemplos/Alameda%20Las%20Flores/Asistente/08%20Presupuesto%20Desagregado%20por%20Partida.xlsx), las doce partidas suman S/ 173 318,50 de costo directo y el presupuesto total es S/ 242 294,63. La primera partida del segundo tramo es 02.01.01. Con dos subpresupuestos y dos fórmulas, la selección completa genera 15 libros al incluir el presupuesto consolidado.
 
 ## Ítems correlativos
 
 Al activar la opción en la ficha, las revisiones en borrador numeran las raíces según el orden de los subpresupuestos. Cada descendiente toma el prefijo del padre. Al desactivarla, la numeración vuelve a comenzar en cada subpresupuesto. Las revisiones cerradas conservan sus códigos.
 
-La prueba de escritorio reprodujo una obra con la opción marcada, la opción desactivada en la revisión, y dos subpresupuestos con la misma raíz. Tanto al exportar el informe 08 por separado como al seleccionar los 14 libros, el Excel se abrió con ítems 01 y 02 y un solo total de 15,00. La prueba usó una base aislada.
+La prueba de escritorio reprodujo una obra con la opción marcada, la opción desactivada en la revisión, y dos subpresupuestos con la misma raíz. Tanto al exportar el informe 08 por separado como al seleccionar el lote completo, el Excel se abrió con ítems 01 y 02 y un solo total de 15,00. La prueba usó una base aislada.
 
 ## Siguiente paso
 En el asistente, elegir una carpeta de destino y marcar **Imprimir presupuesto desagregado por partida**. Seleccionar todo incluye este informe.
